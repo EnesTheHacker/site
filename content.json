@@ -5,7 +5,7 @@
   "photoVersion": "1",
   "location": "Düzce, Türkiye",
   "about": [
-    "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı mezunuyum ve aynı zamanda Uluslararası Ticaret ve Lojistik bölümünde lisans eğitimime devam ediyorum.",
+    "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı ve Uluslararası Ticaret ve Lojistik bölümü mezunuyum",
     "Kariyerimde özel güvenlik, Almanca eğitmenliği ve turizm operasyonları gibi farklı alanlarda edindiğim saha tecrübesini; yabancı dil yetkinliğim (Almanca ve İngilizce) ve dijital becerilerimle birleştiriyorum. Öğrenmeye ve üretmeye odaklı bir yaklaşımla veri analizi, Python tabanlı web projeleri ve eğitici sosyal medya içerikleri üzerinde çalışıyorum."
   ],
   "experience": [
@@ -36,25 +36,34 @@
   ],
   "education": [
     {
-      "when": "4. sınıf, devam ediyor",
+      "when": "Mezun,2026",
       "title": "Uluslararası Ticaret ve Lojistik",
       "org": "Lisans"
     },
     {
-      "when": "Mezun, 2026",
+      "when": "Mezun, 2025",
       "title": "Alman Dili ve Edebiyatı",
       "org": "Selçuk Üniversitesi, lisans"
     },
     {
       "when": "Tamamlandı, 2026",
       "title": "Pedagojik Formasyon Eğitimi",
-      "org": ""
+      "org": "Düzce Üniversitesi"
     }
   ],
   "languages": [
-    { "name": "Türkçe", "level": "Ana dil" },
-    { "name": "Almanca", "level": "B1" },
-    { "name": "İngilizce", "level": "B1" }
+    {
+      "name": "Türkçe",
+      "level": "Ana dil"
+    },
+    {
+      "name": "Almanca",
+      "level": "B1"
+    },
+    {
+      "name": "İngilizce",
+      "level": "B1"
+    }
   ],
   "skills": [
     {
@@ -71,7 +80,7 @@
     },
     {
       "label": "Sürücü belgeleri",
-      "text": "B sınıfı (otomobil) ve motosiklet ehliyeti"
+      "text": "B1 sınıfı ve A2 sınıfı"
     }
   ],
   "contactTitle": "Sorular ve teklifler için bana yaz.",
