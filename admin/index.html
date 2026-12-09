@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Site yönetimi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b130c'/%3E%3Cpath fill='%23ffc21a' d='M10 28H38V38H22V45H52V55H22V62H38V72H10Z'/%3E%3Cpath fill='%23ffc21a' fill-rule='evenodd' d='M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+/* VOICE   a private tool: calm, clear, Turkish, one person editing his own site on a phone
+   IDEA    the site's own yellow-and-black signage, as a workbench: a form in one column with a save bar
+   PICTURE the form itself, opening on his real content; the photo card shows the current portrait
+   COLOUR  white (night: deep brown) ground, warm black bar, saffron accents, orange labels
+   TYPE    Archivo wide black for headings, Archivo for fields
+   LAYOUT  one 760px column of section cards, sticky save bar at the bottom; same on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100b);--card:light-dark(#ffffff,#1e1812);--ink:light-dark(#1b130c,#f7efe3);--soft:light-dark(#6b5846,#bba891);--line:light-dark(#e3d8c6,#3d3125);--acc:light-dark(#c2410c,#ff8a3d);--sun:#ffc21a;--dark:#1b130c;--bad:light-dark(#b42318,#ff9b8f);--good:light-dark(#1f7a3a,#86dba0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left,0px));background:var(--dark);color:#f7efe3}
+.bar svg{width:36px;height:36px;flex:none}
+.bar b{font-size:18px;font-weight:800;font-stretch:112%;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar a,.bar button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;white-space:nowrap;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.bar a:hover,.bar button:hover{background:#3a2a1c}
+main{max-width:760px;margin:0 auto;padding:20px 16px 160px}
+h1{margin:8px 0 8px;font-size:clamp(30px,7vw,40px);line-height:1.05;font-weight:900;font-stretch:115%;letter-spacing:-.02em}
+h2{margin:0 0 14px;font-size:22px;line-height:1.2;font-weight:800;font-stretch:112%}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.field{margin-bottom:14px}
+label{display:block;margin-bottom:6px;font-size:14px;font-weight:700}
+input,textarea,select{display:block;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--sun);outline-offset:0;border-color:var(--dark)}
+.hint{margin:6px 0 0;color:var(--soft);font-size:14px}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--dark)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--dark);color:var(--sun);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn:hover{background:#3a2a1c}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.btn.sun{background:var(--sun);color:var(--dark)}
+.btn.sun:hover{background:#ffd34d}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tool:focus-visible,.bar a:focus-visible,.bar button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 12px 2px;margin-bottom:12px}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.item-head strong{color:var(--acc);font-stretch:108%}
+.tools{display:flex;gap:6px}
+.tool{min-width:44px;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tool:hover{border-color:var(--ink)}
+.tool:disabled{opacity:.35;cursor:default}
+.tool.del{color:var(--bad)}
+.photo{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center}
+.photo img{width:140px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#e9e9e7;display:block}
+.banner{border-radius:12px;padding:14px 16px;margin-bottom:16px;background:color-mix(in srgb,var(--sun) 28%,var(--bg));border:1px solid color-mix(in srgb,var(--sun) 70%,var(--line))}
+.status{min-height:1.5em;font-size:15px;font-weight:600}
+.status.bad{color:var(--bad)}
+.status.good{color:var(--good)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--dark);color:#f7efe3;padding:12px max(16px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.savebar .in{max-width:760px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.savebar .status{flex:1 1 100%;font-size:14px}
+.savebar #save-btn{flex:1 1 auto}
+@media(min-width:640px){.savebar .status{flex:1 1 0;font-size:15px}.savebar #save-btn{flex:none}}
+.savebar .status.bad{color:#ff9b8f}
+.savebar .status.good{color:#86dba0}
+.savebar .btn.ghost{color:#f7efe3}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+ol.steps{margin:8px 0 0;padding-left:22px}
+ol.steps li{margin-bottom:8px}
+code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:var(--dark)}
+.overlay .ptop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;color:#f7efe3;font-weight:700}
+.overlay iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:400px){.bar{gap:6px}.bar svg{width:32px;height:32px}.bar b{font-size:16px}.bar a,.bar button{padding:0 8px}}
+@media(max-width:480px){.photo{grid-template-columns:110px minmax(0,1fr)}.photo img{width:110px}.card{padding:14px}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#ffc21a"/><path fill="#1b130c" d="M10 28H38V38H22V45H52V55H22V62H38V72H10Z"/><path fill="#1b130c" fill-rule="evenodd" d="M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z"/></svg>
+  <b>Site yönetimi</b>
+  <a href="/" target="_blank" rel="noopener">Siteyi aç ↗</a>
+  <button type="button" id="logout" hidden>Çıkış</button>
+</header>
+
+<main>
+  <section id="login-view" class="card">
+    <h1>Giriş</h1>
+    <p>Bu sayfa sadece sana özel. Siteyi düzenlemek için GitHub'dan aldığın anahtarı (token) yapıştır. Anahtar sadece bu cihazda saklanır ve sadece GitHub'a gönderilir.</p>
+    <form id="login-form" autocomplete="off">
+      <div class="field">
+        <label for="token">GitHub anahtarı</label>
+        <input id="token" type="password" placeholder="github_pat_…" spellcheck="false" autocapitalize="off" required>
+      </div>
+      <label class="check"><input id="remember" type="checkbox" checked> Bu cihazda beni hatırla</label>
+      <div class="row" style="margin-top:8px"><button class="btn" type="submit" id="login-btn">Giriş yap</button></div>
+      <p class="status" id="login-status" aria-live="polite" style="margin-top:12px"></p>
+    </form>
+    <details>
+      <summary>Anahtar nasıl alınır?</summary>
+      <ol class="steps">
+        <li>GitHub'da <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> sayfasını aç.</li>
+        <li><b>Token name</b>: <code>site-admin</code> yaz. <b>Expiration</b> olarak istediğin süreyi seç (ör. 1 yıl). Süre dolunca yeni anahtar alırsın.</li>
+        <li><b>Repository access</b> bölümünde <b>Only select repositories</b> seç ve <code>EnesTheHacker/site</code> deposunu seç.</li>
+        <li><b>Permissions</b> bölümünde <b>Contents</b> iznini <b>Read and write</b> yap.</li>
+        <li><b>Generate token</b>'a bas, <code>github_pat_</code> ile başlayan anahtarı kopyala ve yukarıya yapıştır.</li>
+      </ol>
+      <p class="hint">Anahtarı kimseyle paylaşma. Telefonunu kaybedersen GitHub'daki aynı sayfadan anahtarı silebilirsin.</p>
+    </details>
+  </section>
+
+  <div id="editor" hidden>
+    <div id="draft-banner" class="banner" hidden>
+      <p id="draft-text" style="margin-bottom:10px">Kaydedilmemiş bir taslağın var.</p>
+      <div class="row"><button class="btn" type="button" id="draft-restore">Taslağı geri yükle</button><button class="btn ghost" type="button" id="draft-drop">Sil</button></div>
+    </div>
+    <div id="sections"></div>
+    <div class="card">
+      <h2>Değişiklikleri geri al</h2>
+      <p class="hint" style="margin:0 0 12px">Kaydetmediğin bütün değişiklikleri siler ve sitedeki son hâline döner.</p>
+      <button class="btn ghost" type="button" id="discard">Değişiklikleri geri al</button>
+    </div>
+  </div>
+</main>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="in">
+    <p class="status" id="status" aria-live="polite" style="margin:0">Hazır.</p>
+    <button class="btn ghost" type="button" id="preview-btn">Önizle</button>
+    <button class="btn sun" type="button" id="save-btn">Kaydet ve yayınla</button>
+  </div>
+</div>
+
+<div class="overlay" id="preview" hidden>
+  <div class="ptop"><span>Önizleme (henüz kaydedilmedi)</span><button class="btn sun" type="button" id="preview-close">Kapat</button></div>
+  <iframe id="preview-frame" title="Önizleme"></iframe>
+</div>
+
+<script>
+{
+  const OWNER = 'EnesTheHacker', REPO = 'site', BRANCH = 'main', API = 'https://api.github.com';
+  const TOKEN_KEY = 'siteAdminToken', DRAFT_KEY = 'siteAdminDraft';
+  const $ = id => document.getElementById(id);
+  const LEVELS = ['Ana dil', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+  const enc = encodeURIComponent;
+  const MAKE_URL = {
+    instagram: h => 'https://instagram.com/' + enc(h),
+    tiktok: h => 'https://www.tiktok.com/@' + enc(h),
+    github: h => 'https://github.com/' + enc(h),
+    youtube: h => 'https://www.youtube.com/@' + enc(h),
+    x: h => 'https://x.com/' + enc(h),
+    linkedin: h => 'https://www.linkedin.com/in/' + enc(h),
+    facebook: h => 'https://www.facebook.com/' + enc(h),
+    whatsapp: h => 'https://wa.me/' + h.replace(/\D/g, ''),
+    telegram: h => 'https://t.me/' + enc(h),
+    threads: h => 'https://www.threads.net/@' + enc(h)
+  };
+
+  let token = '', head = null, content = null, base = null, R = null, newPhoto = null, savedPhoto = '', dirty = false, saving = false, draftTimer = 0;
+
+  const store = kind => { try { return kind === 'local' ? localStorage : sessionStorage; } catch (e) { return null; } };
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  // ---------- GitHub API ----------
+  async function gh(path, opts = {}) {
+    const headers = { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + token };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(API + path, { method: opts.method || 'GET', headers, body: opts.body, cache: 'no-store' });
+    if (!res.ok) {
+      const err = new Error('GitHub ' + res.status);
+      err.status = res.status;
+      try { err.body = await res.json(); } catch (e) { /* boş */ }
+      throw err;
+    }
+    return res.status === 204 ? null : res.json();
+  }
+  function decode64(s) {
+    const bin = atob(String(s).replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  async function readFile(path) {
+    const f = await gh(`/repos/${OWNER}/${REPO}/contents/${path}?ref=${head}`);
+    return decode64(f.content);
+  }
+  async function loadSite() {
+    const ref = await gh(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
+    head = ref.object.sha;
+    const [cj, rj] = await Promise.all([readFile('content.json'), readFile('render.js')]);
+    const mod = { exports: {} };
+    new Function('module', 'exports', rj)(mod, mod.exports);
+    if (!mod.exports || typeof mod.exports.renderSite !== 'function') throw new Error('render.js okunamadı');
+    R = mod.exports;
+    content = JSON.parse(cj);
+    base = clone(content);
+  }
+
+  // ---------- Form tanımı ----------
+  const platformOptions = () => Object.keys(R.ICONS).map(k => [k, R.ICONS[k].label]);
+  const SECTIONS = [
+    { title: 'Genel', fields: [
+      { k: 'name', label: 'Ad soyad' },
+      { k: 'intro', label: 'Tanıtım yazısı', type: 'textarea', hint: 'En üstte, adının altında görünen kısa yazı.' },
+      { k: 'location', label: 'Konum' }
+    ] },
+    { title: 'Fotoğraf', photo: true },
+    { title: 'Hakkımda', list: 'about', strings: true, itemLabel: 'Paragraf', add: 'Paragraf ekle' },
+    { title: 'İş deneyimi', list: 'experience', itemLabel: 'Deneyim', add: 'Deneyim ekle', fields: [
+      { k: 'title', label: 'Pozisyon' },
+      { k: 'org', label: 'Kurum (isteğe bağlı)' },
+      { k: 'when', label: 'Tarih / süre', hint: 'Örnek: Temmuz 2026 – günümüz' },
+      { k: 'desc', label: 'Açıklama', type: 'textarea' }
+    ] },
+    { title: 'Eğitim', list: 'education', itemLabel: 'Eğitim', add: 'Eğitim ekle', fields: [
+      { k: 'title', label: 'Bölüm / program' },
+      { k: 'org', label: 'Okul / tür (isteğe bağlı)' },
+      { k: 'when', label: 'Durum / yıl', hint: 'Örnek: Mezun, 2026' }
+    ] },
+    { title: 'Yabancı diller', list: 'languages', itemLabel: 'Dil', add: 'Dil ekle', fields: [
+      { k: 'name', label: 'Dil' },
+      { k: 'level', label: 'Seviye', type: 'select', options: () => LEVELS.map(l => [l, l]), def: 'A1' }
+    ] },
+    { title: 'Yetenekler ve belgeler', list: 'skills', itemLabel: 'Satır', add: 'Satır ekle', fields: [
+      { k: 'label', label: 'Başlık' },
+      { k: 'text', label: 'Açıklama', type: 'textarea' }
+    ] },
+    { title: 'Sosyal medya', list: 'social', itemLabel: 'Hesap', add: 'Hesap ekle', fields: [
+      { k: 'platform', label: 'Platform', type: 'select', options: platformOptions, def: 'instagram' },
+      { k: 'handle', label: 'Kullanıcı adı', hint: 'Örnek: @ea8148' },
+      { k: 'url', label: 'Bağlantı (isteğe bağlı)', type: 'url', hint: 'Boş bırakırsan kullanıcı adından otomatik oluşturulur. Web sitesi ve LinkedIn için tam bağlantıyı yapıştırman daha güvenli.' },
+      { k: 'note', label: 'Kısa not (isteğe bağlı)', hint: 'Örnek: Almanca eğitim sayfam' }
+    ] },
+    { title: 'İletişim', fields: [
+      { k: 'contactTitle', label: 'Başlık' },
+      { k: 'contactText', label: 'Açıklama', type: 'textarea' },
+      { k: 'email', label: 'E-posta', type: 'email' }
+    ] }
+  ];
+
+  // ---------- Form çizimi ----------
+  function setPath(path, value) {
+    let o = content;
+    for (let i = 0; i < path.length - 1; i++) o = o[path[i]];
+    o[path[path.length - 1]] = value;
+  }
+  function makeField(path, f, value) {
+    const id = 'f-' + path.join('-');
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    const lab = document.createElement('label');
+    lab.htmlFor = id;
+    lab.textContent = f.label;
+    let input;
+    if (f.type === 'textarea') { input = document.createElement('textarea'); input.rows = f.rows || 4; }
+    else if (f.type === 'select') {
+      input = document.createElement('select');
+      const opts = f.options();
+      if (value && !opts.some(o => o[0] === value)) opts.push([value, value]);
+      for (const [v, t] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = t; input.append(o); }
+    } else {
+      input = document.createElement('input');
+      input.type = f.type || 'text';
+      if (f.type === 'email') input.autocomplete = 'email';
+      if (f.type === 'url' || f.type === 'email') { input.autocapitalize = 'off'; input.spellcheck = false; }
+    }
+    input.id = id;
+    input.value = value == null ? '' : value;
+    input.addEventListener(f.type === 'select' ? 'change' : 'input', () => { setPath(path, input.value); changed(); });
+    wrap.append(lab, input);
+    if (f.hint) { const h = document.createElement('p'); h.className = 'hint'; h.textContent = f.hint; wrap.append(h); }
+    return wrap;
+  }
+  function tool(text, title, disabled, onClick, extra) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tool' + (extra ? ' ' + extra : '');
+    b.textContent = text;
+    b.title = title;
+    b.setAttribute('aria-label', title);
+    b.disabled = disabled;
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function renderList(sec, box) {
+    box.textContent = '';
+    if (!Array.isArray(content[sec.list])) content[sec.list] = [];
+    const items = content[sec.list];
+    items.forEach((item, i) => {
+      const card = document.createElement('div');
+      card.className = 'item';
+      const top = document.createElement('div');
+      top.className = 'item-head';
+      const t = document.createElement('strong');
+      t.textContent = sec.itemLabel + ' ' + (i + 1);
+      const tools = document.createElement('div');
+      tools.className = 'tools';
+      tools.append(
+        tool('↑', 'Yukarı taşı', i === 0, () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; changed(); renderList(sec, box); }),
+        tool('↓', 'Aşağı taşı', i === items.length - 1, () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; changed(); renderList(sec, box); }),
+        tool('Sil', sec.itemLabel + ' ' + (i + 1) + ' sil', false, () => {
+          if (!window.confirm(sec.itemLabel + ' ' + (i + 1) + ' silinsin mi?')) return;
+          items.splice(i, 1); changed(); renderList(sec, box);
+        }, 'del'));
+      top.append(t, tools);
+      card.append(top);
+      if (sec.strings) card.append(makeField([sec.list, i], { label: 'Metin', type: 'textarea', rows: 6 }, item));
+      else for (const f of sec.fields) card.append(makeField([sec.list, i, f.k], f, item[f.k]));
+      box.append(card);
+    });
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btn ghost';
+    add.textContent = '+ ' + sec.add;
+    add.addEventListener('click', () => {
+      const blank = sec.strings ? '' : Object.fromEntries(sec.fields.map(f => [f.k, f.def || '']));
+      items.push(blank);
+      changed();
+      renderList(sec, box);
+      const fields = box.querySelectorAll('.item:last-of-type input, .item:last-of-type textarea, .item:last-of-type select');
+      const target = Array.from(fields).find(el => el.tagName !== 'SELECT') || fields[0];
+      if (target) target.focus();
+    });
+    box.append(add);
+  }
+  function photoUrl() { return newPhoto ? newPhoto.url : (savedPhoto || '../foto.jpg?v=' + encodeURIComponent(content.photoVersion || '1')); }
+  function renderPhoto(card) {
+    const wrap = document.createElement('div');
+    wrap.className = 'photo';
+    const img = document.createElement('img');
+    img.id = 'photo-img';
+    img.alt = 'Sitedeki fotoğraf';
+    img.src = photoUrl();
+    const side = document.createElement('div');
+    const p = document.createElement('p');
+    p.className = 'hint';
+    p.style.marginTop = '0';
+    p.textContent = 'Yeni fotoğraf 4:5 oranında ortadan kırpılıp küçültülür. Fotoğraftaki konum gibi gizli bilgiler silinir.';
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.id = 'photo-input';
+    input.hidden = true;
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'btn ghost';
+    pick.textContent = 'Yeni fotoğraf seç';
+    pick.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        newPhoto = await processPhoto(file);
+        img.src = newPhoto.url;
+        changed();
+      } catch (e) {
+        status('Bu fotoğraf açılamadı. Başka bir fotoğraf dene.', 'bad');
+      }
+      input.value = '';
+    });
+    side.append(p, pick, input);
+    wrap.append(img, side);
+    card.append(wrap);
+  }
+  function processPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const W = 720, H = 900;
+        const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const sw = W / s, sh = H / s;
+        const sx = (img.naturalWidth - sw) / 2, sy = (img.naturalHeight - sh) * 0.35;
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = H;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+        URL.revokeObjectURL(url);
+        const dataUrl = cv.toDataURL('image/jpeg', 0.85);
+        resolve({ url: dataUrl, base64: dataUrl.split(',')[1] });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+  function renderEditor() {
+    const root = $('sections');
+    root.textContent = '';
+    for (const sec of SECTIONS) {
+      const card = document.createElement('section');
+      card.className = 'card';
+      const h = document.createElement('h2');
+      h.textContent = sec.title;
+      card.append(h);
+      if (sec.photo) renderPhoto(card);
+      else if (sec.list) { const box = document.createElement('div'); card.append(box); renderList(sec, box); }
+      else for (const f of sec.fields) card.append(makeField([f.k], f, content[f.k]));
+      root.append(card);
+    }
+  }
+
+  // ---------- Durum, taslak ----------
+  function status(text, kind) { const s = $('status'); s.textContent = text; s.className = 'status' + (kind ? ' ' + kind : ''); }
+  function changed() {
+    dirty = true;
+    status('Kaydedilmemiş değişiklikler var.');
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(writeDraft, 400);
+  }
+  function writeDraft() {
+    clearTimeout(draftTimer);
+    const s = store('local');
+    if (s) try { s.setItem(DRAFT_KEY, JSON.stringify({ base: head, savedAt: Date.now(), content })); } catch (e) { /* dolu */ }
+  }
+  function clearDraft() { const s = store('local'); if (s) try { s.removeItem(DRAFT_KEY); } catch (e) { /* yok */ } }
+  function checkDraft() {
+    const s = store('local');
+    let d = null;
+    try { d = s && JSON.parse(s.getItem(DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || !d.content || JSON.stringify(d.content) === JSON.stringify(content)) { clearDraft(); return; }
+    const when = new Date(d.savedAt).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+    $('draft-text').textContent = 'Kaydedilmemiş bir taslağın var (' + when + ').' + (d.base !== head ? ' Site o zamandan beri güncellenmiş; geri yüklersen o güncellemenin üzerine yazabilir.' : '');
+    $('draft-banner').hidden = false;
+    $('draft-restore').onclick = () => { content = d.content; $('draft-banner').hidden = true; renderEditor(); changed(); };
+    $('draft-drop').onclick = () => { clearDraft(); $('draft-banner').hidden = true; };
+  }
+
+  // ---------- Kaydet ----------
+  function prepared() {
+    const c = clone(content);
+    for (const k of ['name', 'intro', 'location', 'contactTitle', 'contactText', 'email']) c[k] = String(c[k] == null ? '' : c[k]).trim();
+    for (const sec of SECTIONS) {
+      if (!sec.list) continue;
+      let items = Array.isArray(c[sec.list]) ? c[sec.list] : [];
+      if (sec.strings) {
+        // Boş satırla ayrılmış metinler ayrı paragraf olur.
+        items = items.flatMap(p => String(p == null ? '' : p).split(/\n\s*\n/)).map(p => p.trim()).filter(Boolean);
+      } else {
+        items = items.map(it => {
+          const o = Object.assign({}, it);
+          for (const f of sec.fields) o[f.k] = String(o[f.k] == null ? '' : o[f.k]).trim();
+          return o;
+        }).filter(it => sec.fields.some(f => f.type !== 'select' && it[f.k]));
+      }
+      c[sec.list] = items;
+    }
+    for (const s of c.social) s.url = socialUrl(s);
+    return c;
+  }
+  function socialUrl(s) {
+    const h = String(s.handle == null ? '' : s.handle).trim().replace(/^@/, '');
+    let u = String(s.url == null ? '' : s.url).trim();
+    if (!u && /^https?:\/\//i.test(h)) u = h;
+    else if (!u && h && MAKE_URL[s.platform]) u = MAKE_URL[s.platform](h);
+    if (u && !/^(https?:\/\/|mailto:)/i.test(u) && /\./.test(u) && !/\s/.test(u)) u = 'https://' + u;
+    return u;
+  }
+  // Sorun varsa { msg, id }: mesaj ve düzeltilecek alanın kimliği.
+  function validate(c) {
+    if (!c.name) return { msg: 'Ad soyad boş olamaz.', id: 'f-name' };
+    if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return { msg: 'E-posta adresi geçersiz görünüyor.', id: 'f-email' };
+    const list = Array.isArray(content.social) ? content.social : [];
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      if (!['handle', 'url', 'note'].some(k => String(s[k] == null ? '' : s[k]).trim())) continue;
+      if (!/^(https?:\/\/|mailto:)\S+$/i.test(socialUrl(s))) {
+        return { msg: 'Sosyal medya: ' + (R.ICONS[s.platform] ? R.ICONS[s.platform].label : 'bir hesap') + ' için kullanıcı adı ya da bağlantı gir.', id: 'f-social-' + i + '-handle' };
+      }
+    }
+    return null;
+  }
+  function focusField(id) {
+    const el = $(id);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    el.focus({ preventScroll: true });
+  }
+  function explain(e) {
+    if (e && e.code === 'conflict') return 'Site bu arada başka bir yerden güncellenmiş. Değişikliklerin taslak olarak saklandı: sayfayı yenile, taslağı geri yükle ve tekrar kaydet.';
+    if (e && e.status === 401) return 'Anahtar geçersiz ya da süresi dolmuş. Çıkış yapıp yeni anahtarla gir.';
+    if (e && (e.status === 403 || e.status === 404)) return 'Anahtarın bu depoya yazma izni yok. Anahtarı oluştururken Contents iznini "Read and write" yapmalısın.';
+    if (e && e.status === 422) return 'GitHub değişikliği kabul etmedi. Sayfayı yenileyip tekrar dene.';
+    if (e instanceof TypeError) return 'Bağlantı hatası. İnternetini kontrol edip tekrar dene.';
+    return 'Kaydedilemedi (' + (e && (e.status || e.message)) + '). Tekrar dene.';
+  }
+  const conflict = () => { const err = new Error('conflict'); err.code = 'conflict'; return err; };
+  async function save() {
+    if (saving) return;
+    const next = prepared();
+    const problem = validate(next);
+    if (problem) { status(problem.msg, 'bad'); focusField(problem.id); return; }
+    if (!newPhoto && JSON.stringify(next) === JSON.stringify(base)) { status('Kaydedilecek değişiklik yok.'); return; }
+    saving = true;
+    $('save-btn').disabled = true;
+    status('Kaydediliyor…');
+    try {
+      const ref = await gh(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
+      if (ref.object.sha !== head) throw conflict();
+      if (newPhoto) next.photoVersion = String(Date.now());
+      const files = [
+        ['content.json', JSON.stringify(next, null, 2) + '\n', 'utf-8'],
+        ['index.html', R.renderSite(next), 'utf-8']
+      ];
+      if (newPhoto) files.push(['foto.jpg', newPhoto.base64, 'base64']);
+      const parent = await gh(`/repos/${OWNER}/${REPO}/git/commits/${head}`);
+      const tree = [];
+      for (const [path, data, encoding] of files) {
+        const blob = await gh(`/repos/${OWNER}/${REPO}/git/blobs`, { method: 'POST', body: JSON.stringify({ content: data, encoding }) });
+        tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+      }
+      const t = await gh(`/repos/${OWNER}/${REPO}/git/trees`, { method: 'POST', body: JSON.stringify({ base_tree: parent.tree.sha, tree }) });
+      const c = await gh(`/repos/${OWNER}/${REPO}/git/commits`, { method: 'POST', body: JSON.stringify({ message: 'Site içeriği admin panelinden güncellendi', tree: t.sha, parents: [head] }) });
+      try {
+        // force:false — dal bu arada başka bir yerden değiştiyse GitHub reddeder, hiçbir şey ezilmez.
+        await gh(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha, force: false }) });
+      } catch (e) {
+        throw e.status === 422 ? conflict() : e;
+      }
+      head = c.sha;
+      content = next;
+      base = clone(next);
+      if (newPhoto) savedPhoto = newPhoto.url;
+      newPhoto = null;
+      dirty = false;
+      clearDraft();
+      renderEditor();
+      status('Kaydedildi. Site 1–2 dakika içinde güncellenir.', 'good');
+    } catch (e) {
+      if (e && e.code === 'conflict') writeDraft();
+      status(explain(e), 'bad');
+    } finally {
+      saving = false;
+      $('save-btn').disabled = false;
+    }
+  }
+
+  // ---------- Önizleme ----------
+  function openPreview() {
+    const f = $('preview-frame');
+    f.onload = () => {
+      const d = f.contentDocument;
+      if (!d) return;
+      d.addEventListener('click', ev => {
+        const a = ev.target.closest ? ev.target.closest('a[href]') : null;
+        if (!a) return;
+        const h = a.getAttribute('href');
+        if (h.charAt(0) === '#') {
+          ev.preventDefault();
+          const t = h.length > 1 ? d.getElementById(h.slice(1)) : null;
+          (t || d.documentElement).scrollIntoView({ behavior: 'smooth' });
+        } else if (!/^mailto:/i.test(h)) {
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+      });
+    };
+    f.srcdoc = R.renderSite(prepared(), { photoSrc: photoUrl() });
+    $('preview').hidden = false;
+    $('preview-close').focus();
+  }
+  function closePreview() { const f = $('preview-frame'); f.onload = null; f.srcdoc = ''; $('preview').hidden = true; $('preview-btn').focus(); }
+
+  // ---------- Giriş ----------
+  function loginStatus(text, kind) { const s = $('login-status'); s.textContent = text; s.className = 'status' + (kind ? ' ' + kind : ''); }
+  function explainLogin(e) {
+    if (e && e.status === 401) return 'Anahtar geçersiz. Kopyalarken eksik kalmış ya da süresi dolmuş olabilir.';
+    if (e && (e.status === 403 || e.status === 404)) return 'Bu anahtarın EnesTheHacker/site deposuna erişimi yok. Anahtarı oluştururken bu depoyu seçtiğinden emin ol.';
+    if (e instanceof TypeError) return 'Bağlantı hatası. İnternetini kontrol edip tekrar dene.';
+    return 'Giriş yapılamadı (' + (e && (e.status || e.message)) + ').';
+  }
+  async function login(t, remember) {
+    token = String(t || '').trim();
+    if (!token) return;
+    $('login-btn').disabled = true;
+    loginStatus('Giriş yapılıyor…');
+    try {
+      await gh(`/repos/${OWNER}/${REPO}`);
+      await loadSite();
+      const keep = store(remember ? 'local' : 'session');
+      if (keep) try { keep.setItem(TOKEN_KEY, token); } catch (e) { /* yok */ }
+      $('login-view').hidden = true;
+      $('editor').hidden = false;
+      $('savebar').hidden = false;
+      $('logout').hidden = false;
+      renderEditor();
+      checkDraft();
+      status('Hazır. Değişiklik yapıp "Kaydet ve yayınla"ya bas.');
+    } catch (e) {
+      token = '';
+      if (e && e.status === 401) for (const k of ['local', 'session']) { const s = store(k); if (s) try { s.removeItem(TOKEN_KEY); } catch (er) { /* yok */ } }
+      loginStatus(explainLogin(e), 'bad');
+    } finally {
+      $('login-btn').disabled = false;
+    }
+  }
+  function logout() {
+    if (dirty && !window.confirm('Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) return;
+    for (const k of ['local', 'session']) { const s = store(k); if (s) try { s.removeItem(TOKEN_KEY); } catch (e) { /* yok */ } }
+    dirty = false;
+    location.reload();
+  }
+
+  $('login-form').addEventListener('submit', ev => { ev.preventDefault(); login($('token').value, $('remember').checked); });
+  $('logout').addEventListener('click', logout);
+  $('save-btn').addEventListener('click', save);
+  $('preview-btn').addEventListener('click', openPreview);
+  $('preview-close').addEventListener('click', closePreview);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('preview').hidden) closePreview(); });
+  $('discard').addEventListener('click', () => {
+    if (!dirty && !newPhoto) { status('Geri alınacak değişiklik yok.'); return; }
+    if (!window.confirm('Kaydetmediğin bütün değişiklikler silinsin mi?')) return;
+    content = clone(base); newPhoto = null; dirty = false; clearDraft(); renderEditor(); status('Değişiklikler geri alındı.');
+  });
+  window.addEventListener('beforeunload', ev => { if (dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+
+  const saved = (store('local') && store('local').getItem(TOKEN_KEY)) || (store('session') && store('session').getItem(TOKEN_KEY));
+  if (saved) login(saved, !!(store('local') && store('local').getItem(TOKEN_KEY)));
+}
+</script>
+</body>
+</html>

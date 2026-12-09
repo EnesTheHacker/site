@@ -1,0 +1,100 @@
+{
+  "name": "Enes Arslan",
+  "domain": "enesarslan.int.yt",
+  "intro": "Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.",
+  "photoVersion": "1",
+  "location": "Düzce, Türkiye",
+  "about": [
+    "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı mezunuyum ve aynı zamanda Uluslararası Ticaret ve Lojistik bölümünde lisans eğitimime devam ediyorum.",
+    "Kariyerimde özel güvenlik, Almanca eğitmenliği ve turizm operasyonları gibi farklı alanlarda edindiğim saha tecrübesini; yabancı dil yetkinliğim (Almanca ve İngilizce) ve dijital becerilerimle birleştiriyorum. Öğrenmeye ve üretmeye odaklı bir yaklaşımla veri analizi, Python tabanlı web projeleri ve eğitici sosyal medya içerikleri üzerinde çalışıyorum."
+  ],
+  "experience": [
+    {
+      "when": "Temmuz 2026 – günümüz",
+      "title": "Özel Güvenlik Görevlisi",
+      "org": "Çağ Güvenlik",
+      "desc": "Endüstriyel ve kurumsal tesislerde giriş-çıkış kontrolü, saha güvenliği ve vardiya operasyonlarının yürütülmesi."
+    },
+    {
+      "when": "Önceki deneyim",
+      "title": "Almanca Kurs Eğitmeni",
+      "org": "",
+      "desc": "Farklı seviyelerdeki öğrencilere yönelik Almanca dil bilgisi, kelime dağarcığı ve konuşma pratiği eğitimleri."
+    },
+    {
+      "when": "Sezonluk, 6 sezon",
+      "title": "Turizm & Otelcilik Personeli",
+      "org": "",
+      "desc": "Konaklama tesislerinde misafir ilişkileri, saha operasyonları ve ekip koordinasyonu süreçlerinde aktif görev."
+    },
+    {
+      "when": "Önceki deneyim",
+      "title": "Site Danışma / Resepsiyon Görevlisi",
+      "org": "",
+      "desc": "Ziyaretçi karşılama, yönlendirme ve idari iletişim süreçlerinin yönetimi."
+    }
+  ],
+  "education": [
+    {
+      "when": "4. sınıf, devam ediyor",
+      "title": "Uluslararası Ticaret ve Lojistik",
+      "org": "Lisans"
+    },
+    {
+      "when": "Mezun, 2026",
+      "title": "Alman Dili ve Edebiyatı",
+      "org": "Selçuk Üniversitesi, lisans"
+    },
+    {
+      "when": "Tamamlandı, 2026",
+      "title": "Pedagojik Formasyon Eğitimi",
+      "org": ""
+    }
+  ],
+  "languages": [
+    { "name": "Türkçe", "level": "Ana dil" },
+    { "name": "Almanca", "level": "B1" },
+    { "name": "İngilizce", "level": "B1" }
+  ],
+  "skills": [
+    {
+      "label": "Yazılım ve ofis",
+      "text": "Python (Flask ve SQLite ile web uygulaması geliştirme), MS Excel (veri takibi ve tablolama), temel veri analizi"
+    },
+    {
+      "label": "Dijital içerik",
+      "text": "Sosyal medya yönetimi (@w1rlernendeutsch), kısa video kurgu ve görsel düzenleme"
+    },
+    {
+      "label": "Sertifika ve belgeler",
+      "text": "Özel Güvenlik Kimlik Kartı, Pedagojik Formasyon Belgesi"
+    },
+    {
+      "label": "Sürücü belgeleri",
+      "text": "B sınıfı (otomobil) ve motosiklet ehliyeti"
+    }
+  ],
+  "contactTitle": "Sorular ve teklifler için bana yaz.",
+  "contactText": "E-postayla bana her zaman ulaşabilirsin. Almanca içeriklerim Instagram'da, kod projelerim GitHub'da; TikTok'ta da beni bulabilirsin.",
+  "email": "enesarslanofficial@gmail.com",
+  "social": [
+    {
+      "platform": "instagram",
+      "handle": "@w1rlernendeutsch",
+      "url": "https://instagram.com/w1rlernendeutsch",
+      "note": "Almanca eğitim sayfam"
+    },
+    {
+      "platform": "tiktok",
+      "handle": "@ea8148",
+      "url": "https://www.tiktok.com/@ea8148",
+      "note": ""
+    },
+    {
+      "platform": "github",
+      "handle": "EnesTheHacker",
+      "url": "https://github.com/EnesTheHacker",
+      "note": "kod projelerim"
+    }
+  ]
+}
