@@ -51,94 +51,194 @@
   function icon(p) { return ICONS[p] ? p : 'website'; }
 
   var CSS = [
-    ':root{color-scheme:light dark;--bg:light-dark(#ffffff,#15100b);--ink:light-dark(#1b130c,#f7efe3);--soft:light-dark(#5e4b39,#c9b8a3);--line:light-dark(#ecdfcb,#3a2e22);--acc:light-dark(#c2410c,#ff8a3d);--sun:#ffc21a;--dark:#1b130c}',
+    ':root{color-scheme:light dark;--bg:#ffffff;--ink:#17130d;--soft:#6b604e;--line:#ebe3d3;--card:#fbf8f2;--sun:#ffc21a;--on-sun:#17130d;--link:#94530a;--now:#d4371c;--bar:rgba(255,255,255,.9)}',
+    '@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12100c;--ink:#f6f0e4;--soft:#b3a891;--line:#2e2920;--card:#1b1813;--sun:#f2b90f;--link:#ffcd57;--now:#ff7b5e;--bar:rgba(18,16,12,.88)}}',
+    ':root[data-theme=dark]{--bg:#12100c;--ink:#f6f0e4;--soft:#b3a891;--line:#2e2920;--card:#1b1813;--sun:#f2b90f;--link:#ffcd57;--now:#ff7b5e;--bar:rgba(18,16,12,.88)}',
     ':root[data-theme=light]{color-scheme:light}',
     ':root[data-theme=dark]{color-scheme:dark}',
     '*{box-sizing:border-box;min-width:0}',
-    'html{scroll-behavior:smooth}',
-    'body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}',
-    '.band{padding-block:clamp(40px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}',
-    '.wrap{max-width:1240px;margin:0 auto}',
-    'a{color:inherit}',
-    'a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}',
-    '.sun{background:var(--sun);color:var(--dark)}',
-    '.logo{width:40px;height:40px;flex:none;display:block}',
-    '.top{padding-block:14px 0}',
-    'nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}',
-    '.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:800;font-stretch:112%;font-size:18px}',
-    '.links{display:flex;flex-wrap:wrap;gap:2px}',
-    '.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;font-weight:600;text-decoration:none;border-radius:8px}',
-    '.links a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}',
-    '.hero{padding-block:clamp(20px,3.5vw,48px) 0}',
-    '.herogrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px clamp(32px,5vw,72px);align-items:end}',
-    '.htext{padding-bottom:clamp(32px,4.5vw,64px)}',
-    'h1{margin:0;font-size:clamp(60px,11vw,150px);line-height:.88;font-weight:900;font-stretch:125%;letter-spacing:-.02em}',
+    'html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}',
+    '@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}',
+    'body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}',
+    'img{max-width:100%;display:block}',
+    'a{color:var(--link);text-underline-offset:.18em}',
+    'h1,h2,h3{margin:0;font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1}',
+    'p{margin:0}',
+    ':focus-visible{outline:3px solid var(--link);outline-offset:3px}',
+    '.hero :focus-visible,.sunbox :focus-visible{outline-color:var(--on-sun)}',
+    '.wrap{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}',
+    '.ic{width:20px;height:20px;flex:none}',
+    '.hero{background:var(--sun);color:var(--on-sun);border-radius:0 0 28px 28px}',
+    '.topbar{display:flex;align-items:center;min-height:64px}',
+    '.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;font:800 19px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:-.01em}',
+    '.logo{width:36px;height:36px;flex:none}',
+    '.head{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-areas:"pic id" "more more";gap:18px;align-items:end;padding:6px 0 28px}',
+    '.portrait{grid-area:pic;margin:0;border-radius:20px;overflow:hidden;background:#e6e4df;aspect-ratio:4/5}',
+    '.portrait img{width:100%;height:100%;object-fit:cover}',
+    '.id{grid-area:id;padding-bottom:2px}',
+    'h1{font-size:clamp(36px,9.5vw,40px);font-weight:800;line-height:1}',
     'h1 span{display:block}',
-    '.lede{margin:24px 0 22px;font-size:clamp(17px,1.5vw,20px);max-width:32em}',
-    '.cta{display:flex;flex-wrap:wrap;gap:10px}',
-    '.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--dark);color:var(--sun);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}',
-    '.btn:hover{background:#3a2a1c}',
-    '.btn.ghost{background:transparent;color:var(--dark);box-shadow:inset 0 0 0 2px var(--dark)}',
-    '.btn.ghost:hover{background:rgba(27,19,12,.08)}',
-    '.btn:focus-visible{outline-color:var(--dark)}',
-    '.icons{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0;padding:0}',
-    '.ic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--dark);color:var(--sun)}',
-    '.ic:hover{background:#3a2a1c}',
-    '.ic svg{width:22px;height:22px;fill:currentColor}',
-    '.portrait{position:relative;justify-self:end;width:100%;max-width:400px;margin:18px 18px 0 0}',
-    '.portrait::before{content:"";position:absolute;inset:-18px -18px 0 18px;background:var(--dark);border-radius:24px 24px 0 0}',
-    '.portrait img{position:relative;display:block;width:100%;height:auto;border-radius:24px 24px 0 0;background:#e9e9e7}',
-    'h2{margin:0 0 6px;font-size:clamp(32px,4.2vw,52px);line-height:1.05;font-weight:900;font-stretch:115%;letter-spacing:-.02em;text-wrap:balance}',
-    'h3{margin:0 0 10px;font-size:22px;line-height:1.2;font-weight:800;font-stretch:112%}',
-    'h4{margin:0;font-size:18px;line-height:1.3;font-weight:800;font-stretch:106%}',
-    '.about{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.45fr);gap:16px clamp(32px,5vw,72px)}',
-    '.loc{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--soft);font-weight:600}',
-    '.loc svg{width:20px;height:20px;fill:var(--acc);flex:none}',
-    '.txt{margin:0 0 16px;max-width:40em;font-size:clamp(17px,1.4vw,19px)}',
-    '.cvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px clamp(32px,5vw,72px);margin-top:28px}',
-    '.group{margin-bottom:40px}',
-    '.tl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}',
-    '.tl li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 20px;padding:18px 0;border-bottom:1px solid var(--line)}',
-    '.when{color:var(--acc);font-weight:700;font-size:15px;line-height:1.5}',
-    '.org{margin:2px 0 0;color:var(--soft);font-size:15px}',
-    '.d{margin:6px 0 0}',
-    '.langs{border-top:2px solid var(--ink)}',
-    '.lang{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}',
-    '.lang .ln{font-weight:700}',
-    '.meter{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}',
-    '.meter i{height:12px;border-radius:3px;background:var(--line)}',
-    '.meter i.on{background:var(--acc)}',
-    '.lv{font-weight:800;text-align:right;white-space:nowrap}',
-    '.lang.scale{border-bottom:0;padding-top:6px}',
-    '.scale .meter span{font-size:13px;color:var(--soft);text-align:center}',
-    '.facts{margin:0;border-top:2px solid var(--ink)}',
-    '.facts div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:2px 20px;padding:14px 0;border-bottom:1px solid var(--line)}',
-    '.facts dt{font-weight:800;font-stretch:106%;color:var(--acc)}',
-    '.facts dd{margin:0}',
-    '.contact{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px clamp(32px,5vw,72px);align-items:center}',
-    '.contact h2{margin:0 0 12px}',
-    '.contact .intro{margin:0;max-width:34em}',
-    '.mail{display:inline-block;margin:14px 0 20px;font-size:clamp(20px,3vw,34px);font-weight:800;font-stretch:108%;line-height:1.15;overflow-wrap:anywhere;text-decoration:none}',
-    '.mail:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}',
-    '.status{min-height:1.6em;margin:10px 0 0;font-size:15px}',
-    '.social{list-style:none;margin:0;padding:0;display:grid;gap:12px}',
-    '.chip{display:flex;align-items:center;gap:16px;min-height:68px;padding:12px 20px;border-radius:16px;background:var(--dark);color:#fff4dc;text-decoration:none;line-height:1.35}',
-    '.chip:hover{background:#3a2a1c}',
-    '.chip svg{width:28px;height:28px;flex:none;fill:var(--sun)}',
-    '.chip b{display:block;font-size:17px}',
-    '.chip small{display:block;font-size:14px;color:#e8d8b8;overflow-wrap:anywhere}',
-    'footer{background:var(--dark);color:#f7efe3}',
-    'footer .band{padding-block:20px}',
-    'footer .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;font-size:15px}',
-    '.fbrand{display:inline-flex;align-items:center;gap:12px}',
-    '.fbrand .logo{width:34px;height:34px;--lg-bg:#ffc21a;--lg-fg:#1b130c}',
-    'footer a{display:inline-flex;align-items:center;min-height:44px}',
-    '@media(max-width:900px){.cvgrid{grid-template-columns:minmax(0,1fr)}}',
-    '@media(max-width:820px){.about,.contact{grid-template-columns:minmax(0,1fr)}}',
-    '@media(max-width:760px){.herogrid{grid-template-columns:minmax(0,1fr);gap:0}.htext{padding-bottom:32px}.portrait{justify-self:start;max-width:min(300px,78%)}}',
-    '@media(max-width:600px){.tl li,.facts div{grid-template-columns:minmax(0,1fr)}}',
-    '@media(max-width:460px){.brand b{display:none}}',
-    '@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}'
+    '.loc{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:15px;font-weight:600}',
+    '.loc .ic{width:18px;height:18px}',
+    '.more{grid-area:more;display:grid;gap:16px;justify-items:start}',
+    '.lede{font-size:17px;line-height:1.55;max-width:58ch}',
+    '.cta,.row{display:flex;flex-wrap:wrap;gap:10px}',
+    '.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--on-sun);color:var(--sun);font:700 16px/1 "Red Hat Display",system-ui,sans-serif;text-decoration:none;cursor:pointer}',
+    '.btn:hover{background:#30281c}',
+    '.btn.ghost{background:transparent;color:var(--on-sun);box-shadow:inset 0 0 0 2px var(--on-sun)}',
+    '.btn.ghost:hover{background:rgba(23,19,13,.08)}',
+    '.social{display:flex;flex-wrap:wrap;gap:10px}',
+    '.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--on-sun);color:var(--sun)}',
+    '.social a:hover{background:#30281c}',
+    '.tabs{position:sticky;top:0;z-index:20;background:var(--bar);border-bottom:1px solid var(--line);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}',
+    '.tablist{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 0}',
+    '.tablist::-webkit-scrollbar{display:none}',
+    '.tab{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;color:var(--soft);font:700 15px/1 "Red Hat Display",system-ui,sans-serif;text-decoration:none;transition:background-color .2s,color .2s}',
+    '.tab:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent)}',
+    '.tab[aria-selected=true]{background:var(--sun);color:var(--on-sun)}',
+    '.panels{padding-top:24px;padding-bottom:64px}',
+    '.panel{display:grid;gap:20px;margin-top:48px;outline:none}',
+    '.panel:first-child,.js .panel{margin-top:0}',
+    '.js .panel:not(.on){display:none}',
+    '.ph{font-size:clamp(26px,5vw,34px)}',
+    '.js .ph{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}',
+    '@keyframes rise{from{opacity:0;transform:translateY(8px)}}',
+    '@media (prefers-reduced-motion:no-preference){.js .panel.on{animation:rise .28s ease-out}}',
+    '.cols{display:grid;gap:20px}',
+    '.box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,28px)}',
+    '.box h3{font-size:20px;margin-bottom:16px}',
+    '.about{display:grid;gap:14px;font-size:17px;line-height:1.7}',
+    '.facts dl{display:grid;gap:14px;margin:0}',
+    '.facts dt{font-size:14px;font-weight:600;color:var(--soft)}',
+    '.facts dd{margin:2px 0 0;font-weight:600}',
+    '.go-cv{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:700;text-decoration:none}',
+    '.go-cv:hover{text-decoration:underline}',
+    '.tl{list-style:none;margin:0;padding:0}',
+    '.tl li{position:relative;padding:0 0 24px 28px}',
+    '.tl li:last-child{padding-bottom:0}',
+    '.tl li::before{content:"";position:absolute;left:6px;top:20px;bottom:0;width:2px;background:var(--line)}',
+    '.tl li:last-child::before{display:none}',
+    '.tl li::after{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px var(--card)}',
+    '.tl li.now::after{background:var(--now)}',
+    '.when{display:block;font-size:14px;font-weight:700;color:var(--link)}',
+    '.what{display:block;margin-top:2px;font:700 18px/1.3 "Red Hat Display",system-ui,sans-serif}',
+    '.org{display:block;margin-top:2px;font-size:15px;color:var(--soft)}',
+    '.tl p{margin-top:8px}',
+    '.langs{display:grid;gap:18px}',
+    '.lang{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:baseline}',
+    '.ln,.lv{font-weight:700}',
+    '.lv{color:var(--link);white-space:nowrap}',
+    '.meter,.scale{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}',
+    '.meter i{height:10px;border-radius:5px;background:var(--line)}',
+    '.meter i.on{background:var(--sun)}',
+    '.scale{margin-top:12px;font-size:13px;color:var(--soft);text-align:center}',
+    '.list{margin:0}',
+    '.list div{padding:14px 0;border-top:1px solid var(--line)}',
+    '.list div:first-child{padding-top:0;border-top:0}',
+    '.list div:last-child{padding-bottom:0}',
+    '.list dt{font-weight:700}',
+    '.list dd{margin:4px 0 0}',
+    '.sunbox{background:var(--sun);border-color:transparent;color:var(--on-sun)}',
+    '.sunbox .mail{color:var(--on-sun)}',
+    '.big{font-size:clamp(26px,4.5vw,34px);line-height:1.1;margin-bottom:12px}',
+    '.box .big{font-size:clamp(26px,4.5vw,34px)}',
+    '.sunbox p{max-width:52ch}',
+    '.mail{display:block;margin:20px 0 16px;font:800 clamp(19px,4.6vw,26px)/1.2 "Red Hat Display",system-ui,sans-serif;overflow-wrap:anywhere;text-decoration:none}',
+    '.mail:hover{text-decoration:underline}',
+    '.status{min-height:1.5em;margin-top:10px;font-size:15px;font-weight:600}',
+    '.socs{display:grid;gap:12px;align-content:start}',
+    '.soc{display:grid;grid-template-columns:48px minmax(0,1fr) 20px;gap:14px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);text-decoration:none;transition:border-color .2s}',
+    '.soc:hover{border-color:var(--ink)}',
+    '.ico{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--ink);color:var(--bg)}',
+    '.ico .ic{width:22px;height:22px}',
+    '.st{display:grid}',
+    '.st b{font:700 17px/1.25 "Red Hat Display",system-ui,sans-serif}',
+    '.st span{font-size:15px;color:var(--soft);overflow-wrap:anywhere}',
+    '.st small{font-size:14px;color:var(--soft)}',
+    '.go{color:var(--soft)}',
+    '.foot{border-top:1px solid var(--line)}',
+    '.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:15px;color:var(--soft)}',
+    '.fb{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600}',
+    '.logo.sm{width:28px;height:28px}',
+    '.foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}',
+    '@media (max-width:719px){.tabs .wrap{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}.tablist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.tab{justify-content:center;padding:0 4px;font-size:14px}}',
+    '@media (min-width:720px){.hero{border-radius:0 0 36px 36px}.head{grid-template-columns:220px minmax(0,1fr);grid-template-areas:"pic id" "pic more";align-items:start;column-gap:36px;row-gap:16px;padding:10px 0 44px}.id{align-self:end}.more{align-self:start}h1{font-size:clamp(44px,6vw,64px)}h1 span{display:inline}.cols{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:24px}.cols.even{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+    '@media (min-width:1024px){.head{grid-template-columns:272px minmax(0,1fr)}}'
+  ].join('\n');
+
+  var PLAN = '/* VOICE   everyday: a young professional\'s own page, friendly and tidy\n' +
+    '   IDEA    a polished app profile screen: brand-yellow header with portrait and name, tabs attached under it\n' +
+    '   PICTURE the portrait on the yellow header beside the name\n' +
+    '   COLOUR  white ground (night: warm charcoal), warm ink, EA yellow for the header and contact fields, dark amber links, tomato for "now"\n' +
+    '   TYPE    Red Hat Display 800 for the name and headings, Red Hat Text for text\n' +
+    '   LAYOUT  laptop: portrait left, name, intro and buttons right, sticky tabs, two-column panels; phone: portrait beside the name, then intro, buttons, tabs, one column */\n';
+
+  // Arayüz simgeleri (çizgi): konum, ok, e-posta, kopyala.
+  var UI = {
+    pin: '<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    arrow: '<path d="M7 17 17 7M8.5 7H17v8.5"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
+  };
+  var NOW = /günümüz|devam|halen/i;
+
+  function svg(id, cls) { return '<svg class="' + (cls || 'ic') + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; }
+  function langText(l) {
+    var lv = String(l.level || '').trim();
+    return l.name + (/^[ABC][12]$/i.test(lv) ? ' ' + lv.toUpperCase() : lv ? ' (' + lv.toLocaleLowerCase('tr') + ')' : '');
+  }
+  function timeline(items, withDesc) {
+    return '<ol class="tl">' + items.map(function (e) {
+      return '<li' + (NOW.test(e.when || '') ? ' class="now"' : '') + '>' +
+        (e.when ? '<span class="when">' + esc(e.when) + '</span>' : '') +
+        (e.title ? '<b class="what">' + esc(e.title) + '</b>' : '') +
+        (e.org ? '<span class="org">' + esc(e.org) + '</span>' : '') +
+        (withDesc && e.desc ? '<p>' + esc(e.desc) + '</p>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+
+  // Sekmeler: bağlantılar #hakkimda gibi adreslere gider; JavaScript yoksa bölümler alt alta görünür.
+  var SCRIPT = [
+    '{',
+    '  const d = document, tabs = Array.from(d.querySelectorAll(".tab")), list = d.querySelector(".tablist");',
+    '  const ids = tabs.map(t => t.getAttribute("aria-controls")), bar = d.querySelector(".tabs"), main = d.querySelector(".panels");',
+    '  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;',
+    '  function show(id, o) {',
+    '    const k = ids.indexOf(id);',
+    '    if (k < 0) return false;',
+    '    tabs.forEach((t, i) => { const on = i === k; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; d.getElementById(ids[i]).classList.toggle("on", on); });',
+    '    const t = tabs[k];',
+    '    if (t.offsetLeft < list.scrollLeft || t.offsetLeft + t.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollTo({ left: t.offsetLeft - 20, behavior: calm ? "auto" : "smooth" });',
+    '    if (o.focus) t.focus();',
+    '    if (o.scroll) { const y = main.getBoundingClientRect().top + window.scrollY - bar.offsetHeight; if (o.force || window.scrollY > y) window.scrollTo({ top: y, behavior: calm ? "auto" : "smooth" }); }',
+    '    if (o.hash) try { history.replaceState(null, "", "#" + id); } catch (e) { /* önizleme */ }',
+    '    return true;',
+    '  }',
+    '  d.addEventListener("click", e => {',
+    '    const a = e.target.closest ? e.target.closest("a[href^=\'#\']") : null;',
+    '    if (!a || ids.indexOf(a.getAttribute("href").slice(1)) < 0) return;',
+    '    e.preventDefault();',
+    '    e.stopImmediatePropagation();',
+    '    show(a.getAttribute("href").slice(1), { scroll: true, force: !a.classList.contains("tab"), hash: true });',
+    '  });',
+    '  list.addEventListener("keydown", e => {',
+    '    const i = tabs.indexOf(d.activeElement), n = tabs.length;',
+    '    const j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];',
+    '    if (i < 0 || j === undefined) return;',
+    '    e.preventDefault();',
+    '    show(ids[j % n], { focus: true, hash: true });',
+    '  });',
+    '  const start = () => { let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* bozuk adres */ } return h; };',
+    '  if (!show(start(), {})) show(ids[0], {});',
+    '  window.addEventListener("hashchange", () => show(start(), {}));',
+    '  const y = d.getElementById("year");',
+    '  if (y) y.textContent = new Date().getFullYear();',
+    '  const copy = d.getElementById("copy"), st = d.getElementById("copy-status");',
+    '  if (copy) copy.addEventListener("click", async () => {',
+    '    try { await navigator.clipboard.writeText(EMAIL); st.textContent = "Adres kopyalandı."; }',
+    '    catch (e) { st.textContent = "Kopyalanamadı. Adresi basılı tutup kopyalayabilirsin."; }',
+    '  });',
+    '}'
   ].join('\n');
 
   var FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231b130c'/%3E%3Cpath fill='%23ffc21a' d='M10 28H38V38H22V45H52V55H22V62H38V72H10Z'/%3E%3Cpath fill='%23ffc21a' fill-rule='evenodd' d='M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z'/%3E%3C/svg%3E";
@@ -146,7 +246,6 @@
   var EA_SYMBOL = '<symbol id="ea" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" style="fill:var(--lg-bg,#1b130c)"/>' +
     '<path style="fill:var(--lg-fg,#ffc21a)" d="M10 28H38V38H22V45H52V55H22V62H38V72H10Z"/>' +
     '<path style="fill:var(--lg-fg,#ffc21a)" fill-rule="evenodd" d="M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z"/></symbol>';
-  var PIN_SYMBOL = '<symbol id="i-pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></symbol>';
 
   function renderSite(c, opts) {
     c = c || {};
@@ -155,115 +254,122 @@
     var words = name.split(/\s+/);
     var first = words[0];
     var rest = words.slice(1).join(' ');
+    var brand = name.toLocaleLowerCase('tr').replace(/\s+/g, '');
     var domain = String(c.domain || '').trim();
     var email = String(c.email || '').trim();
+    var intro = String(c.intro || '').trim();
+    var loc = String(c.location || '').trim();
+    var contactText = String(c.contactText || '').trim();
     var photo = opts.photoSrc || ('foto.jpg?v=' + encodeURIComponent(c.photoVersion || '1'));
     var social = arr(c.social).filter(function (s) { return s && safeUrl(s.url); });
     var about = arr(c.about).filter(function (p) { return String(p || '').trim(); });
-    var exp = arr(c.experience).filter(function (e) { return e && (e.title || e.desc); });
-    var edu = arr(c.education).filter(function (e) { return e && e.title; });
-    var langs = arr(c.languages).filter(function (l) { return l && l.name; });
+    var exp = arr(c.experience).filter(function (e) { return e && (e.title || e.org || e.desc); });
+    var edu = arr(c.education).filter(function (e) { return e && (e.title || e.org); });
+    var langs = arr(c.languages).filter(function (l) { return l && String(l.name || '').trim(); });
     var skills = arr(c.skills).filter(function (s) { return s && (s.label || s.text); });
 
     var used = {};
-    social.forEach(function (s) { used[icon(s.platform)] = true; });
-    var symbols = EA_SYMBOL + PIN_SYMBOL + Object.keys(used).map(function (p) {
-      return '<symbol id="i-' + p + '" viewBox="0 0 24 24"><path d="' + ICONS[p].d + '"/></symbol>';
-    }).join('');
+    social.forEach(function (s) { used[icon(s.platform)] = 1; });
+    var symbols = EA_SYMBOL +
+      Object.keys(used).map(function (k) { return '<symbol id="i-' + k + '" viewBox="0 0 24 24"><path fill="currentColor" d="' + ICONS[k].d + '"/></symbol>'; }).join('') +
+      Object.keys(UI).map(function (k) { return '<symbol id="u-' + k + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + UI[k] + '</symbol>'; }).join('');
 
-    function label(s) { return ICONS[icon(s.platform)].label; }
-    function shown(s) { return String(s.handle || '').trim() || label(s); }
+    // Sekme içerikleri: [adres, sekme adı, içerik]
+    var panels = [];
 
-    var heroIcons = social.length ? '<ul class="icons">' + social.map(function (s) {
-      var t = esc(label(s) + ': ' + shown(s));
-      return '<li><a class="ic" href="' + esc(safeUrl(s.url)) + '" aria-label="' + t + '" title="' + t + '"><svg aria-hidden="true"><use href="#i-' + icon(s.platform) + '"/></svg></a></li>';
-    }).join('') + '</ul>' : '';
-
-    var chips = social.length ? '<ul class="social">' + social.map(function (s) {
-      var sub = shown(s) + (String(s.note || '').trim() ? ', ' + String(s.note).trim() : '');
-      return '<li><a class="chip" href="' + esc(safeUrl(s.url)) + '"><svg aria-hidden="true"><use href="#i-' + icon(s.platform) + '"/></svg><span><b>' + esc(label(s)) + '</b><small>' + esc(sub) + '</small></span></a></li>';
-    }).join('') + '</ul>' : '';
-
-    function timeline(items, withDesc) {
-      return '<ol class="tl">' + items.map(function (e) {
-        return '<li><div class="when">' + esc(e.when) + '</div><div><h4>' + esc(e.title) + '</h4>' +
-          (String(e.org || '').trim() ? '<p class="org">' + esc(e.org) + '</p>' : '') +
-          (withDesc && String(e.desc || '').trim() ? '<p class="d">' + esc(e.desc) + '</p>' : '') + '</div></li>';
-      }).join('') + '</ol>';
+    var factRows = [];
+    if (exp[0]) factRows.push([NOW.test(exp[0].when || '') ? 'Şu an' : 'Son deneyim', [exp[0].title, exp[0].org].filter(Boolean).join(', ')]);
+    if (edu.length) factRows.push(['Eğitim', edu.slice(0, 2).map(function (e) { return e.title || e.org; }).join(', ')]);
+    if (langs.length) factRows.push(['Diller', langs.map(langText).join(', ')]);
+    var facts = factRows.length ? '<aside class="box facts"><h3>Kısaca</h3><dl>' +
+      factRows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+      (exp.length || edu.length ? '<a class="go-cv" href="#ozgecmis">Özgeçmişin tamamı →</a>' : '') + '</aside>' : '';
+    if (about.length || facts) {
+      panels.push(['hakkimda', 'Hakkımda', '<div class="cols">' +
+        (about.length ? '<div class="box about">' + about.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' : '') + facts + '</div>']);
     }
 
+    var cv = (exp.length ? '<div class="box"><h3>İş deneyimi</h3>' + timeline(exp, true) + '</div>' : '') +
+      (edu.length ? '<div class="box"><h3>Eğitim</h3>' + timeline(edu, false) + '</div>' : '');
+    if (cv) panels.push(['ozgecmis', 'Özgeçmiş', '<div class="cols">' + cv + '</div>']);
+
     var langHtml = langs.map(function (l) {
-      var n = levelCount(l.level);
-      var bars = '';
+      var n = levelCount(l.level), bars = '';
       for (var i = 0; i < 6; i++) bars += i < n ? '<i class="on"></i>' : '<i></i>';
-      return '<div class="lang"><span class="ln">' + esc(l.name) + '</span><div class="meter" role="img" aria-label="' + esc(l.name + ': ' + l.level) + '">' + bars + '</div><span class="lv">' + esc(l.level) + '</span></div>';
+      return '<div class="lang"><span class="ln">' + esc(l.name) + '</span><span class="lv">' + esc(l.level) + '</span>' +
+        '<span class="meter" role="img" aria-label="' + esc(l.name + ': ' + l.level) + '">' + bars + '</span></div>';
     }).join('');
+    var sk = (langs.length ? '<div class="box"><h3>Yabancı diller</h3><div class="langs">' + langHtml + '</div>' +
+        '<div class="scale" aria-hidden="true">' + LEVELS.map(function (l) { return '<span>' + l + '</span>'; }).join('') + '</div></div>' : '') +
+      (skills.length ? '<div class="box"><h3>Yetenekler ve belgeler</h3><dl class="list">' + skills.map(function (s) {
+        return '<div><dt>' + esc(s.label) + '</dt><dd>' + linkHandles(s.text, social) + '</dd></div>';
+      }).join('') + '</dl></div>' : '');
+    if (sk) panels.push(['yetenekler', 'Yetenekler', '<div class="cols even">' + sk + '</div>']);
 
-    var skillHtml = skills.map(function (s) {
-      return '<div><dt>' + esc(s.label) + '</dt><dd>' + linkHandles(s.text, social) + '</dd></div>';
-    }).join('');
-
-    var left = exp.length ? '<div class="group"><h3>İş deneyimi</h3>' + timeline(exp, true) + '</div>' : '';
-    var right = (edu.length ? '<div class="group"><h3>Eğitim</h3>' + timeline(edu, false) + '</div>' : '') +
-      (langs.length ? '<div class="group"><h3>Yabancı diller</h3><div class="langs">' + langHtml +
-        '<div class="lang scale" aria-hidden="true"><span></span><div class="meter"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div><span></span></div></div></div>' : '') +
-      (skills.length ? '<div class="group"><h3>Yetenekler ve belgeler</h3><dl class="facts">' + skillHtml + '</dl></div>' : '');
-
-    var mailBlock = email ?
-      '<a class="mail" href="mailto:' + esc(email) + '">' + esc(email) + '</a>' +
-      '<div class="cta"><a class="btn" href="mailto:' + esc(email) + '">E-posta gönder</a><button class="btn ghost" id="copy" type="button">Adresi kopyala</button></div>' +
+    var mail = email ? '<a class="mail" href="mailto:' + esc(email) + '">' + esc(email) + '</a>' +
+      '<div class="row"><a class="btn" href="mailto:' + esc(email) + '">' + svg('u-mail') + 'E-posta gönder</a>' +
+      '<button class="btn ghost" type="button" id="copy">' + svg('u-copy') + 'Adresi kopyala</button></div>' +
       '<p class="status" id="copy-status" aria-live="polite"></p>' : '';
+    var cards = social.map(function (s) {
+      var k = icon(s.platform);
+      return '<a class="soc" href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener"><span class="ico">' + svg('i-' + k) + '</span>' +
+        '<span class="st"><b>' + esc(ICONS[k].label) + '</b>' + (s.handle ? '<span>' + esc(s.handle) + '</span>' : '') +
+        (s.note ? '<small>' + esc(s.note) + '</small>' : '') + '</span>' + svg('u-arrow', 'ic go') + '</a>';
+    }).join('');
+    panels.push(['iletisim', 'İletişim', '<div class="cols">' +
+      '<div class="box sunbox"><h3 class="big">' + esc(String(c.contactTitle || '').trim() || 'Bana yaz.') + '</h3>' +
+      (contactText ? '<p>' + esc(contactText) + '</p>' : '') + mail + '</div>' +
+      (cards ? '<div class="socs">' + cards + '</div>' : '') + '</div>']);
 
-    var script = '{const y=document.getElementById("year");if(y)y.textContent=String(new Date().getFullYear());' +
-      'const mail=' + JSON.stringify(email).replace(/</g, '\\u003c') + ';const btn=document.getElementById("copy");const st=document.getElementById("copy-status");' +
-      'if(btn&&st){const say=t=>{st.textContent=t};const fail=()=>say("Kopyalanamadı; adresi seçip kendin kopyalayabilirsin.");' +
-      'btn.addEventListener("click",()=>{try{navigator.clipboard.writeText(mail).then(()=>say("Adres kopyalandı."),fail)}catch(e){fail()}})}}';
+    var has = function (id) { return panels.some(function (p) { return p[0] === id; }); };
+    var heroSocial = social.length ? '<div class="social">' + social.map(function (s) {
+      var k = icon(s.platform);
+      return '<a href="' + esc(safeUrl(s.url)) + '" target="_blank" rel="noopener" aria-label="' + esc(ICONS[k].label + (s.handle ? ': ' + s.handle : '')) + '">' + svg('i-' + k) + '</a>';
+    }).join('') + '</div>' : '';
 
-    var desc = name + ': hakkımda, özgeçmiş ve iletişim bilgileri.';
+    var tabsHtml = '<nav class="tabs" aria-label="Bölümler"><div class="wrap"><div class="tablist" role="tablist">' + panels.map(function (p, i) {
+      return '<a class="tab" role="tab" id="t-' + p[0] + '" href="#' + p[0] + '" aria-controls="' + p[0] + '" aria-selected="' + (i === 0) + '">' + esc(p[1]) + '</a>';
+    }).join('') + '</div></div></nav>';
+    var panelsHtml = '<main class="wrap panels">' + panels.map(function (p, i) {
+      return '<section class="panel' + (i ? '' : ' on') + '" id="' + p[0] + '" role="tabpanel" aria-labelledby="t-' + p[0] + '" tabindex="0">' +
+        '<h2 class="ph">' + esc(p[1]) + '</h2>' + p[2] + '</section>';
+    }).join('\n') + '</main>';
+
+    var script = 'const EMAIL = ' + JSON.stringify(email).replace(/</g, '\\u003c') + ';\n' + SCRIPT;
 
     return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<title>' + esc(name) + '</title>\n' +
-      '<meta name="claude:search" content="Kişisel web sitesi ve özgeçmiş: sarı-siyah tabela tarzında giriş, EA monogram logosu, portre fotoğrafı, logolu sosyal medya bağlantıları, hakkımda yazısı, iş deneyimi ve eğitim listesi, dil seviyesi göstergeleri ve e-posta ile iletişim bölümü. CV sitesi, kişisel portfolyo ya da kartvizit sayfası gibi.">\n' +
-      '<!-- Bu sayfa render.js tarafından content.json\'dan üretilir. Elle düzenleme; değişiklikleri /admin panelinden yap. -->\n' +
-      '<meta name="description" content="' + esc(desc) + '">\n' +
+      '<meta name="claude:search" content="Kişisel tanıtım ve özgeçmiş sayfası. Sarı başlıkta portre, isim ve kısa tanıtım; altında Hakkımda, Özgeçmiş, Yetenekler ve İletişim sekmeleri var. Deneyim ve eğitim zaman çizelgesi, dil seviyesi çubukları, e-posta ve sosyal medya kartları içerir. Kartvizit, CV veya portfolyo sitesi gibi.">\n' +
+      '<!-- Bu sayfa render.js ile content.json dosyasından üretilir. Elle düzenleme; admin panelini kullan. -->\n' +
+      (intro ? '<meta name="description" content="' + esc(intro) + '">\n' : '') +
+      '<meta name="theme-color" content="#ffc21a">\n' +
+      '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#f2b90f">\n' +
+      '<meta property="og:type" content="website">\n' +
       '<meta property="og:title" content="' + esc(name) + '">\n' +
-      '<meta property="og:description" content="Hakkımda, özgeçmiş ve iletişim bilgileri.">\n' +
+      (intro ? '<meta property="og:description" content="' + esc(intro) + '">\n' : '') +
       (domain ? '<meta property="og:image" content="https://' + esc(domain) + '/foto.jpg">\n' : '') +
       '<link rel="icon" href="' + FAVICON + '">\n' +
-      '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">\n' +
-      '<style>\n/* VOICE   a personal home page and CV: confident, professional, his own words\n' +
-      '   IDEA    yellow-and-black signage, like logistics and safety labels, signed with an EA monogram whose middle bar runs through both letters\n' +
-      '   PICTURE his portrait mounted on a black block, standing on the bottom edge of the yellow band\n' +
-      '   COLOUR  saffron yellow field, warm black ink, orange labels; white (night: deep brown) between the yellow bands\n' +
-      '   TYPE    Archivo extra-wide black for the name and headings, Archivo regular for text\n' +
-      '   LAYOUT  name, intro, buttons and social logos left, portrait right; CV in two columns; phone: one column */\n' +
-      CSS + '\n</style>\n</head>\n<body>\n\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap">\n' +
+      '<script>document.documentElement.className += " js";</script>\n' +
+      '<style>\n' + PLAN + CSS + '\n</style>\n</head>\n<body>\n\n' +
       '<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs>' + symbols + '</defs></svg>\n\n' +
-      '<header class="sun" id="top">\n' +
-      '<div class="band top"><nav class="wrap" aria-label="Ana menü">' +
-      '<a class="brand" href="#top" aria-label="' + esc(name) + ', başa dön"><svg class="logo" aria-hidden="true"><use href="#ea"/></svg><b>' + esc(name) + '</b></a>' +
-      '<div class="links"><a href="#hakkimda">Hakkımda</a><a href="#cv">CV</a><a href="#iletisim">İletişim</a></div></nav></div>\n' +
-      '<div class="band hero"><div class="wrap herogrid"><div class="htext">' +
-      '<h1><span>' + esc(first) + '</span>' + (rest ? '<span>' + esc(rest) + '</span>' : '') + '</h1>' +
-      (String(c.intro || '').trim() ? '<p class="lede">' + esc(c.intro) + '</p>' : '') +
-      '<div class="cta"><a class="btn" href="#cv">Özgeçmişim</a><a class="btn ghost" href="#iletisim">Bana yaz</a></div>' +
-      heroIcons + '</div>' +
+      '<header class="hero" id="top"><div class="wrap">' +
+      '<div class="topbar"><a class="brand" href="#top" aria-label="' + esc(name) + ', başa dön">' + svg('ea', 'logo') + '<b>' + esc(brand) + '</b></a></div>' +
+      '<div class="head">' +
       '<figure class="portrait"><img src="' + esc(photo) + '" width="720" height="900" alt="' + esc(name) + ' portre fotoğrafı" decoding="async"></figure>' +
-      '</div></div>\n</header>\n\n<main>\n' +
-      '<section class="band" id="hakkimda"><div class="wrap about"><div><h2>Hakkımda</h2>' +
-      (String(c.location || '').trim() ? '<p class="loc"><svg aria-hidden="true"><use href="#i-pin"/></svg>' + esc(c.location) + '</p>' : '') +
-      '</div><div>' + about.map(function (p) { return '<p class="txt">' + esc(p) + '</p>'; }).join('') + '</div></div></section>\n' +
-      '<section class="band" id="cv"><div class="wrap"><h2>Özgeçmiş</h2><div class="cvgrid"><div>' + left + '</div><div>' + right + '</div></div></div></section>\n' +
-      '<section class="band sun" id="iletisim"><div class="wrap contact"><div>' +
-      '<h2>' + esc(c.contactTitle || 'Bana yaz.') + '</h2>' +
-      (String(c.contactText || '').trim() ? '<p class="intro">' + esc(c.contactText) + '</p>' : '') +
-      mailBlock + '</div>' + chips + '</div></section>\n</main>\n\n' +
-      '<footer><div class="band"><div class="wrap">' +
-      '<span class="fbrand"><svg class="logo" aria-hidden="true"><use href="#ea"/></svg><span>© <span id="year">' + new Date().getFullYear() + '</span> ' + esc(name) + '</span></span>' +
+      '<div class="id"><h1><span>' + esc(first) + '</span>' + (rest ? ' <span>' + esc(rest) + '</span>' : '') + '</h1>' +
+      (loc ? '<p class="loc">' + svg('u-pin') + esc(loc) + '</p>' : '') + '</div>' +
+      '<div class="more">' + (intro ? '<p class="lede">' + esc(intro) + '</p>' : '') +
+      '<div class="cta"><a class="btn" href="#iletisim">Bana yaz</a>' + (has('ozgecmis') ? '<a class="btn ghost" href="#ozgecmis">Özgeçmişim</a>' : '') + '</div>' +
+      heroSocial + '</div></div></div></header>\n\n' +
+      tabsHtml + '\n\n' + panelsHtml + '\n\n' +
+      '<footer class="foot"><div class="wrap">' +
+      '<span class="fb">' + svg('ea', 'logo sm') + '<span>© <span id="year">' + new Date().getFullYear() + '</span> ' + esc(name) + '</span></span>' +
       (domain ? '<span>' + esc(domain) + '</span>' : '') +
-      '<a href="#top">Başa dön ↑</a></div></div></footer>\n\n' +
+      '<a href="#top">Başa dön ↑</a></div></footer>\n\n' +
       '<script>\n' + script + '\n</script>\n</body>\n</html>\n';
   }
 

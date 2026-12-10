@@ -1,15 +1,15 @@
 # Kişisel site
 
-Enes Arslan'ın kişisel sitesi. GitHub Pages ile yayınlanır: https://enesthehacker.github.io/site/
+Enes Arslan'ın kişisel sitesi. GitHub Pages ile yayınlanır: https://enesthehacker.github.io/enesarslan/
 
 ## Siteyi düzenlemek
 
-https://enesthehacker.github.io/site/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. Site 1–2 dakika içinde güncellenir.
+https://enesthehacker.github.io/enesarslan/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. Site 1–2 dakika içinde güncellenir.
 
 Anahtar (fine-grained personal access token) şöyle alınır:
 
 1. https://github.com/settings/personal-access-tokens/new sayfasını aç.
-2. **Repository access**: Only select repositories → `EnesTheHacker/site`.
+2. **Repository access**: Only select repositories → `EnesTheHacker/enesarslan`.
 3. **Permissions** → **Contents**: Read and write.
 4. **Generate token**'a bas ve anahtarı admin sayfasına yapıştır.
 

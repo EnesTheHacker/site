@@ -110,7 +110,7 @@ code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in sr
       <ol class="steps">
         <li>GitHub'da <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> sayfasını aç.</li>
         <li><b>Token name</b>: <code>site-admin</code> yaz. <b>Expiration</b> olarak istediğin süreyi seç (ör. 1 yıl). Süre dolunca yeni anahtar alırsın.</li>
-        <li><b>Repository access</b> bölümünde <b>Only select repositories</b> seç ve <code>EnesTheHacker/site</code> deposunu seç.</li>
+        <li><b>Repository access</b> bölümünde <b>Only select repositories</b> seç ve <code>EnesTheHacker/enesarslan</code> deposunu seç.</li>
         <li><b>Permissions</b> bölümünde <b>Contents</b> iznini <b>Read and write</b> yap.</li>
         <li><b>Generate token</b>'a bas, <code>github_pat_</code> ile başlayan anahtarı kopyala ve yukarıya yapıştır.</li>
       </ol>
@@ -147,7 +147,9 @@ code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in sr
 
 <script>
 {
-  const OWNER = 'EnesTheHacker', REPO = 'site', BRANCH = 'main', API = 'https://api.github.com';
+  // github.io adresinde depo adı yolun ilk parçasıdır: /enesarslan/admin/ → enesarslan.
+  const OWNER = 'EnesTheHacker', BRANCH = 'main', API = 'https://api.github.com';
+  const REPO = (/\.github\.io$/i.test(location.hostname) && location.pathname.split('/')[1]) || 'enesarslan';
   const TOKEN_KEY = 'siteAdminToken', DRAFT_KEY = 'siteAdminDraft';
   const $ = id => document.getElementById(id);
   const LEVELS = ['Ana dil', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -575,7 +577,7 @@ code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in sr
   function loginStatus(text, kind) { const s = $('login-status'); s.textContent = text; s.className = 'status' + (kind ? ' ' + kind : ''); }
   function explainLogin(e) {
     if (e && e.status === 401) return 'Anahtar geçersiz. Kopyalarken eksik kalmış ya da süresi dolmuş olabilir.';
-    if (e && (e.status === 403 || e.status === 404)) return 'Bu anahtarın EnesTheHacker/site deposuna erişimi yok. Anahtarı oluştururken bu depoyu seçtiğinden emin ol.';
+    if (e && (e.status === 403 || e.status === 404)) return 'Bu anahtarın ' + OWNER + '/' + REPO + ' deposuna erişimi yok. Anahtarı oluştururken bu depoyu seçtiğinden emin ol.';
     if (e instanceof TypeError) return 'Bağlantı hatası. İnternetini kontrol edip tekrar dene.';
     return 'Giriş yapılamadı (' + (e && (e.status || e.message)) + ').';
   }
