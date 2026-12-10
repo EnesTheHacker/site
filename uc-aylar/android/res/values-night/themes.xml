@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Defter" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#173A8C</item>
+        <item name="android:navigationBarColor">#0B1530</item>
+        <item name="android:windowBackground">@color/night_bg</item>
+        <item name="android:colorAccent">#7FA6F0</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+    <color name="night_bg">#0B1530</color>
+</resources>

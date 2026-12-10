@@ -25,6 +25,9 @@ Anahtarı kimseyle paylaşma. Kaybolursa ya da biri görürse aynı GitHub sayfa
 | `admin/index.html` | Düzenleme paneli |
 | `build.js` | `node build.js` ile `index.html`'i bilgisayarda yeniden üretir |
 | `foto.jpg` | Profil fotoğrafı |
+| `uc-aylar/index.html` | Üç aylar alışkanlık defteri (web sürümü) |
+| `uc-aylar/ucaylar.apk` | Aynı defterin Android uygulaması |
+| `uc-aylar/android/` | Android uygulamasının kaynak kodu ve derleme betiği |
 
 ## Alan adı
 
