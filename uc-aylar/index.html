@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Üç aylar alışkanlık defteri</title>
+<meta name="claude:search" content="Recep, Şaban ve Ramazan aylarını kapsayan 89 günlük bir kötü alışkanlık bırakma ve düzenli hayat takipçisi. Her gün bırakılan ve kazanılan alışkanlıklar işaretlenir, temiz günler bir tesbihin taneleri olarak dolar, seriler, biriken para ve zaman görünür. Her güne bir ayet, hadis ve pratik adım düşer; dürtü anı için nefes sayacı vardır. Alışkanlık takipçisi, bağımlılık sayacı, günlük motivasyon defteri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+/* VOICE everyday: calm, warm, encouraging; a personal notebook for 89 days
+   IDEA a tesbih: each bead is one day of Recep, Şaban and Ramazan; month dividers are durak beads, the imame and tassel are the Bayram
+   PICTURE the hanging tesbih drawn large; clean days fill turquoise, slips red, today glows, kandil nights carry a gold mark
+   COLOUR İznik tile: white glaze ground, cobalt ink, turquoise for clean, İznik red for slips, a little gold for holy nights; night: deep cobalt glaze
+   TYPE DM Serif Display for titles and big numbers, Figtree for everything else
+   LAYOUT laptop: tesbih left, today panel right, ledger bands below; phone: title, tesbih, today panel, then the rest */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1530);--ink:light-dark(#122046,#e9eefb);--soft:light-dark(#5a6888,#9eabcb);
+--panel:light-dark(#f1f5fd,#13214a);--line:light-dark(#d5def0,#2a3b6e);
+--cob:light-dark(#1d4fa3,#7fa6f0);--tq:light-dark(#11897d,#3cc7b5);--red:light-dark(#c4402d,#ff7c66);--gold:light-dark(#b58418,#e8bd55);
+--tqs:light-dark(#dff3f0,#123d45);--reds:light-dark(#fbe6e2,#4a2230);--cobs:light-dark(#e4ecfa,#1b2d63);--band:light-dark(#1d4fa3,#173a8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.serif{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,44px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:21px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cob);outline-offset:2px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+.top h1{color:#fff}
+.top .sub{color:#dbe6ff;margin-top:6px}
+.today-tag{display:flex;align-items:center;gap:12px;color:#fff;font-weight:600}
+.today-tag small{display:block;font-weight:400;color:#dbe6ff;font-size:14px}
+.moon{width:40px;height:40px;flex:none}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,40px);align-items:start}
+.fig{position:relative;height:clamp(400px,46vw,560px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+.center{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:52%}
+.center .big{font-size:clamp(52px,7vw,76px);color:var(--cob)}
+.center .of{color:var(--soft);font-size:15px}
+.center .lbl{font-weight:600;font-size:15px;margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:14px;color:var(--soft);margin-top:4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,24px)}
+.quote{background:var(--tqs);border:0;margin-bottom:18px}
+.quote .q{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(20px,2.2vw,24px);line-height:1.3}
+.quote .src{color:var(--soft);font-size:14px;margin-top:8px}
+.quote .step{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--tq) 30%,transparent)}
+.quote .step b{color:var(--tq)}
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.daynav .t{flex:1;text-align:center}
+.daynav .t b{display:block;font-size:18px}
+.daynav .t span{font-size:14px;color:var(--soft)}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;line-height:1;flex:none}
+.ib:disabled{opacity:.35;cursor:default}
+.special{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold);font-weight:600;font-size:14px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hrow:first-of-type{border-top:0}
+.hname{font-weight:600}
+.hmeta{font-size:14px;color:var(--soft)}
+.seg{display:flex;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px;white-space:nowrap}
+.seg .ok[aria-pressed=true]{background:var(--tq);border-color:var(--tq);color:#fff}
+.seg .no[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--cob);border-color:var(--cob);color:#fff}
+.btn.urge{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.urgebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+textarea,input[type=text],input[type=number]{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+label.f{display:block;font-size:14px;color:var(--soft);margin:12px 0 4px}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--reds);font-size:15px}
+.msg.good{background:var(--tqs)}
+.empty{text-align:center;padding:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:15px}
+.chip.on{background:var(--cob);border-color:var(--cob);color:#fff}
+.note{font-size:14px;color:var(--soft)}
+.status{font-size:14px;color:var(--soft);margin-top:10px}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;margin-top:18px}
+.hcard{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.hcard .head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.kind{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--cobs);color:var(--cob);white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin:14px 0}
+.figs div{border-left:3px solid var(--tq);padding-left:10px}
+.figs b{display:block;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:28px;line-height:1.1;white-space:nowrap}
+.figs span{font-size:13px;color:var(--soft)}
+.rib{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 8px;align-items:center;font-size:13px;color:var(--soft)}
+.cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px}
+.cells i{aspect-ratio:1;border-radius:3px;background:var(--line);opacity:.55}
+.cells i.c{background:var(--tq);opacity:1}
+.cells i.s{background:var(--red);opacity:1}
+.cells i.f{background:transparent;outline:1px solid var(--line);outline-offset:-1px;opacity:1}
+.cells i.t{outline:2px solid var(--cob);outline-offset:-2px}
+.next{margin-top:12px;font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--tq);border-radius:99px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.dates{list-style:none;margin:14px 0 0;padding:0}
+.dates li{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.dates li b{font-weight:600}
+.dates .d{white-space:nowrap;color:var(--cob);font-weight:600}
+.dates .w{white-space:nowrap;font-size:14px;color:var(--soft)}
+.dates li.past{opacity:.55}
+.dates li.now .w{color:var(--gold);font-weight:600}
+.manage .hrow{grid-template-columns:minmax(0,1fr) auto}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.dlg{position:fixed;inset:0;background:color-mix(in srgb,#06102a 62%,transparent);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.dlg.open{display:flex}
+.dlg .box{background:var(--bg);color:var(--ink);border-radius:20px;padding:24px;width:min(100%,520px);max-height:calc(100% - 32px);overflow:auto;border:1px solid var(--line)}
+.breath{width:180px;height:180px;margin:18px auto;position:relative;display:grid;place-items:center}
+.breath i{position:absolute;inset:0;border-radius:50%;background:var(--tqs);border:2px solid var(--tq);transform:scale(.55);transition:transform 4s ease-in-out}
+.breath span{position:relative;font-weight:600;font-size:18px;text-align:center}
+.timer{font-family:"DM Serif Display",Georgia,serif;font-size:40px;text-align:center;font-variant-numeric:tabular-nums}
+.whys{margin:10px 0 0;padding-left:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.foot{color:var(--soft);font-size:14px}
+svg .bead{transition:fill .5s}
+@media(prefers-reduced-motion:reduce){.breath i,svg .bead,.toast{transition:none}.glow{animation:none!important}}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.7}}
+.glow{animation:glow 2.4s ease-in-out infinite}
+@media(max-width:860px){.main,.two{grid-template-columns:minmax(0,1fr)}.fig{height:min(118vw,470px)}}
+@media(max-width:600px){.seg button{padding:0 10px;font-size:14px}.hrow{grid-template-columns:minmax(0,1fr)}.dates li{grid-template-columns:5.6em minmax(0,1fr)}.dates .w{grid-column:2}.rib{grid-template-columns:minmax(0,1fr)}.rib span{margin-top:4px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Üç aylar alışkanlık defteri</h1>
+      <p class="sub">Recep, Şaban, Ramazan: 89 gün, 89 tane. Her temiz gün tesbihe bir tane ekler.</p>
+    </div>
+    <div class="today-tag"><svg class="moon" id="moon" viewBox="0 0 40 40" aria-hidden="true"></svg><div id="hijri"></div></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap main">
+    <section aria-label="Tesbih">
+      <div class="fig" id="fig">
+        <svg id="tes" role="img" aria-label="Günleri gösteren tesbih"></svg>
+        <div class="center"><div class="big serif" id="cBig">0</div><div class="of" id="cOf">temiz gün</div><div class="lbl" id="cLbl"></div></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--tq)"></i>Temiz gün</span><span><i style="background:var(--red)"></i>Kayma</span><span><i style="border:1.5px dashed var(--soft)"></i>İşaretlenmedi</span><span><i style="background:var(--gold)"></i>Kandil / mübarek gece</span></div>
+    </section>
+
+    <section aria-label="Bugün">
+      <div class="card quote" id="quote"></div>
+      <div class="card">
+        <div class="daynav">
+          <button class="ib" id="prev" aria-label="Önceki gün">‹</button>
+          <div class="t" id="dayT"></div>
+          <button class="ib" id="next" aria-label="Sonraki gün">›</button>
+        </div>
+        <div id="checks"></div>
+        <div id="dayMsg"></div>
+        <div class="urgebar">
+          <div><b id="urgeN">0</b> <span class="note" id="urgeT">dürtüye direndin</span></div>
+          <button class="btn urge" id="urgeBtn">Dürtü geldi</button>
+        </div>
+        <label class="f" for="note">Günün muhasebesi: bugün neyi iyi yaptın, yarın neye dikkat edeceksin?</label>
+        <textarea id="note" placeholder="Kısa bir not yeter."></textarea>
+        <p class="status" id="status">Kayıtlar yükleniyor…</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Alışkanlıklarım</h2>
+    <p class="note">Seriler, biriken kazanç ve her ayın günleri. Her satır bir ay, her kare bir gün.</p>
+    <div class="hgrid" id="stats"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Yol haritası</h2>
+      <p class="note">Diyanet takvimine göre. Kandil geceleri o günün akşamıdır.</p>
+      <ul class="dates" id="dates"></ul>
+    </div>
+    <div class="manage">
+      <h2>Alışkanlık ekle ve düzenle</h2>
+      <p class="note">Bırakacağın kötü alışkanlıkları ve kazanmak istediğin düzeni seç ya da kendin yaz.</p>
+      <div class="card" style="margin-top:14px">
+        <b>Bırakacaklarım</b>
+        <div class="chips" id="pQuit"></div>
+        <b style="display:block;margin-top:16px">Kazanacaklarım</b>
+        <div class="chips" id="pBuild"></div>
+        <form id="addF" style="margin-top:16px">
+          <label class="f" for="nName">Kendi alışkanlığın</label>
+          <div class="row"><input type="text" id="nName" maxlength="60" placeholder="Örneğin: Gece yemek yemek" style="flex:1 1 200px">
+            <select id="nKind" class="btn" aria-label="Tür"><option value="quit">Bırakacağım</option><option value="build">Kazanacağım</option></select>
+            <button class="btn pri" type="submit">Ekle</button></div>
+        </form>
+      </div>
+      <div id="manage" style="margin-top:14px"></div>
+      <details>
+        <summary>Yedekle veya geri yükle</summary>
+        <p class="note">Bütün kayıtların aşağıdaki metindedir. Kopyalayıp bir yere sakla; geri yüklemek için yapıştırıp “Geri yükle”ye bas.</p>
+        <textarea id="bak" style="min-height:110px;margin-top:8px" aria-label="Yedek metni"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="bCopy">Kopyala</button><button class="btn" id="bLoad">Geri yükle</button></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer class="band alt"><div class="wrap foot">
+  <p>Ayet mealleri ve hadisler kaynaklarıyla verilmiştir. Kayıtların yalnızca sana görünür. Bir bağımlılıkla tek başına baş etmek zorsa yardım iste: Sağlık Bakanlığı Sigara Bırakma Danışma Hattı ALO 171 ve Yeşilay Danışmanlık Merkezi YEDAM 115 ücretsiz destek verir.</p>
+</div></footer>
+
+<div class="dlg" id="urgeD" role="dialog" aria-modal="true" aria-labelledby="urgeH">
+  <div class="box">
+    <h3 id="urgeH">Dur, nefes al.</h3>
+    <p class="note" style="margin-top:6px">Dürtü bir dalga gibidir: yükselir, tepe yapar ve geçer. Bu birkaç dakikayı nefesle geçir; abdest almak, yürüyüşe çıkmak ya da bir bardak su içmek de iyi gelir.</p>
+    <div class="breath"><i id="bCirc"></i><span id="bTxt">Nefes al</span></div>
+    <div class="timer" id="uTimer">5:00</div>
+    <div id="uWhy"></div>
+    <p class="serif" style="font-size:19px;margin-top:14px;line-height:1.3">“Sabır, ilk sarsıntı anındadır.”</p>
+    <p class="note">Buhârî, Cenâiz 32; Müslim, Cenâiz 15</p>
+    <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" id="uClose">Kapat</button><button class="btn pri" id="uWin">Geçti, direndim</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="editD" role="dialog" aria-modal="true" aria-labelledby="editH">
+  <form class="box" id="editF">
+    <h3 id="editH">Alışkanlığı düzenle</h3>
+    <label class="f" for="eName">Adı</label><input type="text" id="eName" maxlength="60" required>
+    <label class="f" for="eWhy">Neden? Dürtü geldiğinde sana bunu hatırlatacağız.</label><textarea id="eWhy" maxlength="300" placeholder="Örneğin: Sabah namazına dinç kalkmak istiyorum."></textarea>
+    <div class="two" style="gap:12px">
+      <div><label class="f" for="eCost">Günlük harcama (₺)</label><input type="number" id="eCost" min="0" step="1" inputmode="decimal" placeholder="0"></div>
+      <div><label class="f" for="eMin">Günlük süre (dakika)</label><input type="number" id="eMin" min="0" step="5" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <p class="note" style="margin-top:6px">Bırakılan alışkanlıkta her temiz gün bu kadar parayı ve zamanı sana geri kazandırır.</p>
+    <div class="row" style="margin-top:18px;justify-content:space-between"><button class="btn" type="button" id="eDel" style="color:var(--red)">Sil</button><span class="row"><button class="btn" type="button" id="eCancel">Vazgeç</button><button class="btn pri" type="submit">Kaydet</button></span></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const START="2026-12-10",N=89,BAYRAM="2027-03-09";
+const MONTHS=[{n:"Recep",s:"2026-12-10",len:30},{n:"Şaban",s:"2027-01-09",len:30},{n:"Ramazan",s:"2027-02-08",len:29}];
+const SPECIAL={
+"2026-12-10":{n:"Üç aylar başladı · Regaip Kandili",gold:1,q:{t:"Allah'ım! Recep ve Şaban'ı hakkımızda mübarek kıl ve bizi Ramazan'a ulaştır.",k:"Üç aylar duası · Ahmed b. Hanbel, Müsned 1/259"}},
+"2027-01-04":{n:"Miraç Kandili",gold:1,q:{t:"Namaz, insanı hayâsızlıktan ve kötülükten alıkoyar.",k:"Ankebût 29:45"}},
+"2027-01-09":{n:"Şaban ayı başladı",q:{t:"Allah'ım! Recep ve Şaban'ı hakkımızda mübarek kıl ve bizi Ramazan'a ulaştır.",k:"Üç aylar duası · Ahmed b. Hanbel, Müsned 1/259"}},
+"2027-01-22":{n:"Berat Kandili",gold:1,q:{t:"Ey kendilerinin aleyhine aşırı giden kullarım! Allah'ın rahmetinden ümit kesmeyin. Şüphesiz Allah bütün günahları bağışlar.",k:"Zümer 39:53"}},
+"2027-02-08":{n:"Ramazan'ın ilk günü",q:{t:"Ey iman edenler! Oruç sizden öncekilere farz kılındığı gibi size de farz kılındı; umulur ki korunursunuz.",k:"Bakara 2:183"}},
+"2027-03-05":{n:"Kadir Gecesi",gold:1,q:{t:"Kadir gecesi bin aydan daha hayırlıdır.",k:"Kadr 97:3"}},
+"2027-03-08":{n:"Arefe · üç ayın son günü",q:{t:"Amellerin Allah katında en sevimlisi, az da olsa devamlı olanıdır.",k:"Buhârî, Rikak 18; Müslim, Müsâfirîn 218"}},
+"2027-03-09":{n:"Ramazan Bayramı",q:{t:"Amellerin Allah katında en sevimlisi, az da olsa devamlı olanıdır.",k:"Buhârî, Rikak 18; Müslim, Müsâfirîn 218"}}};
+const Q=[
+{t:"Şüphesiz Allah, bir toplum kendi durumunu değiştirmedikçe onların durumunu değiştirmez.",k:"Ra'd 13:11"},
+{t:"Amellerin Allah katında en sevimlisi, az da olsa devamlı olanıdır.",k:"Buhârî, Rikak 18; Müslim, Müsâfirîn 218"},
+{t:"Muhakkak ki güçlükle beraber bir kolaylık vardır. Evet, güçlükle beraber bir kolaylık vardır.",k:"İnşirâh 94:5-6"},
+{t:"Gerçek güçlü kimse, öfkelendiği zaman nefsine hâkim olandır.",k:"Buhârî, Edeb 76; Müslim, Birr 107"},
+{t:"Allah hiçbir kimseye gücünün yeteceğinden fazlasını yüklemez.",k:"Bakara 2:286"},
+{t:"İki nimet vardır ki insanların çoğu onlarda aldanmıştır: sağlık ve boş vakit.",k:"Buhârî, Rikak 1"},
+{t:"Ey iman edenler! Sabır ve namaz ile Allah'tan yardım isteyin. Şüphesiz Allah sabredenlerle beraberdir.",k:"Bakara 2:153"},
+{t:"Kişinin kendisini ilgilendirmeyen şeyi terk etmesi, onun güzel Müslümanlığındandır.",k:"Tirmizî, Zühd 11; İbn Mâce, Fiten 12"},
+{t:"Nefsini arındıran kurtuluşa ermiştir. Onu kötülüklere gömen de ziyana uğramıştır.",k:"Şems 91:9-10"},
+{t:"Akıllı kimse nefsini hesaba çeken ve ölümden sonrası için çalışandır.",k:"Tirmizî, Kıyâmet 25"},
+{t:"Bizim uğrumuzda mücadele edenleri elbette yollarımıza ulaştıracağız.",k:"Ankebût 29:69"},
+{t:"Ademoğlunun hepsi hata yapar; hata yapanların en hayırlısı tövbe edenlerdir.",k:"Tirmizî, Kıyâmet 49; İbn Mâce, Zühd 30"},
+{t:"Kalpler ancak Allah'ı anmakla huzur bulur.",k:"Ra'd 13:28"},
+{t:"Sana fayda verecek şeye sarıl, Allah'tan yardım iste ve acze düşme.",k:"Müslim, Kader 34"},
+{t:"Muhakkak ki iyilikler kötülükleri giderir.",k:"Hûd 11:114"},
+{t:"Nerede olursan ol Allah'tan kork. Kötülüğün ardından bir iyilik yap ki onu silsin. İnsanlara güzel ahlakla davran.",k:"Tirmizî, Birr 55"},
+{t:"Olur ki hoşlanmadığınız bir şey sizin için hayırlıdır; olur ki sevdiğiniz bir şey de sizin için kötüdür. Allah bilir, siz bilmezsiniz.",k:"Bakara 2:216"},
+{t:"Mümin bir delikten iki defa ısırılmaz.",k:"Buhârî, Edeb 83; Müslim, Zühd 63"},
+{t:"Kendi ellerinizle kendinizi tehlikeye atmayın.",k:"Bakara 2:195"},
+{t:"Beş şey gelmeden önce beş şeyin kıymetini bil: ihtiyarlıktan önce gençliğin, hastalıktan önce sağlığın, fakirlikten önce zenginliğin, meşguliyetten önce boş vaktin, ölümden önce hayatın.",k:"Hâkim, Müstedrek 4/341"},
+{t:"Gevşemeyin, üzülmeyin. Eğer inanıyorsanız en üstün olan sizsiniz.",k:"Âl-i İmrân 3:139"},
+{t:"Allah buyurur: Kulum bana bir karış yaklaşırsa ben ona bir arşın yaklaşırım; bana yürüyerek gelene ben koşarak gelirim.",k:"Buhârî, Tevhîd 15; Müslim, Zikir 2"},
+{t:"Şüphesiz Allah çok tövbe edenleri sever, temizlenenleri de sever.",k:"Bakara 2:222"},
+{t:"İnsan için ancak çalıştığının karşılığı vardır.",k:"Necm 53:39"},
+{t:"Kişi dostunun dini üzeredir. Öyleyse her biriniz kiminle dost olduğuna baksın.",k:"Ebû Dâvûd, Edeb 16; Tirmizî, Zühd 45"},
+{t:"Kim Allah'a tevekkül ederse O, ona yeter.",k:"Talâk 65:3"},
+{t:"Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.",k:"Buhârî, İlim 11; Müslim, Cihâd 6"},
+{t:"Kim Rabbinin huzurunda duracağından korkar ve nefsini kötü arzulardan alıkoyarsa, varacağı yer şüphesiz cennettir.",k:"Nâziât 79:40-41"},
+{t:"Yiyin, için fakat israf etmeyin. Çünkü Allah israf edenleri sevmez.",k:"A'râf 7:31"},
+{t:"Allah sizin suretlerinize ve mallarınıza bakmaz; kalplerinize ve amellerinize bakar.",k:"Müslim, Birr 34"}];
+const R=[
+{t:"Oruç bir kalkandır.",k:"Buhârî, Savm 2; Müslim, Sıyâm 162"},
+{t:"Kim inanarak ve karşılığını Allah'tan bekleyerek Ramazan orucunu tutarsa geçmiş günahları bağışlanır.",k:"Buhârî, Îmân 28; Müslim, Müsâfirîn 175"},
+{t:"Kim yalan sözü ve yalanla iş görmeyi bırakmazsa, Allah'ın onun yemesini içmesini bırakmasına ihtiyacı yoktur.",k:"Buhârî, Savm 8"},
+{t:"Sahur yapın, çünkü sahurda bereket vardır.",k:"Buhârî, Savm 20; Müslim, Sıyâm 45"},
+{t:"Kullarım sana beni sorarlarsa, ben onlara çok yakınım. Bana dua edince dua edenin duasına cevap veririm.",k:"Bakara 2:186"}];
+const TIPS=[
+"Niyetini netleştir: neyi, neden bırakıyorsun? Alışkanlığını düzenleyip “Neden?” alanını doldur; dürtü anında sana bunu göstereceğiz.",
+"Tetikleyicini bul: bu alışkanlık en çok hangi saatte, nerede, kimin yanında geliyor? Akşam muhasebene yaz.",
+"Ortamı değiştir: sigarayı, çakmağı, uygulamayı ya da atıştırmalığı gözünün önünden kaldır. Görmediğin şeyi daha az istersin.",
+"Boşluğu doldur: bırakılan alışkanlığın yerine bir iyilik koy. Dürtü geldiğinde yapacağın tek bir şey seç.",
+"Bir “eğer-o zaman” planı yap: “Eğer yemekten sonra canım çekerse, o zaman kalkıp abdest alacağım.” Önceden verilmiş karar, anında verilenden güçlüdür.",
+"Telefonu yatak odasının dışında şarj et. Geç yatmanın ve sabah ekranda kaybolmanın en kolay ilacı budur.",
+"Su iç ve öğünlerini atlama. Açlık ve susuzluk dürtüleri güçlendirir.",
+"Bir dürtüye direndiğinde “Dürtü geldi” düğmesine bas. Direndiğin her an sayılır ve birikir.",
+"Kendine küçük bir ödül belirle: bir haftayı tamamlayınca biriken parayla sevdiğin bir şey al ya da bir kısmını sadaka olarak ver.",
+"Hareket et: on dakikalık bir yürüyüş, bir dürtüyü dağıtmanın en hızlı yollarından biridir.",
+"Güvendiğin bir kişiye niyetini anlat. Söylenmiş bir söz, tutulması daha kolay bir sözdür.",
+"Uykunu düzenle: her gün aynı saatte yat, aynı saatte kalk. Yorgun zihin alışkanlığa daha çabuk teslim olur.",
+"Namaz vakitlerini günün çapası yap: her vakitte bir dakika dur ve günün nasıl gittiğine bak.",
+"Kaydıysan kendini yerden yere vurma. Ne olduğunu, neyin tetiklediğini yaz ve kaldığın yerden devam et.",
+"Bildirimleri kapat. Seni çağıran uygulamaların sesini kıs; dikkatin senin elinde kalsın.",
+"Zor saatini planla: dürtünün en güçlü olduğu saate önceden bir meşguliyet koy.",
+"Bırakılan alışkanlığın bugünkü parasını bir ihtiyaç sahibine ayır.",
+"Kur'an'dan bir sayfa oku ya da dinle. Boşalan dakikayı güzel bir şeyle doldur.",
+"Kendine bir cümle seç ve dürtü gelince tekrarla: “Ben artık bunu yapmayan biriyim.”",
+"Aynı yolda yürüyen bir arkadaş bul; her akşam birbirinize tek kelimeyle haber verin: temiz.",
+"Haftalık muhasebe yap: son yedi günün tanelerine bak. Hangi gün zordu, neden?",
+"Açken, öfkeliyken, yalnızken ve yorgunken dikkatli ol. Dürtüler en çok bu dört anda gelir.",
+"Yolunu değiştir: alışkanlığı hatırlatan dükkânın, mekânın ya da sitenin önünden geçme.",
+"Ekran süreni ölç. Telefonundaki ekran süresi sayfası sana gerçek rakamı söyler.",
+"Güne telefonla değil niyetle başla: kalkınca üç dakika sessizlik ve dua.",
+"Seni zorlayan bir ortamdan erken kalkmak ayıp değil. Gerekirse izin iste ve çık.",
+"Araştırmalara göre yeni bir davranışın otomatikleşmesi ortalama 66 gün sürüyor (Lally ve ark., 2010). Üç aylar 89 gün: vaktin yeter.",
+"Aynı araştırmada tek bir günü kaçırmanın alışkanlık oluşumunu belirgin şekilde bozmadığı görüldü. Kaydıysan ertesi gün devam et.",
+"Bugünün tanesini unutma: akşam olmadan bütün alışkanlıklarını işaretle ve muhasebeni yaz.",
+"Geriye bak: ilk günden bu yana kaç tane biriktirdin? Küçük adımlar birikir; damlaya damlaya göl olur."];
+const PRE={quit:["Sigara","Sosyal medyada vakit kaybı","Gece geç yatmak","Abur cubur ve şeker","Kötü söz ve küfür","Gıybet","Erteleme","Kumar ve bahis","Oyunda aşırı vakit","Enerji içeceği ve kola"],
+build:["Namazı vaktinde kılmak","Her gün Kur'an okumak","Erken kalkmak","Spor ya da yürüyüş","Kitap okumak","Günde iki litre su"]};
+const MS=[{d:1,n:"ilk gün"},{d:3,n:"3 gün"},{d:7,n:"1 hafta"},{d:15,n:"15 gün"},{d:30,n:"30 gün"},{d:40,n:"40 gün"},{d:66,n:"66 gün, alışkanlık eşiği"},{d:89,n:"89 gün, üç ayın tamamı"}];
+const DATES=[["2026-12-10","Üç aylar başlıyor, Regaip Kandili"],["2027-01-04","Miraç Kandili"],["2027-01-09","Şaban ayı başlıyor"],["2027-01-22","Berat Kandili"],["2027-02-08","Ramazan'ın ilk günü"],["2027-03-05","Kadir Gecesi"],["2027-03-08","Arefe"],["2027-03-09","Ramazan Bayramı"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const END=addD(START,N-1);
+const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const GUN=["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const fmt=k=>{const d=parse(k);return d.getDate()+" "+AY[d.getMonth()]+" "+GUN[d.getDay()]};
+const hijri=k=>{let r=diff(START,k);if(r<0||r>=N)return null;for(const m of MONTHS){if(r<m.len)return{m:m.n,d:r+1};r-=m.len}};
+const clampDay=k=>k<START?START:k>END?END:k;
+const tl=n=>Math.round(n).toLocaleString("tr-TR");
+let TODAY=key(new Date()),sel=clampDay(TODAY);
+let H={},D={},mode="wait",ready=false,dCol=null,hCol=null;
+
+/* storage: the person's private space in the artifact's database, or this browser when that is missing */
+const LS="ucaylar.v1";
+const lsLoad=()=>{try{const o=JSON.parse(localStorage.getItem(LS)||"{}");H=o.h||{};D=o.d||{}}catch(e){H={};D={}}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({h:H,d:D}))}catch(e){toast("Bu tarayıcı kayıt tutmuyor; yedek metnini kopyala.")}};
+const busy={},pend={};
+function fail(e){toast(e&&e.code==="quota_exceeded"?"Kayıt alanı doldu.":"Kaydedilemedi; bağlantını kontrol et.")}
+async function put(col,id,data){
+  if(mode==="local"){lsSave();return}
+  const k=col.path+"/"+id;pend[k]=data;if(busy[k])return;busy[k]=1;
+  while(pend[k]){const d=pend[k];delete pend[k];try{await col.doc(id).set(d)}catch(e){fail(e)}}
+  busy[k]=0;
+}
+async function del(col,id){if(mode==="local"){lsSave();return}try{await col.doc(id).delete()}catch(e){fail(e)}}
+function goLocal(msg){mode="local";lsLoad();ready=true;$("status").textContent=msg;render()}
+async function init(){
+  let c=window.claude;
+  for(let i=0;i<6&&!(c&&c.use);i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
+  if(!(c&&c.use)){goLocal("Kayıtların bu tarayıcıda saklanıyor. Ara sıra aşağıdan yedek al.");return}
+  const slow=setTimeout(()=>{if(!ready)$("status").textContent="Kayıtlara henüz ulaşılamadı. Bağlantı gelince kendiliğinden yüklenecek."},10000);
+  let db=null,u=null,uid=null;
+  try{[db,u]=await Promise.all([c.use("db"),c.use("user")]);uid=u?await u.id():null}catch(e){}
+  if(!db||!uid){clearTimeout(slow);goLocal("Hesap kaydı bu görünümde kullanılamıyor; kayıtların bu tarayıcıda saklanıyor.");return}
+  mode="db";
+  const base=db.doc("data/users/"+uid+"/defter");
+  hCol=base.collection("habits");dCol=base.collection("days");
+  let gh=false,gd=false;
+  const done=()=>{if(gh&&gd&&!ready){ready=true;clearTimeout(slow);$("status").textContent="Kayıtların hesabında saklanıyor; telefonda ve bilgisayarda aynı defteri görürsün."}};
+  const bad=()=>{clearTimeout(slow);ready=false;$("status").textContent="Kayıtlara ulaşılamıyor. Sayfayı daha sonra yeniden aç.";render()};
+  hCol.onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]={...x.data()}});H=o;if(!s.metadata.fromCache)gh=true;done();render()},bad);
+  dCol.onSnapshot(s=>{const o={};s.docs.forEach(x=>{o[x.id]=JSON.parse(JSON.stringify(x.data()))});D=o;if(!s.metadata.fromCache)gd=true;done();render()},bad);
+}
+
+/* day and habit arithmetic */
+const list=()=>Object.entries(H).map(([id,h])=>({id,...h})).sort((a,b)=>(a.o||0)-(b.o||0));
+const active=k=>list().filter(h=>(h.from||START)<=k);
+const val=(k,id)=>(D[k]&&D[k].s&&D[k].s[id])||0;
+function status(k){
+  const hs=active(k);if(!hs.length)return"none";
+  const v=hs.map(h=>val(k,h.id));
+  if(v.includes(-1))return"slip";if(v.every(x=>x===1))return"clean";if(v.includes(1))return"part";return"un";
+}
+const last=()=>clampDay(TODAY);
+function streak(h){
+  let k=last();if(val(k,h.id)===-1)return 0;if(val(k,h.id)!==1)k=addD(k,-1);
+  let n=0;while(k>=(h.from||START)&&k>=START&&val(k,h.id)===1){n++;k=addD(k,-1)}return n;
+}
+function stats(h){
+  let best=0,run=0,ok=0;
+  for(let k=h.from||START;k<=last()&&k<=END;k=addD(k,1)){const v=val(k,h.id);if(v===1){ok++;run++;best=Math.max(best,run)}else run=0}
+  return{best,ok,cur:streak(h)};
+}
+const cleanDays=()=>{let n=0;for(let k=START;k<=last();k=addD(k,1))if(status(k)==="clean")n++;return n};
+function quoteFor(k){
+  if(SPECIAL[k])return SPECIAL[k].q;
+  const i=diff(START,k);
+  if(i>=60&&(i-60)%2===0)return R[((i-60)/2)%R.length];
+  return Q[((i%Q.length)+Q.length)%Q.length];
+}
+const tipFor=k=>TIPS[((diff(START,k)%TIPS.length)+TIPS.length)%TIPS.length];
+function day(k){const d=D[k];return d?JSON.parse(JSON.stringify(d)):{s:{},u:0,n:""}}
+
+/* actions */
+function mark(id,v){
+  if(!ready)return;
+  const d=day(sel);d.s=d.s||{};d.s[id]=d.s[id]===v?0:v;d.t=Date.now();
+  D[sel]=d;put(dCol,sel,d);render();
+  if(d.s[id]===1&&status(sel)==="clean")toast("Bugünün tanesi tesbihe eklendi.");
+}
+function addHabit(name,kind){
+  if(!ready)return;name=String(name).trim().slice(0,60);if(!name)return;
+  if(list().some(h=>h.name.toLocaleLowerCase("tr")===name.toLocaleLowerCase("tr"))){toast("“"+name+"” zaten listende.");return}
+  const id="h"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const h={name,kind:kind==="build"?"build":"quit",why:"",cost:0,mins:0,from:last(),o:Date.now()};
+  H[id]=h;put(hCol,id,h);render();toast("“"+name+"” eklendi.");
+}
+let noteT=null,noteK=null;
+function saveNote(k,txt){const d=day(k);if((d.n||"")===txt)return;d.n=txt.slice(0,2000);d.t=Date.now();D[k]=d;put(dCol,k,d)}
+function flushNote(){if(noteT){clearTimeout(noteT);noteT=null;saveNote(noteK,$("note").value)}}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2800)}
+/* drawing */
+function moon(d){
+  const p=Math.min(.94,Math.max(.06,(d-1)/29.53)),rx=Math.abs(16*Math.cos(2*Math.PI*p)).toFixed(2);
+  const path=p<.5?`M20 4A16 16 0 0 1 20 36A${rx} 16 0 0 ${p<.25?0:1} 20 4Z`:`M20 4A16 16 0 0 0 20 36A${rx} 16 0 0 ${p<.75?0:1} 20 4Z`;
+  return`<circle cx="20" cy="20" r="16" fill="rgba(255,255,255,.16)"/><path d="${path}" fill="#fff3cf"/>`;
+}
+function header(){
+  const hj=hijri(TODAY),sp=SPECIAL[TODAY];
+  $("moon").innerHTML=hj?moon(hj.d):"";
+  $("hijri").innerHTML=hj?`${hj.d} ${hj.m} 1448<small>${fmt(TODAY)}${sp?" · "+sp.n:""}</small>`
+    :TODAY<START?`Üç aylara ${diff(TODAY,START)} gün<small>${fmt(TODAY)}</small>`:`Üç aylar tamamlandı<small>${fmt(TODAY)}${sp?" · "+sp.n:""}</small>`;
+}
+const fig=$("fig"),svg=$("tes");
+function drawTes(){
+  const W=fig.clientWidth,Hh=fig.clientHeight;if(!W||!Hh)return;
+  const lab=W>=440,R0=Math.max(60,Math.min(W/2-(lab?68:14),lab?232:210)),cx=W/2,cy=R0+(lab?36:22),need=Math.round(cy+R0+130);
+  if(Math.abs(Hh-need)>1)fig.style.height=need+"px";
+  const items=[];MONTHS.forEach((m,mi)=>{if(mi)items.push({dv:1});for(let j=0;j<m.len;j++)items.push({k:addD(m.s,j),mi})});
+  const gapA=.17,unit=(2*Math.PI-2*gapA)/items.reduce((a,x)=>a+(x.dv?1.8:1),0),slot=R0*unit,r=Math.max(2.6,Math.min(slot*.47,11));
+  const P=(a,rr)=>[cx-Math.sin(a)*rr,cy+Math.cos(a)*rr];
+  let acc=0,out=`<circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="var(--soft)" stroke-width="1.2" opacity=".45"/>`,top="",mid={};
+  const lk=last(),hasH=list().length>0;
+  items.forEach((x,i)=>{
+    const w=x.dv?1.8:1,a=gapA+(acc+w/2)*unit;acc+=w;const[bx,by]=P(a,R0);
+    if(x.dv){const deg=Math.atan2(-Math.sin(a),-Math.cos(a))*180/Math.PI;out+=`<ellipse cx="${bx}" cy="${by}" rx="${r*1.35}" ry="${r*.8}" transform="rotate(${deg} ${bx} ${by})" fill="var(--cob)"/>`;return}
+    if(!mid[x.mi])mid[x.mi]=[];mid[x.mi].push(a);
+    const st=x.k>TODAY?"fut":status(x.k);
+    const fill={clean:"var(--tq)",slip:"var(--red)",part:"color-mix(in srgb,var(--tq) 40%,var(--bg))",un:"var(--bg)"}[st]||"color-mix(in srgb,var(--cob) 13%,var(--bg))";
+    const stroke={clean:"var(--tq)",slip:"var(--red)",part:"var(--tq)",un:"var(--soft)"}[st]||"color-mix(in srgb,var(--cob) 38%,var(--bg))";
+    if(x.k===TODAY)out+=`<circle class="glow" cx="${bx}" cy="${by}" r="${r*2.4}" fill="var(--cob)"/>`;
+    out+=`<circle class="bead" cx="${bx}" cy="${by}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="1.4"${st==="un"?' stroke-dasharray="2 2"':""}/>`;
+    if(st==="clean"||st==="slip")out+=`<circle cx="${bx-r*.35}" cy="${by-r*.35}" r="${r*.32}" fill="#fff" opacity=".45"/>`;
+    if(SPECIAL[x.k]&&SPECIAL[x.k].gold){const[gx,gy]=P(a,R0+r+7);out+=`<circle cx="${gx}" cy="${gy}" r="3.2" fill="var(--gold)"/>`}
+    if(x.k===sel&&hasH)top+=`<circle cx="${bx}" cy="${by}" r="${r+3.4}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+    if(x.k<=lk&&x.k>=START)top+=`<circle data-k="${x.k}" cx="${bx}" cy="${by}" r="${slot/2+3}" fill="transparent" style="cursor:pointer"><title>${fmt(x.k)}</title></circle>`;
+  });
+  if(lab)MONTHS.forEach((m,mi)=>{const a=mid[mi][Math.floor(mid[mi].length/2)],[lx,ly]=P(a,R0+r+22);
+    const an=lx<cx-12?"end":lx>cx+12?"start":"middle";
+    out+=`<text x="${lx}" y="${ly+5}" text-anchor="${an}" font-size="14" font-weight="600" fill="var(--cob)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${m.n}</text>`});
+  const ny=cy+R0,iy=ny+r*1.1,ih=Math.max(36,r*7),ty=Math.min(need-6,iy+ih+58),iw=Math.max(8,r*2.3);
+  out+=`<circle cx="${cx}" cy="${ny}" r="${r*1.3}" fill="var(--cob)"/><rect x="${cx-iw/2}" y="${iy}" width="${iw}" height="${ih}" rx="${iw/2}" fill="var(--cob)"/>`;
+  out+=`<rect x="${cx-iw/2+2}" y="${iy+3}" width="2.5" height="${ih-6}" rx="1.2" fill="#fff" opacity=".35"/>`;
+  for(let j=-5;j<=5;j++)out+=`<line x1="${cx+j*.8}" y1="${iy+ih}" x2="${cx+j*2.9}" y2="${ty-(Math.abs(j)%2)*4}" stroke="var(--cob)" stroke-width="1.6" stroke-linecap="round"/>`;
+  out+=`<rect x="${cx-6}" y="${iy+ih+6}" width="12" height="5" rx="2" fill="var(--gold)"/>`;
+  out+=`<text x="${cx+iw/2+12}" y="${iy+ih/2+5}" font-size="14" fill="var(--soft)">Bayram · 9 Mart</text>`;
+  svg.innerHTML=out+top;
+  const c=fig.querySelector(".center");c.style.top=cy+"px";c.style.width=Math.min(W*.62,R0*1.5)+"px";
+  const idx=diff(START,lk)+1,left=diff(TODAY,BAYRAM);
+  if(hasH){$("cBig").textContent=cleanDays();$("cOf").textContent="temiz gün";$("cLbl").textContent=left>0?`${idx}. gün · Bayrama ${left} gün`:"Bayramın mübarek olsun"}
+  else{$("cBig").textContent=idx+".";$("cOf").textContent="gün";$("cLbl").textContent="Alışkanlıklarını seçerek başla"}
+}
+const ro=new ResizeObserver(drawTes);ro.observe(fig);
+
+/* panels */
+function chips(kind){return PRE[kind].map(n=>{const on=list().some(h=>h.name===n);return`<button class="chip${on?" on":""}" data-add="${esc(n)}" data-kind="${kind}" aria-pressed="${on}"${ready?"":" disabled"}>${esc(n)}</button>`}).join("")}
+function dayPanel(){
+  const hj=hijri(sel),sp=SPECIAL[sel],q=quoteFor(sel);
+  $("quote").innerHTML=`<p class="q">“${esc(q.t)}”</p><p class="src">${esc(q.k)}</p><p class="step"><b>Günün adımı.</b> ${esc(tipFor(sel))}</p>`;
+  const lbl=sel===TODAY?"Bugün":sel===addD(TODAY,-1)?"Dün":fmt(sel).split(" ").slice(0,2).join(" ");
+  $("dayT").innerHTML=`<b>${lbl}</b><span>${fmt(sel)}${hj?" · "+hj.d+" "+hj.m:""}</span>${sp?`<br><span class="special">${esc(sp.n)}</span>`:""}`;
+  $("prev").disabled=sel<=START;$("next").disabled=sel>=last();
+  const hs=active(sel);let h="";
+  if(!ready)h=`<p class="note">Kayıtların yükleniyor…</p>`;
+  else if(!list().length)h=`<div class="empty"><h3>Hangi alışkanlıkları bırakıyorsun?</h3><p class="note" style="margin-top:6px">Dokunarak ekle; sonra her akşam günü işaretle.</p></div><div class="chips">${chips("quit")}</div><p class="note" style="margin-top:14px">Kazanmak istediğin düzen:</p><div class="chips">${chips("build")}</div>`;
+  else if(!hs.length)h=`<p class="note">Bu günde takip ettiğin bir alışkanlık yoktu.</p>`;
+  else h=hs.map(x=>{const v=val(sel,x.id),s=streak(x),qt=x.kind!=="build";
+    return`<div class="hrow"><div><div class="hname">${esc(x.name)}</div><div class="hmeta">${s?`${s} ${qt?"gündür uzaksın":"gündür devam ediyorsun"}`:qt?"Yeni bir başlangıç":"Bugün başla"}</div></div>
+    <div class="seg"><button class="ok" data-h="${x.id}" data-v="1" aria-pressed="${v===1}">${qt?"Uzak durdum":"Yaptım"}</button><button class="no" data-h="${x.id}" data-v="-1" aria-pressed="${v===-1}">${qt?"Kaydım":"Yapamadım"}</button></div></div>`}).join("");
+  if(ready&&list().length)h+=`<div style="margin-top:12px"><button class="btn" data-goto="1">+ Alışkanlık ekle</button></div>`;
+  $("checks").innerHTML=h;
+  const st=ready&&list().length?status(sel):"";
+  $("dayMsg").innerHTML=st==="slip"?`<div class="msg"><b>Kaydın, ama yol bitmedi.</b> “Ademoğlunun hepsi hata yapar; hata yapanların en hayırlısı tövbe edenlerdir.” (Tirmizî, Kıyâmet 49) Neyin tetiklediğini muhasebene yaz; tek bir kayma, alışkanlık kazanmayı bozmaz.</div>`
+    :st==="clean"?`<div class="msg good"><b>${sel===TODAY?"Bugünün":"Bu günün"} tanesi tesbihte.</b> Elhamdülillah, yarın bir tane daha.</div>`:"";
+  const u=(D[last()]&&D[last()].u)||0;$("urgeN").textContent=u;$("urgeT").textContent="dürtüye bugün direndin";
+  $("urgeBtn").disabled=!ready;const nt=$("note");nt.disabled=!ready;
+  if(noteK!==sel){flushNote();nt.value=(D[sel]&&D[sel].n)||"";noteK=sel}else if(document.activeElement!==nt&&!noteT)nt.value=(D[sel]&&D[sel].n)||"";
+}
+function statsR(){
+  const hs=list();
+  if(!hs.length){$("stats").innerHTML=`<p class="note">Alışkanlık ekleyince serilerin ve kazançların burada görünür.</p>`;return}
+  $("stats").innerHTML=hs.map(h=>{
+    const s=stats(h),qt=h.kind!=="build",nx=MS.find(m=>m.d>s.cur),mins=(+h.mins||0)*s.ok;
+    const cells=m=>{let c="";for(let j=0;j<30;j++){if(j>=m.len){c+=`<i style="visibility:hidden"></i>`;continue}
+      const k=addD(m.s,j),v=val(k,h.id);c+=`<i class="${k>TODAY?"f":k<(h.from||START)?"":v===1?"c":v===-1?"s":""}${k===TODAY?" t":""}" title="${fmt(k)}"></i>`}return c};
+    return`<article class="hcard"><div class="head"><div><h3>${esc(h.name)}</h3>${h.why?`<p class="hmeta" style="margin-top:4px">${esc(h.why)}</p>`:""}</div><span class="kind">${qt?"Bırakıyorum":"Kazanıyorum"}</span></div>
+    <div class="figs"><div><b>${s.cur}</b><span>gün süren seri</span></div><div><b>${s.best}</b><span>en uzun seri</span></div><div><b>${s.ok}</b><span>${qt?"temiz gün":"yapılan gün"}</span></div>${qt&&+h.cost?`<div><b>${tl(h.cost*s.ok)} ₺</b><span>cebinde kalan</span></div>`:""}${qt&&mins?`<div><b>${Math.floor(mins/60)} sa ${mins%60} dk</b><span>geri kazanılan zaman</span></div>`:""}</div>
+    <div class="rib">${MONTHS.map(m=>`<span>${m.n}</span><div class="cells">${cells(m)}</div>`).join("")}</div>
+    ${nx?`<p class="next">Sıradaki hedef: <b>${nx.n}</b>, ${nx.d-s.cur} gün kaldı</p><div class="bar"><i style="width:${Math.round(s.cur/nx.d*100)}%"></i></div>`:`<p class="next"><b>Üç ayın tamamını temiz geçirdin. Allah kabul etsin.</b></p>`}</article>`}).join("");
+}
+function datesR(){
+  $("dates").innerHTML=DATES.map(([k,n])=>{const d=parse(k),w=k===TODAY?"bugün":k>TODAY?diff(TODAY,k)+" gün sonra":"geçti";
+    return`<li class="${k<TODAY?"past":k===TODAY?"now":""}"><span class="d">${d.getDate()} ${AY[d.getMonth()]}</span><span><b>${n}</b> · ${GUN[d.getDay()]}</span><span class="w">${w}</span></li>`}).join("");
+}
+function manageR(){
+  $("pQuit").innerHTML=chips("quit");$("pBuild").innerHTML=chips("build");
+  const hs=list();
+  $("manage").innerHTML=hs.length?`<div class="card">${hs.map(h=>`<div class="hrow"><div><div class="hname">${esc(h.name)}</div><div class="hmeta">${h.kind==="build"?"Kazanıyorum":"Bırakıyorum"}${h.why?" · "+esc(h.why):" · nedenini yazmadın"}</div></div><button class="btn" data-edit="${h.id}"${ready?"":" disabled"}>Düzenle</button></div>`).join("")}</div>`:"";
+  document.querySelector("#addF button").disabled=!ready;
+}
+function render(){header();dayPanel();drawTes();statsR();datesR();manageR()}
+/* events */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.h)mark(b.dataset.h,+b.dataset.v);
+  else if(b.dataset.add)addHabit(b.dataset.add,b.dataset.kind);
+  else if(b.dataset.edit)openEdit(b.dataset.edit);
+  else if(b.dataset.goto){document.querySelector(".manage").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});setTimeout(()=>$("nName").focus({preventScroll:true}),400)}
+});
+svg.addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.k;if(k&&k<=last()){flushNote();sel=k;render()}});
+$("prev").onclick=()=>{flushNote();sel=addD(sel,-1);render()};
+$("next").onclick=()=>{flushNote();sel=addD(sel,1);render()};
+$("addF").addEventListener("submit",e=>{e.preventDefault();addHabit($("nName").value,$("nKind").value);$("nName").value=""});
+$("note").addEventListener("input",()=>{clearTimeout(noteT);noteK=sel;noteT=setTimeout(()=>{noteT=null;saveNote(noteK,$("note").value)},800)});
+$("note").addEventListener("blur",flushNote);
+
+const openD=d=>{d.classList.add("open");const f=d.querySelector("input,button");if(f)f.focus()};
+const closeD=d=>d.classList.remove("open");
+document.querySelectorAll(".dlg").forEach(d=>d.addEventListener("click",e=>{if(e.target===d){closeD(d);stopUrge()}}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".dlg.open").forEach(d=>{closeD(d);stopUrge()})});
+
+/* urge: five minutes of breathing, the person's own reasons, a count of urges beaten */
+let uI=null,bI=null;
+function stopUrge(){clearInterval(uI);clearTimeout(bI);uI=bI=null}
+$("urgeBtn").onclick=()=>{
+  if(!ready)return;
+  const ws=list().filter(h=>h.why);
+  $("uWhy").innerHTML=ws.length?`<p class="note" style="margin-top:12px">Neden başladığını hatırla:</p><ul class="whys">${ws.map(h=>`<li><b>${esc(h.name)}:</b> ${esc(h.why)}</li>`).join("")}</ul>`
+    :`<p class="note" style="margin-top:12px">Alışkanlığını düzenleyip “Neden?” alanını doldurursan sebebin burada görünür.</p>`;
+  let left=300;const show=()=>{$("uTimer").textContent=left>0?Math.floor(left/60)+":"+pad(left%60):"Geçti!"};show();
+  stopUrge();uI=setInterval(()=>{left--;show();if(left<=0)clearInterval(uI)},1000);
+  const ph=[["Nefes al",4000,1],["Tut",4000,1],["Yavaşça ver",6000,.55]];let i=0;
+  const step=()=>{const[t,ms,sc]=ph[i%3];$("bTxt").textContent=t;$("bCirc").style.transitionDuration=ms+"ms";$("bCirc").style.transform="scale("+sc+")";i++;bI=setTimeout(step,ms)};
+  $("bCirc").style.transform="scale(.55)";bI=setTimeout(step,60);
+  openD($("urgeD"));
+};
+$("uClose").onclick=()=>{stopUrge();closeD($("urgeD"))};
+$("uWin").onclick=()=>{
+  stopUrge();closeD($("urgeD"));if(!ready||TODAY<START||TODAY>END)return;
+  const k=last(),d=day(k);d.u=(d.u||0)+1;d.t=Date.now();D[k]=d;put(dCol,k,d);render();toast("Aferin! Bir dürtüyü daha yendin.");
+};
+
+/* edit dialog */
+let eId=null;
+function openEdit(id){
+  const h=H[id];if(!h)return;eId=id;
+  $("eName").value=h.name;$("eWhy").value=h.why||"";$("eCost").value=h.cost||"";$("eMin").value=h.mins||"";
+  $("eDel").textContent="Sil";delete $("eDel").dataset.sure;openD($("editD"));
+}
+$("editF").addEventListener("submit",e=>{
+  e.preventDefault();const h=H[eId];if(!h||!ready)return;
+  const name=$("eName").value.trim().slice(0,60);if(!name)return;
+  const n={...h,name,why:$("eWhy").value.trim().slice(0,300),cost:Math.max(0,+$("eCost").value||0),mins:Math.max(0,Math.round(+$("eMin").value||0))};
+  H[eId]=n;put(hCol,eId,n);closeD($("editD"));render();toast("Kaydedildi.");
+});
+$("eCancel").onclick=()=>closeD($("editD"));
+$("eDel").onclick=()=>{
+  const b=$("eDel");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Emin misin? Sil";return}
+  if(!ready)return;delete H[eId];del(hCol,eId);closeD($("editD"));render();toast("Silindi.");
+};
+
+/* backup */
+const ID=/^[A-Za-z0-9_-]{1,40}$/,DK=/^\d{4}-\d\d-\d\d$/;
+document.querySelector("details").addEventListener("toggle",e=>{if(e.target.open)$("bak").value=JSON.stringify({v:1,h:H,d:D})});
+$("bCopy").onclick=()=>{const t=$("bak");t.value=JSON.stringify({v:1,h:H,d:D});
+  navigator.clipboard.writeText(t.value).then(()=>toast("Yedek kopyalandı.")).catch(()=>{t.select();toast("Metin seçili; kopyalayarak saklayabilirsin.")})};
+$("bLoad").onclick=async()=>{
+  if(!ready)return;let o;try{o=JSON.parse($("bak").value)}catch(e){toast("Bu metin bir yedek değil.");return}
+  if(!o||typeof o.h!=="object"||typeof o.d!=="object"){toast("Bu metin bir yedek değil.");return}
+  const hs=Object.entries(o.h).filter(([id,h])=>ID.test(id)&&h&&h.name).map(([id,h])=>[id,{name:String(h.name).slice(0,60),kind:h.kind==="build"?"build":"quit",why:String(h.why||"").slice(0,300),cost:Math.max(0,+h.cost||0),mins:Math.max(0,Math.round(+h.mins||0)),from:DK.test(h.from)?h.from:START,o:+h.o||Date.now()}]);
+  const ds=Object.entries(o.d).filter(([k,d])=>DK.test(k)&&d).map(([k,d])=>{const s={};Object.entries(d.s||{}).forEach(([id,v])=>{if(ID.test(id)&&[1,-1,0].includes(v))s[id]=v});return[k,{s,u:Math.max(0,Math.floor(+d.u||0)),n:String(d.n||"").slice(0,2000),t:Date.now()}]});
+  toast("Geri yükleniyor…");
+  for(const[id,h]of hs){H[id]=h;await put(hCol,id,h)}
+  for(const[k,d]of ds){D[k]=d;await put(dCol,k,d)}
+  noteK=null;render();toast("Yedek geri yüklendi: "+hs.length+" alışkanlık, "+ds.length+" gün.");
+};
+
+/* the page stays open for hours: move to the new day at midnight */
+setInterval(()=>{const t=key(new Date());if(t!==TODAY){const was=sel===clampDay(TODAY);TODAY=t;if(was){flushNote();sel=clampDay(TODAY)}render()}},60000);
+render();init();
+}
+</script>
+</body>
+</html>
