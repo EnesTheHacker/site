@@ -1,10 +1,10 @@
-# enesarslan.int.yt
+# Kişisel site
 
-Enes Arslan'ın kişisel sitesi. GitHub Pages ile yayınlanır: https://enesarslan.int.yt
+Enes Arslan'ın kişisel sitesi. GitHub Pages ile yayınlanır: https://enesthehacker.github.io/site/
 
 ## Siteyi düzenlemek
 
-https://enesarslan.int.yt/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. Site 1–2 dakika içinde güncellenir.
+https://enesthehacker.github.io/site/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. Site 1–2 dakika içinde güncellenir.
 
 Anahtar (fine-grained personal access token) şöyle alınır:
 
@@ -25,4 +25,7 @@ Anahtarı kimseyle paylaşma. Kaybolursa ya da biri görürse aynı GitHub sayfa
 | `admin/index.html` | Düzenleme paneli |
 | `build.js` | `node build.js` ile `index.html`'i bilgisayarda yeniden üretir |
 | `foto.jpg` | Profil fotoğrafı |
-| `CNAME` | Alan adı |
+
+## Alan adı
+
+Site daha önce `enesarslan.int.yt` adresindeydi. int.yt'nin iki ad sunucusu (dns2.int.yt, dns3.int.yt) bu adresi tanımadığı için site çoğu zaman açılmıyordu, bu yüzden GitHub'ın kendi adresine taşındı. Geri dönmek için kök klasöre içinde `enesarslan.int.yt` yazan bir `CNAME` dosyası ekle ve `content.json`'daki `domain` değerini `enesarslan.int.yt` yap.
