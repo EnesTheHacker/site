@@ -1,0 +1,523 @@
+/* Kombin Yap! — oyunun arayüzü: sekmeler, kıyafet seçme, renkler, rastgele kombin, fotoğraf. */
+(() => {
+  'use strict';
+  const D = window.DOLL;
+  const $ = (s) => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const KEY = 'kombin-yap-v1';
+  const pick = (a) => a[(Math.random() * a.length) | 0];
+  const chance = (p) => Math.random() < p;
+  const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Fotoğraftaki hâli: dalgalı ombre saç, dumanlı göz, mürdüm ruj, örgü bluz, ince zincir, saat
+  const DEFAULT = {
+    hair: 'dalgali', hairColor: 'ombre', lip: 'murdum', shadow: 'duman', blush: 'pembe', nail: 'bordo',
+    top: 'orgu', bottom: 'kot', dress: null, jacket: null, shoes: 'bot',
+    necklace: 'altin', earrings: null, wrist: 'saat', hat: null, glasses: null, bag: null,
+    bg: 'oda', colors: {},
+  };
+  const PALETTE = [
+    ['Beyaz', '#fbf8f3'], ['Krem', '#f1e4cf'], ['Bej', '#d8b894'], ['Kahve', '#7b5137'], ['Siyah', '#26232a'], ['Gri', '#a3a1ab'],
+    ['Pudra', '#f4c6cf'], ['Pembe', '#f27ea9'], ['Fuşya', '#e0218a'], ['Kırmızı', '#d7263d'], ['Bordo', '#7a1e33'], ['Mercan', '#ff7f66'],
+    ['Turuncu', '#f59a3c'], ['Sarı', '#ffd75e'], ['Mint', '#9be3c7'], ['Yeşil', '#3f9b6b'], ['Bebe mavisi', '#a9d4f5'], ['Mavi', '#3f7fd8'],
+    ['Lacivert', '#26345f'], ['Lila', '#c7a6ef'], ['Mor', '#7a4bb5'],
+  ];
+  const ICONS = {
+    sac: '<path d="M12 3.2c-4.6 0-7.4 3.2-7.4 7.6V20h3.2v-6.4a4.2 4.2 0 0 1 8.4 0V20h3.2v-9.2c0-4.4-2.8-7.6-7.4-7.6z"/><path d="M8.2 8.4c2.4.4 5.6-.4 7.6-2.4"/>',
+    makyaj: '<path d="M8.5 21h7v-8.5h-7zM9.8 12.5V7.2l4.4-3.4v8.7"/>',
+    ust: '<path d="M8.4 3.4L3.2 6.3l2.1 4.1 2.1-1.1V21h9.2V9.3l2.1 1.1 2.1-4.1-5.2-2.9c-.5 1.6-1.9 2.6-3.6 2.6s-3.1-1-3.6-2.6z"/>',
+    alt: '<path d="M8 3.5h8l4.2 16.5H3.8zM8 6.5h8"/>',
+    elbise: '<path d="M9.2 2.6v3.6L7.4 9.8l2.6 1.8L5 21.2h14l-5-9.6 2.6-1.8-1.8-3.6V2.6"/>',
+    ceket: '<path d="M8.4 3.4L3.4 6.2V21h5.4V9.6l3.2 4.4 3.2-4.4V21h5.4V6.2l-5-2.8L12 8.2z"/>',
+    ayakkabi: '<path d="M2.8 17.4c4.2 0 6.4-5.8 8.4-9.8 1.4 3 4 5.8 10 6.8v3H14l-1.2-2-1.2 2H2.8zM5 17.4v3"/>',
+    taki: '<path d="M5.6 3.2c0 6 2.8 8.8 6.4 8.8s6.4-2.8 6.4-8.8"/><path d="M12 12l-3 4 3 5 3-5z"/>',
+    aksesuar: '<path d="M3 18.2l1.2-11 4.8 4.8L12 5l3 7 4.8-4.8 1.2 11z"/><circle cx="12" cy="14.6" r="1.2"/>',
+    arka: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16.4l5-5 4.2 4.2 3-3 5.8 5.8"/><circle cx="16" cy="8.8" r="1.8"/>',
+  };
+  const TABS = [
+    { id: 'sac', name: 'Saç', groups: [{ key: 'hair', label: 'Model', kind: 'hair' }, { key: 'hairColor', label: 'Renk', kind: 'hairColor' }] },
+    { id: 'makyaj', name: 'Makyaj', groups: [{ key: 'lip', label: 'Ruj', kind: 'lip' }, { key: 'shadow', label: 'Göz farı', kind: 'shadow' }, { key: 'blush', label: 'Allık', kind: 'blush' }, { key: 'nail', label: 'Oje', kind: 'nail' }] },
+    { id: 'ust', name: 'Üst', groups: [{ key: 'top', kind: 'item' }] },
+    { id: 'alt', name: 'Alt', groups: [{ key: 'bottom', kind: 'item' }] },
+    { id: 'elbise', name: 'Elbise', groups: [{ key: 'dress', kind: 'item' }] },
+    { id: 'ceket', name: 'Ceket', groups: [{ key: 'jacket', kind: 'item' }] },
+    { id: 'ayakkabi', name: 'Ayakkabı', groups: [{ key: 'shoes', kind: 'item' }] },
+    { id: 'taki', name: 'Takı', groups: [{ key: 'necklace', label: 'Kolye', kind: 'item' }, { key: 'earrings', label: 'Küpe', kind: 'item' }, { key: 'wrist', label: 'Saat ve bileklik', kind: 'item' }] },
+    { id: 'aksesuar', name: 'Aksesuar', groups: [{ key: 'hat', label: 'Taç ve şapka', kind: 'item' }, { key: 'glasses', label: 'Gözlük', kind: 'item' }, { key: 'bag', label: 'Çanta', kind: 'item' }] },
+    { id: 'arka', name: 'Arka plan', groups: [{ key: 'bg', kind: 'scene' }] },
+  ];
+  const SAYINGS = {
+    hello: ['Bugün ne giysem?', 'Hadi bana kombin yap!', 'Gardırobum seni bekliyor!'],
+    nice: ['Çok yakıştı!', 'Bayıldım!', 'Tam benlik!', 'Bu kombin efsane!', 'Şahane oldu!', 'Bunu çok sevdim!', 'Işıl ışıl oldum!', 'Aynen böyle kalsın!', 'Harika seçim!'],
+    random: ['Sürpriz kombin!', 'Bakalım ne çıkacak…', 'Vay, bu da güzelmiş!', 'Şans kombini!'],
+    photo: ['Gülümse!', 'Çek çek!', 'Profil fotoğrafı olur bu!'],
+    reset: ['İlk hâlime döndüm!', 'Klasik ben!'],
+  };
+
+  // ---------- durum ----------
+  let look = load();
+  const memory = { top: null, bottom: null };
+  let tab = 'ust';
+  const thumbs = new Map(); // key:id -> button
+  let sound = localStorage.getItem(KEY + '-ses') !== '0';
+  let uid = 0;
+
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && typeof s === 'object') return sanitize(Object.assign({}, DEFAULT, s));
+    } catch (e) { /* bozuk kayıt: baştan başla */ }
+    return clone(DEFAULT);
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function sanitize(l) {
+    for (const cat of D.CATS) if (l[cat] && !D.find(cat, l[cat])) l[cat] = null;
+    if (!D.HAIRS[l.hair]) l.hair = DEFAULT.hair;
+    if (!D.HAIR_COLORS[l.hairColor]) l.hairColor = DEFAULT.hairColor;
+    if (!D.LIPS[l.lip]) l.lip = DEFAULT.lip;
+    if (!D.SHADOWS[l.shadow]) l.shadow = DEFAULT.shadow;
+    if (!D.BLUSH[l.blush]) l.blush = DEFAULT.blush;
+    if (!D.NAILS[l.nail]) l.nail = DEFAULT.nail;
+    if (!D.SCENES[l.bg]) l.bg = DEFAULT.bg;
+    if (!l.colors || typeof l.colors !== 'object') l.colors = {};
+    if (l.dress) { l.top = null; l.bottom = null; }
+    return l;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { /* gizli sekme */ } }
+
+  // ---------- sahne ----------
+  const stage = $('#stage'), bgG = $('#bg'), dollG = $('#doll');
+  const CONTENT = { x0: 40, x1: 460, y0: 16, y1: 1004 };
+  function fit() {
+    const r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const cw = CONTENT.x1 - CONTENT.x0, ch = CONTENT.y1 - CONTENT.y0;
+    const topPad = 70 / r.height * ch; // başlık ve düğmeler için üstte boşluk
+    const needH = ch + topPad;
+    let vw, vh, vx, vy;
+    if (r.width / r.height > cw / needH) { vh = needH; vw = vh * r.width / r.height; vx = 250 - vw / 2; vy = CONTENT.y0 - topPad; }
+    else { vw = cw; vh = vw * r.height / r.width; vx = CONTENT.x0; vy = CONTENT.y1 - vh; }
+    stage.setAttribute('viewBox', [vx, vy, vw, vh].map((v) => v.toFixed(1)).join(' '));
+  }
+  let bgDrawn = null;
+  function draw() {
+    if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
+    const r = D.render(look, 'dl');
+    dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
+  }
+
+  // göz kırpma
+  function blinkLoop() {
+    setTimeout(() => {
+      if (!document.hidden) { stage.classList.add('blink'); setTimeout(() => stage.classList.remove('blink'), 140); }
+      blinkLoop();
+    }, 2600 + Math.random() * 3600);
+  }
+
+  // ---------- küçük resimler ----------
+  function svgEl(vb, markup, cls) {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('class', cls || 'th');
+    s.setAttribute('aria-hidden', 'true');
+    if (vb) s.setAttribute('viewBox', vb);
+    s.innerHTML = markup;
+    return s;
+  }
+  // içeriği ölç, kare bir görüş kutusuna sığdır
+  function fitThumb(svg, pad) {
+    const g = svg.querySelector('g.fitme');
+    if (!g) return;
+    let b;
+    try { b = g.getBBox(); } catch (e) { return; }
+    if (!b.width || !b.height) return;
+    const size = Math.max(b.width, b.height) * (1 + (pad || 0.14));
+    svg.setAttribute('viewBox', [b.x + b.width / 2 - size / 2, b.y + b.height / 2 - size / 2, size, size].map((v) => v.toFixed(1)).join(' '));
+  }
+  // küpe ve bileklik iki yanda olduğu için tek tarafı göster
+  const CROP = { earrings: '160 196 50 50', wrist: '108 520 64 64' };
+  function itemThumb(cat, item) {
+    const r = D.renderItem(cat, item, D.colorOf(look, cat, item), 't' + (uid++));
+    return svgEl(CROP[cat] || null, '<defs>' + r.defs + '</defs><g class="' + (CROP[cat] ? '' : 'fitme') + '">' + r.body + '</g>');
+  }
+  function hairThumb(id, color) {
+    const ctx = D.Ctx('t' + (uid++));
+    const H = D.hairDefs(ctx, color);
+    const hair = D.HAIRS[id];
+    const mk = { lip: D.LIPS[look.lip].c, eye: D.SHADOWS[look.shadow].c, eyeId: look.shadow, blush: D.BLUSH[look.blush].c, blushId: look.blush };
+    const body = hair.back(ctx, H) + D.body(ctx) + D.face(ctx, mk) + D.base(ctx, 'top') + hair.front(ctx, H);
+    return svgEl('105 14 290 290', '<defs>' + ctx.defs() + '</defs>' + body);
+  }
+  function sceneThumb(id) {
+    return svgEl('-260 -40 1020 1020', D.SCENES[id].draw('ts' + (uid++)));
+  }
+  const noneIcon = () => { const d = document.createElement('i'); d.className = 'none-ico'; return d; };
+
+  // ---------- sekmeler ve paneller ----------
+  const tabsEl = $('#tabs'), pane = $('#pane');
+  function buildTabs() {
+    for (const t of TABS) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tab'; b.setAttribute('role', 'tab'); b.id = 'tab-' + t.id;
+      b.setAttribute('aria-controls', 'pane');
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[t.id] + '</svg><span>' + t.name + '</span>';
+      b.addEventListener('click', () => openTab(t.id, true));
+      tabsEl.appendChild(b);
+    }
+    tabsEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const i = TABS.findIndex((t) => t.id === tab);
+      const n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+      openTab(n.id, true);
+      $('#tab-' + n.id).focus();
+      e.preventDefault();
+    });
+  }
+  function openTab(id, user) {
+    tab = id;
+    for (const b of tabsEl.children) {
+      const on = b.id === 'tab-' + id;
+      b.setAttribute('aria-selected', on);
+      b.tabIndex = on ? 0 : -1;
+      if (on && user) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    pane.setAttribute('aria-labelledby', 'tab-' + id);
+    renderPane();
+    pane.scrollTop = 0;
+  }
+
+  function renderPane() {
+    const t = TABS.find((x) => x.id === tab);
+    pane.innerHTML = '';
+    thumbs.clear();
+    const fits = [];
+    for (const g of t.groups) {
+      const sec = document.createElement('div');
+      sec.className = 'group';
+      if (g.label) { const h = document.createElement('h3'); h.textContent = g.label; sec.appendChild(h); }
+      if (g.kind === 'item') {
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        grid.setAttribute('role', 'group');
+        grid.setAttribute('aria-label', g.label || t.name);
+        grid.appendChild(button(g.key, null, 'Yok', noneIcon()));
+        for (const it of D.ITEMS[g.key]) {
+          const svg = itemThumb(g.key, it);
+          grid.appendChild(button(g.key, it.id, it.name, svg));
+          fits.push(svg);
+        }
+        sec.appendChild(grid);
+        sec.appendChild(paletteFor(g.key));
+      } else if (g.kind === 'hair') {
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        for (const [id, h] of Object.entries(D.HAIRS)) grid.appendChild(button('hair', id, h.name, hairThumb(id, look.hairColor)));
+        sec.appendChild(grid);
+      } else if (g.kind === 'scene') {
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        for (const [id, sc] of Object.entries(D.SCENES)) grid.appendChild(button('bg', id, sc.name, sceneThumb(id)));
+        sec.appendChild(grid);
+      } else {
+        sec.appendChild(swatchRow(g.key, g.kind));
+      }
+      pane.appendChild(sec);
+    }
+    requestAnimationFrame(() => fits.forEach((s) => fitThumb(s)));
+    syncPressed();
+  }
+
+  function button(key, id, name, visual) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'item';
+    b.dataset.key = key; b.dataset.id = id || '';
+    b.title = name;
+    b.setAttribute('aria-label', name);
+    b.appendChild(visual);
+    const s = document.createElement('span'); s.textContent = name; s.setAttribute('aria-hidden', 'true');
+    b.appendChild(s);
+    b.addEventListener('click', () => choose(key, id, b));
+    thumbs.set(key + ':' + (id || ''), b);
+    return b;
+  }
+
+  function swatchRow(key, kind) {
+    const row = document.createElement('div');
+    row.className = 'swatches';
+    const src = { hairColor: D.HAIR_COLORS, lip: D.LIPS, shadow: D.SHADOWS, blush: D.BLUSH, nail: D.NAILS }[kind];
+    for (const [id, v] of Object.entries(src)) {
+      const wrap = document.createElement('div');
+      wrap.className = 'swwrap';
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sw'; b.dataset.key = key; b.dataset.id = id;
+      b.title = v.name; b.setAttribute('aria-label', v.name);
+      if (kind === 'hairColor') b.style.background = 'linear-gradient(160deg,' + v.sw[0] + ' 30%,' + v.sw[1] + ')';
+      else if (kind === 'shadow') b.style.background = 'radial-gradient(circle at 50% 60%,' + v.c[0] + ' 30%,' + v.c[1] + ')';
+      else if (kind === 'blush') b.style.background = v.c ? 'radial-gradient(circle,' + v.c + ' 20%,#fff5f2 75%)' : '#fff';
+      else if (kind === 'lip') b.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbe9ef"/><path d="M8,20 C13,14 17,12 20,15 C23,12 27,14 32,20 C27,28 13,28 8,20Z" fill="' + v.c + '"/><path d="M8,20 C15,22 25,22 32,20" stroke="' + D.tone(v.c, -0.25) + '" stroke-width="1.4" fill="none"/></svg>';
+      else if (kind === 'nail') b.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbe9ef"/><rect x="13" y="8" width="14" height="22" rx="7" fill="' + v.c + '"/><rect x="16" y="11" width="3" height="10" rx="1.5" fill="#fff" opacity=".5"/></svg>';
+      if (kind === 'blush' && !v.c) b.innerHTML = '<i class="none-ico" style="width:70%;margin:15%"></i>';
+      b.addEventListener('click', () => choose(key, id, b));
+      thumbs.set(key + ':' + id, b);
+      const lab = document.createElement('span'); lab.className = 'sw-label'; lab.textContent = v.name; lab.setAttribute('aria-hidden', 'true');
+      wrap.append(b, lab);
+      row.appendChild(wrap);
+    }
+    return row;
+  }
+
+  function paletteFor(cat) {
+    const box = document.createElement('div');
+    box.className = 'palette';
+    box.dataset.cat = cat;
+    const h = document.createElement('h4'); box.appendChild(h);
+    const row = document.createElement('div'); row.className = 'swatches'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Renk');
+    for (const [name, hex] of PALETTE) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'sw'; b.style.background = hex; b.dataset.hex = hex;
+      b.title = name; b.setAttribute('aria-label', name);
+      b.addEventListener('click', () => recolor(cat, hex));
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    return box;
+  }
+
+  function syncPressed() {
+    for (const [k, b] of thumbs) {
+      const [key, id] = k.split(':');
+      const cur = look[key] || '';
+      b.setAttribute('aria-pressed', String(cur === id));
+    }
+    for (const box of pane.querySelectorAll('.palette')) {
+      const cat = box.dataset.cat, it = D.find(cat, look[cat]);
+      if (!it || it.noColor) { box.hidden = true; continue; }
+      box.hidden = false;
+      box.querySelector('h4').textContent = it.name + ' rengi';
+      const cur = D.colorOf(look, cat, it).toLowerCase();
+      for (const b of box.querySelectorAll('.sw')) b.setAttribute('aria-pressed', String(b.dataset.hex.toLowerCase() === cur));
+    }
+  }
+
+  // ---------- seçim ----------
+  const OPTIONAL = new Set(D.CATS);
+  function choose(key, id, btn) {
+    const was = look[key];
+    if (OPTIONAL.has(key) && was === id && id) id = null; // aynı parçaya tekrar basınca çıkar
+    if (was === id) { sparkle(btn); return; }
+    if (key === 'dress' && id) {
+      if (look.top) memory.top = look.top;
+      if (look.bottom) memory.bottom = look.bottom;
+      look.top = null; look.bottom = null;
+    }
+    if ((key === 'top' || key === 'bottom') && id && look.dress) {
+      look.dress = null;
+      const other = key === 'top' ? 'bottom' : 'top';
+      if (!look[other] && memory[other]) look[other] = memory[other];
+    }
+    look[key] = id;
+    if (key === 'hairColor' && tab === 'sac') { save(); draw(); renderPane(); }
+    else { save(); draw(); syncPressed(); }
+    sfx(id ? 'pick' : 'off');
+    sparkle(btn);
+    if (id && chance(0.28)) say(pick(SAYINGS.nice));
+  }
+  function recolor(cat, hex) {
+    const it = D.find(cat, look[cat]);
+    if (!it) return;
+    look.colors[cat + ':' + it.id] = hex;
+    save(); draw(); syncPressed();
+    // küçük resmi yeni renkle çiz
+    const b = thumbs.get(cat + ':' + it.id);
+    if (b) { const old = b.querySelector('svg.th'); const n = itemThumb(cat, it); old.replaceWith(n); fitThumb(n); }
+    sfx('color');
+    sparkle(null);
+  }
+
+  // ---------- rastgele, baştan ----------
+  function randomLook() {
+    const l = clone(DEFAULT);
+    l.colors = Object.assign({}, look.colors);
+    const ids = (cat) => D.ITEMS[cat].map((i) => i.id);
+    const rc = (cat, id) => { const it = D.find(cat, id); if (it && !it.noColor && chance(0.6)) l.colors[cat + ':' + id] = pick(PALETTE)[1]; };
+    l.hair = pick(Object.keys(D.HAIRS));
+    l.hairColor = chance(0.6) ? pick(['ombre', 'siyah', 'kahve', 'kestane', 'bal', 'sari']) : pick(Object.keys(D.HAIR_COLORS));
+    l.lip = pick(Object.keys(D.LIPS)); l.shadow = pick(Object.keys(D.SHADOWS)); l.blush = pick(Object.keys(D.BLUSH)); l.nail = pick(Object.keys(D.NAILS));
+    if (chance(0.35)) { l.dress = pick(ids('dress')); l.top = null; l.bottom = null; rc('dress', l.dress); }
+    else { l.top = pick(ids('top')); l.bottom = pick(ids('bottom')); rc('top', l.top); rc('bottom', l.bottom); }
+    l.jacket = chance(0.35) && l.dress !== 'gelinlik' ? pick(ids('jacket')) : null; if (l.jacket) rc('jacket', l.jacket);
+    l.shoes = pick(ids('shoes')); rc('shoes', l.shoes);
+    l.necklace = chance(0.6) ? pick(ids('necklace')) : null;
+    l.earrings = chance(0.55) ? pick(ids('earrings')) : null;
+    l.wrist = chance(0.55) ? pick(ids('wrist')) : null;
+    l.hat = chance(0.3) ? pick(ids('hat').filter((h) => h !== 'duvak' || l.dress === 'gelinlik')) : null;
+    if (l.dress === 'gelinlik' && chance(0.7)) l.hat = 'duvak';
+    l.glasses = chance(0.18) ? pick(ids('glasses')) : null;
+    l.bag = chance(0.35) ? pick(ids('bag')) : null; if (l.bag) rc('bag', l.bag);
+    l.bg = chance(0.5) ? pick(Object.keys(D.SCENES)) : look.bg;
+    return l;
+  }
+  $('#btnRandom').addEventListener('click', () => {
+    look = randomLook(); save(); draw(); renderPane();
+    sfx('random'); sparkle(null, 10); say(pick(SAYINGS.random));
+  });
+  $('#btnReset').addEventListener('click', () => {
+    look = clone(DEFAULT); save(); draw(); renderPane();
+    sfx('random'); sparkle(null, 6); say(pick(SAYINGS.reset));
+  });
+
+  // ---------- konuşma balonu ----------
+  const bubble = $('#bubble'), bubbleText = $('#bubbleText');
+  let bubbleTimer = 0, lastSay = 0;
+  function say(text, ms) {
+    const now = Date.now();
+    if (now - lastSay < 2500 && !ms) return;
+    lastSay = now;
+    bubbleText.textContent = text;
+    bubble.hidden = false;
+    bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
+    placeBubble();
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => { bubble.hidden = true; }, ms || 2600);
+  }
+  function placeBubble() {
+    const m = stage.getScreenCTM();
+    const wrap = stage.parentNode.getBoundingClientRect();
+    if (!m) return;
+    const at = (x, y) => { const p = stage.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(m); };
+    const cheek = at(318, 205), crown = at(250, 70);
+    const room = wrap.right - cheek.x - 10;
+    bubble.style.maxWidth = Math.max(120, Math.min(260, room)) + 'px';
+    const bw = bubble.offsetWidth, bh = bubble.offsetHeight;
+    let x = cheek.x - wrap.left - 4, y = cheek.y - wrap.top - bh - 14;
+    if (x + bw > wrap.width - 6) x = wrap.width - 6 - bw;
+    y = Math.max(y, Math.min(crown.y - wrap.top, 64));
+    bubble.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
+
+  // ---------- parıltı ----------
+  const fx = $('#fx');
+  const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1.5c.6 4.6 2.4 7.6 10.5 10.5-8.1 2.9-9.9 5.9-10.5 10.5-.6-4.6-2.4-7.6-10.5-10.5C9.6 9.1 11.4 6.1 12 1.5z"/></svg>';
+  function sparkle(_btn, n) {
+    if (reduceMotion) return;
+    const m = stage.getScreenCTM(), wrap = stage.parentNode.getBoundingClientRect();
+    if (!m) return;
+    for (let i = 0; i < (n || 5); i++) {
+      const p = stage.createSVGPoint();
+      p.x = 120 + Math.random() * 260; p.y = 120 + Math.random() * 760;
+      const q = p.matrixTransform(m);
+      const s = document.createElement('i');
+      s.className = 'spark'; s.innerHTML = STAR;
+      s.style.left = (q.x - wrap.left) + 'px'; s.style.top = (q.y - wrap.top) + 'px';
+      s.style.animationDelay = (i * 60) + 'ms';
+      s.style.color = pick(['#fff', '#fff6b8', '#ffd1e6', '#e6dcff']);
+      fx.appendChild(s);
+      setTimeout(() => s.remove(), 1100 + i * 60);
+    }
+  }
+
+  // ---------- ses ----------
+  let ac = null;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, t0, dur, type, vol) {
+    const a = audio(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, a.currentTime + t0);
+    o.frequency.exponentialRampToValueAtTime(freq * 1.5, a.currentTime + t0 + dur * 0.8);
+    g.gain.setValueAtTime(0.0001, a.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, a.currentTime + t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+    o.connect(g).connect(a.destination);
+    o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (!sound) return;
+    if (kind === 'pick') { tone(880, 0, 0.12, 'sine', 0.1); tone(1320, 0.05, 0.14, 'triangle', 0.06); }
+    else if (kind === 'off') tone(520, 0, 0.12, 'sine', 0.08);
+    else if (kind === 'color') tone(1046, 0, 0.1, 'triangle', 0.07);
+    else if (kind === 'random') [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.16, 'triangle', 0.07));
+    else if (kind === 'photo') {
+      const a = audio(); if (!a) return;
+      const len = a.sampleRate * 0.12, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const src = a.createBufferSource(), g = a.createGain(); g.gain.value = 0.25;
+      src.buffer = buf; src.connect(g).connect(a.destination); src.start();
+    }
+  }
+  const btnSound = $('#btnSound');
+  function setSound(on) { sound = on; btnSound.setAttribute('aria-pressed', String(on)); try { localStorage.setItem(KEY + '-ses', on ? '1' : '0'); } catch (e) { /* yok */ } }
+  btnSound.addEventListener('click', () => { setSound(!sound); if (sound) sfx('pick'); });
+  setSound(sound);
+
+  // ---------- fotoğraf ----------
+  const photo = $('#photo'), photoImg = $('#photoImg'), photoSave = $('#photoSave'), photoShare = $('#photoShare');
+  let photoBlob = null, photoUrl = null;
+  async function makePhoto() {
+    const W = 1080, H = 1350;
+    const r = D.render(look, 'ph');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="-150 12 800 1000">' + D.SCENES[look.bg].draw('pb') + '<defs>' + r.defs + '</defs>' + r.body + '</svg>';
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      c.drawImage(img, 0, 0, W, H);
+      try { await document.fonts.load('64px Pacifico'); } catch (e) { /* yazı tipi yoksa sistem yazısı */ }
+      c.font = '64px Pacifico, cursive';
+      c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+      c.lineWidth = 10; c.strokeStyle = '#c93576'; c.lineJoin = 'round';
+      c.strokeText('Kombin Yap!', W - 40, H - 44);
+      c.fillStyle = '#fff'; c.fillText('Kombin Yap!', W - 40, H - 44);
+      return await new Promise((res) => cv.toBlob(res, 'image/png'));
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('#btnPhoto').addEventListener('click', async () => {
+    sfx('photo');
+    stage.parentNode.animate && !reduceMotion && stage.parentNode.animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], { duration: 260 });
+    say(pick(SAYINGS.photo), 1600);
+    try {
+      photoBlob = await makePhoto();
+      if (!photoBlob) throw new Error('boş');
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(photoBlob);
+      photoImg.src = photoUrl;
+      photoSave.href = photoUrl;
+      photoSave.download = 'kombin-' + new Date().toISOString().slice(0, 10) + '.png';
+      const file = new File([photoBlob], 'kombin.png', { type: 'image/png' });
+      photoShare.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+      photo.hidden = false;
+      $('#photoClose').focus();
+    } catch (e) {
+      say('Fotoğraf çekilemedi, tekrar dener misin?', 2600);
+    }
+  });
+  photoShare.addEventListener('click', async () => {
+    if (!photoBlob) return;
+    try { await navigator.share({ files: [new File([photoBlob], 'kombin.png', { type: 'image/png' })], title: 'Kombin Yap!' }); } catch (e) { /* vazgeçildi */ }
+  });
+  function closePhoto() { photo.hidden = true; $('#btnPhoto').focus(); }
+  $('#photoClose').addEventListener('click', closePhoto);
+  photo.addEventListener('click', (e) => { if (e.target === photo) closePhoto(); });
+
+  // ---------- klavye ----------
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!photo.hidden) { if (e.key === 'Escape') closePhoto(); return; }
+    if (e.key === 'r' || e.key === 'R') $('#btnRandom').click();
+    else if (e.key === 'm' || e.key === 'M') btnSound.click();
+  });
+
+  // ---------- başlat ----------
+  buildTabs();
+  fit();
+  draw();
+  openTab(tab, false);
+  new ResizeObserver(() => { fit(); if (!bubble.hidden) placeBubble(); }).observe(stage);
+  blinkLoop();
+  setTimeout(() => say(pick(SAYINGS.hello), 3200), 700);
+})();
