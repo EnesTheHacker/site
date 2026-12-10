@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kankayı Döv!</title>
+<meta name="description" content="“Kanka loldeyim” diyen kankaya kıça tekme, şaplak ve yumruk at, 5k borcu tahsil et.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#120f22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kankayı Döv!">
+<meta property="og:description" content="“Kanka loldeyim” diyen kankaya kıça tekme, şaplak ve yumruk at. 5k borcu tahsil et!">
+<meta property="og:image" content="https://enesthehacker.github.io/site/kanka/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="img/body.webp" as="image">
+<link rel="preload" href="fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" role="img" aria-label="Kanka, gece Boğaz manzarası önünde duruyor. Ona dokununca seçili modla vuruyorsun."></canvas>
+
+  <div id="bubble" class="bubble top" aria-live="polite">
+    <div class="bubble-in"><span id="said"></span><span id="unsaid" aria-hidden="true"></span><i class="tail"></i></div>
+  </div>
+
+  <div id="combo" class="combo" hidden><b id="comboN">x2</b><span>KOMBO</span></div>
+
+  <header id="hud" class="hud">
+    <div class="hud-row">
+      <div class="brand">KANKAYI DÖV!</div>
+      <div class="hits"><b id="hits">0</b> darbe</div>
+      <button id="btnSfx" class="tog" type="button" aria-pressed="true" aria-label="Efekt sesleri" title="Efekt sesleri (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>
+      </button>
+      <button id="btnVoice" class="tog" type="button" aria-pressed="true" aria-label="Kankanın sesi" title="Kankanın sesi (V)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path class="on" d="M8 9.5h8M8 12h5"/><path class="off" d="M3 3l18 18"/></svg>
+      </button>
+    </div>
+    <div class="debt" aria-label="Borç tahsilatı">
+      <div class="debt-top">
+        <span class="debt-label">BORÇ TAHSİLATI</span>
+        <span class="debt-num"><b id="paid">0</b> / <span id="total">5.000</span> ₺</span>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </header>
+
+  <nav id="modes" class="modes" role="radiogroup" aria-label="Vuruş modu">
+    <button class="mode" type="button" role="radio" aria-checked="false" data-mode="kick">
+      <img src="img/boot.svg" alt=""><span class="lbl">Kıça Tekme</span><kbd>1</kbd>
+    </button>
+    <button class="mode" type="button" role="radio" aria-checked="false" data-mode="slap">
+      <img src="img/hand.svg" alt=""><span class="lbl">Şaplak</span><kbd>2</kbd>
+    </button>
+    <button class="mode" type="button" role="radio" aria-checked="true" data-mode="punch">
+      <img src="img/glove.svg" alt=""><span class="lbl">Yumruk</span><kbd>3</kbd>
+    </button>
+  </nav>
+
+  <div id="intro" class="overlay">
+    <div class="card">
+      <h1 class="title">KANKAYI <span>DÖV!</span></h1>
+      <p class="lead">“Kanka loldeyim” diyor, 5k borcu var. Tahsilat zamanı!</p>
+      <ul class="howto">
+        <li><img src="img/boot.svg" alt=""><span>Kıça Tekme</span></li>
+        <li><img src="img/hand.svg" alt=""><span>Şaplak</span></li>
+        <li><img src="img/glove.svg" alt=""><span>Yumruk</span></li>
+      </ul>
+      <p class="hint">Aşağıdan modu seç, kankaya tıkla ya da dokun.<br>Sesi aç, kanka konuşuyor!</p>
+      <button id="start" class="big-btn" type="button" disabled>Yükleniyor…</button>
+      <p id="best" class="best"></p>
+    </div>
+  </div>
+
+  <div id="win" class="overlay" hidden>
+    <div class="card">
+      <h2 class="title">BORÇ <span>KAPANDI!</span></h2>
+      <p id="winText" class="lead"></p>
+      <button id="next" class="big-btn" type="button">Devam</button>
+    </div>
+  </div>
+
+  <noscript><p class="nojs">Oyun için JavaScript açık olmalı.</p></noscript>
+</div>
+<script src="sozler.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
