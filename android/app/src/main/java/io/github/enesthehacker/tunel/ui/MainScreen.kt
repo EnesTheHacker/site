@@ -1,5 +1,8 @@
 package io.github.enesthehacker.tunel.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import android.os.SystemClock
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -23,19 +26,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -55,6 +64,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,10 +73,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,6 +93,7 @@ import io.github.enesthehacker.tunel.data.bytesText
 import io.github.enesthehacker.tunel.data.speedText
 import io.github.enesthehacker.tunel.data.uptimeText
 import io.github.enesthehacker.tunel.vpn.VpnController
+import io.github.enesthehacker.tunel.vpn.VpnLog
 import io.github.enesthehacker.tunel.vpn.VpnState
 import kotlinx.coroutines.delay
 
@@ -92,6 +105,8 @@ fun MainScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
     val vpn by vm.vpn.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var shown by remember { mutableStateOf(PAGE) }
+    var showLog by remember { mutableStateOf(false) }
+    if (showLog) LogDialog(onClose = { showLog = false })
 
     LaunchedEffect(ui.message) {
         ui.message?.let { snackbar.showSnackbar(it); vm.consumeMessage() }
@@ -112,7 +127,7 @@ fun MainScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = pad.calculateTopPadding() + 8.dp, bottom = pad.calculateBottomPadding() + 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { Header(ui, onRefresh = vm::refresh) }
+            item { Header(ui, onRefresh = vm::refresh, onLog = { showLog = true }) }
             item {
                 PowerSection(
                     ui = ui, vpn = vpn,
@@ -177,23 +192,27 @@ fun MainScreen(vm: MainViewModel, onConnect: () -> Unit, onDisconnect: () -> Uni
 }
 
 @Composable
-private fun Header(ui: UiState, onRefresh: () -> Unit) {
+private fun Header(ui: UiState, onRefresh: () -> Unit, onLog: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
         Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
         Spacer(Modifier.width(10.dp))
         Text("Tünel", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Palette.Text)
         Text(" VPN", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Palette.Mint, letterSpacing = 2.sp)
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
+        // Dar ekranda düğmeler sığsın diye kalan yeri bu sütun alır, sığmayan yazı kısalır.
+        Column(Modifier.weight(1f).padding(start = 8.dp), horizontalAlignment = Alignment.End) {
             val list = ui.list
             if (list != null) {
-                Text("${list.servers.size} sunucu", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.Text)
+                Text("${list.servers.size} sunucu", fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = Palette.Text,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(listOf(agoText(list.updated), if (ui.fromCache) "kayıtlı" else "").filter { it.isNotEmpty() }.joinToString(" · "),
-                    fontSize = 11.5.sp, color = Palette.Muted)
+                    fontSize = 11.5.sp, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             } else {
                 Text(if (ui.loadFailed) "Liste alınamadı" else "Yükleniyor…", fontSize = 12.sp,
-                    color = if (ui.loadFailed) Palette.Red else Palette.Muted)
+                    color = if (ui.loadFailed) Palette.Red else Palette.Muted, textAlign = TextAlign.End)
             }
+        }
+        IconButton(onClick = onLog) {
+            Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Bağlantı günlüğü", tint = Palette.Text)
         }
         IconButton(onClick = onRefresh, enabled = !ui.loading) {
             val spin = rememberInfiniteTransition(label = "spin").animateFloat(
@@ -485,4 +504,58 @@ private fun Note(text: String) {
         Text("•  ", color = Palette.Dim, fontSize = 13.5.sp)
         Text(text, color = Palette.Muted, fontSize = 13.5.sp)
     }
+}
+
+/** Bağlantı günlüğü: bağlanılamadığında nedenini görmek, kopyalamak ya da paylaşmak için. */
+@Composable
+private fun LogDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(VpnLog.text(context)) }
+    val scroll = rememberScrollState()
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1_000)
+            text = VpnLog.text(context)
+        }
+    }
+    // Sona yakınken yeni satırlar gelince aşağı kay.
+    LaunchedEffect(Unit) {
+        var lastMax = -1
+        snapshotFlow { scroll.maxValue }.collect { max ->
+            if (lastMax < 0 || scroll.value >= lastMax - 48) scroll.scrollTo(max)
+            lastMax = max
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        containerColor = Palette.Card,
+        titleContentColor = Palette.Text,
+        textContentColor = Palette.Muted,
+        title = { Text("Bağlantı günlüğü", fontWeight = FontWeight.Bold) },
+        text = {
+            SelectionContainer {
+                Text(
+                    text, fontFamily = FontFamily.Monospace, fontSize = 11.sp, lineHeight = 15.sp,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp).verticalScroll(scroll),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, "Tünel VPN günlüğü")
+                    .putExtra(Intent.EXTRA_TEXT, VpnLog.text(context))
+                runCatching { context.startActivity(Intent.createChooser(send, "Günlüğü paylaş")) }
+            }) { Text("Paylaş", color = Palette.Mint) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = {
+                    val cm = context.getSystemService(ClipboardManager::class.java)
+                    cm?.setPrimaryClip(ClipData.newPlainText("Tünel VPN günlüğü", VpnLog.text(context)))
+                }) { Text("Kopyala", color = Palette.Text) }
+                TextButton(onClick = onClose) { Text("Kapat", color = Palette.Text) }
+            }
+        },
+    )
 }

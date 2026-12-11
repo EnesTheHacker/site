@@ -4,7 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ActivityScenario
@@ -21,6 +24,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 
 /**
@@ -29,7 +33,7 @@ import java.io.File
  * app/build/outputs/screenshots/ klasörüne bir ekran görüntüsü kaydeder.
  */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36], qualifiers = "w400dp-h860dp-xxhdpi")
+@Config(sdk = [36], qualifiers = "w360dp-h760dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class AppLaunchTest {
     @get:Rule val compose = createEmptyComposeRule()
@@ -78,6 +82,45 @@ class AppLaunchTest {
             compose.waitForIdle()
             scenario.onActivity { save(it.window.decorView, "liste-yok") }
         }
+    }
+
+    @Test fun showsConnectionLog() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        File(ctx.filesDir, "servers.json").delete()
+
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithText("VPN Gate:", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithContentDescription("Bağlantı günlüğü").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Kopyala").fetchSemanticsNodes().isNotEmpty() }
+            // Liste sorunları da günlüğe düşer.
+            compose.onNodeWithText("Tünel: liste: VPN Gate: bağlantı reddedildi", substring = true).assertExists()
+            compose.onNodeWithText("Paylaş").assertExists()
+            compose.waitForIdle()
+            compose.onNode(isDialog()).assertExists()
+            scenario.onActivity { activity ->
+                // Ekran görüntüsü: arka plan karartılır, pencere ortaya çizilir.
+                val back = activity.window.decorView
+                val bmp = Bitmap.createBitmap(back.width, back.height, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                back.draw(canvas)
+                canvas.drawColor(0x99000000.toInt())
+                val dialog = ShadowDialog.getLatestDialog().window!!.decorView
+                canvas.save()
+                canvas.translate((back.width - dialog.width) / 2f, (back.height - dialog.height) / 2f)
+                dialog.draw(canvas)
+                canvas.restore()
+                saveBitmap(bmp, "gunluk")
+            }
+            compose.onNodeWithText("Kapat").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("Kopyala").fetchSemanticsNodes().isEmpty() }
+        }
+    }
+
+    private fun saveBitmap(bmp: Bitmap, name: String) {
+        val dir = File("build/outputs/screenshots").apply { mkdirs() }
+        File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun save(v: View, name: String) {

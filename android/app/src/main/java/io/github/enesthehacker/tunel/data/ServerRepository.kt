@@ -8,6 +8,7 @@ import java.io.File
 import java.io.IOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
+import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
@@ -78,7 +79,28 @@ class ServerRepository(context: Context) {
         }
     }
 
+    /**
+     * İndirir. Ağ hatasında (engel, sahte DNS, bağlantı kesilmesi) aynı adresi bir de
+     * engel aşma yoluyla ([Bypass]) dener; HTTP hatalarında (404 gibi) denemez.
+     */
     private fun download(url: String, readTimeout: Int = 20_000): String {
+        try {
+            return plainDownload(url, readTimeout)
+        } catch (e: HttpError) {
+            throw e
+        } catch (e: IOException) {
+            if (!url.startsWith("https://")) throw e
+            try {
+                return Bypass.get(url, USER_AGENT, readTimeoutMs = readTimeout)
+            } catch (b: HttpError) {
+                throw b
+            } catch (b: Exception) {
+                throw IOException(describe(e) + "; engel aşma da olmadı: " + describe(b), e)
+            }
+        }
+    }
+
+    private fun plainDownload(url: String, readTimeout: Int): String {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = readTimeout
@@ -123,7 +145,10 @@ fun describe(e: Throwable): String = when (e) {
     is SocketTimeoutException -> "zaman aşımı (engellenmiş olabilir)"
     is SSLException -> "güvenli bağlantı kurulamadı (engellenmiş olabilir)"
     is ConnectException -> "bağlantı reddedildi"
+    is SocketException -> "bağlantı kesildi (engellenmiş olabilir)"
     is HttpError -> "HTTP ${e.code}"
+    is IOException -> if (e.cause != null && e.message?.contains("engel aşma") == true) e.message!!
+        else e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "")
     is IllegalStateException -> e.message ?: "liste okunamadı"
     else -> e.javaClass.simpleName + (e.message?.let { ": " + it.take(80) } ?: "")
 }

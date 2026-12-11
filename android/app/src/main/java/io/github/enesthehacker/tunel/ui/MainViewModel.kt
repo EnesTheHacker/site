@@ -13,7 +13,10 @@ import io.github.enesthehacker.tunel.data.LatencyProbe
 import io.github.enesthehacker.tunel.data.Server
 import io.github.enesthehacker.tunel.data.ServerList
 import io.github.enesthehacker.tunel.data.ServerRepository
+import io.github.enesthehacker.tunel.data.retryPlan
+import io.github.enesthehacker.tunel.data.transport
 import io.github.enesthehacker.tunel.vpn.VpnController
+import io.github.enesthehacker.tunel.vpn.VpnLog
 import io.github.enesthehacker.tunel.vpn.VpnState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -73,6 +76,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { it.copy(loading = true) }
             val result = repo.fetch()
             val fresh = result.list
+            result.problems.forEach { VpnLog.note("liste: $it") }
+            fresh?.let { VpnLog.note("liste: ${it.servers.size} sunucu alındı") }
             _ui.update {
                 when {
                     fresh != null -> it.copy(list = fresh, loading = false, loadFailed = false, fromCache = false,
@@ -164,7 +169,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /**
      * Ana düğme. Sunucu seçili değilse önce en hızlıyı bulur. Seçilen sunucu
-     * [CONNECT_TIMEOUT_MS] içinde bağlanmazsa sıradaki en hızlıyı dener.
+     * [CONNECT_TIMEOUT_MS] içinde bağlanmazsa başka bir yoldan (TCP 443, UDP, TCP) sıradaki
+     * en hızlıyı dener ([retryPlan]); engel bir protokolü hedefliyorsa diğeri geçebilir.
      * VpnService izni bu çağrıdan önce alınmış olmalı.
      */
     fun connect(context: Context) {
@@ -172,9 +178,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         connectJob = viewModelScope.launch {
             val list = _ui.value.list ?: return@launch
             if (_ui.value.selected == null && !findFastest()) return@launch
-            val queue = (listOfNotNull(_ui.value.selected) + _ui.value.ranked).distinctBy { it.key }.take(MAX_ATTEMPTS)
+            val queue = retryPlan(_ui.value.selected, _ui.value.ranked, MAX_ATTEMPTS)
             for ((i, s) in queue.withIndex()) {
                 _ui.update { it.copy(selected = s) }
+                VpnLog.note("deneme ${i + 1}/${queue.size}: ${s.countryName} ${s.ip} ${s.transport.label} ${s.port}")
                 VpnController.connect(context, list, s)
                 val result = withTimeoutOrNull(CONNECT_TIMEOUT_MS) {
                     vpn.first { it.phase == VpnState.Phase.Connected || it.phase == VpnState.Phase.Failed || it.phase == VpnState.Phase.Off }
@@ -184,13 +191,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     VpnState.Phase.Connected -> return@launch
                     else -> {
                         VpnController.disconnect(context)
+                        VpnLog.note(if (result == null) "${s.ip}: ${CONNECT_TIMEOUT_MS / 1000} sn içinde bağlanmadı" else "${s.ip}: bağlantı kurulamadı")
                         val next = queue.getOrNull(i + 1) ?: break
-                        _ui.update { it.copy(message = "${s.countryName} cevap vermedi, ${next.countryName} deneniyor…") }
+                        val how = if (next.transport != s.transport) " (${next.transport.label} yoluyla)" else ""
+                        _ui.update { it.copy(message = "${s.countryName} olmadı, ${next.countryName}$how deneniyor…") }
                         delay(800)
                     }
                 }
             }
-            _ui.update { it.copy(message = "Bağlanılamadı. Listeden başka bir sunucu seç ya da biraz sonra tekrar dene.") }
+            _ui.update { it.copy(message = "Bağlanılamadı. Nedeni sağ üstteki günlükte; başka bir sunucu da seçebilirsin.") }
         }
     }
 
@@ -206,6 +215,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
 
         const val CONNECT_TIMEOUT_MS = 25_000L
-        const val MAX_ATTEMPTS = 3
+        /** Her denemede başka bir yol (TCP 443, UDP, TCP) denenir; bkz. retryPlan. */
+        const val MAX_ATTEMPTS = 4
     }
 }

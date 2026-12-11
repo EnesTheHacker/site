@@ -8,8 +8,10 @@
 ## Nasıl çalışıyor
 
 - **Liste:** Önce web sürümüyle aynı `servers.json`'u okur (`vpn-data` dalı, 2 saatte bir güncellenir; bkz. `vpn/README.md`). O yoksa ya da 12 saatten eskiyse listeyi doğrudan VPN Gate'ten alır ve aynı kurallarla temizler (`data/VpnGate.kt`). Yani uygulama, GitHub'daki iş akışı hiç çalışmasa da çalışır. Son liste telefonda saklanır, internet yokken de açılır.
+- **Engel aşma (liste):** Bir adres normal yoldan açılmazsa (sahte DNS, bağlantı kesilmesi) aynı adres bir kez de engel aşma yoluyla istenir (`data/Bypass.kt`). Adres şifreli DNS'ten (1.1.1.1, 8.8.8.8) alınır. Bağlantının ilk paketi (TLS ClientHello) ise site adı ortadan bölünecek şekilde iki TLS kaydına ve üç TCP paketine ayrılır, böylece tek pakete bakan engelleyici site adını göremez. Şifreleme ve sertifika denetimi normal HTTPS ile aynıdır. Türkiye'de siteler çoğunlukla bu iki yolla (DNS ve SNI) engellendiği için çoğu bağlantıda işe yarar, ama her internet sağlayıcısında garantisi yoktur.
 - **En hızlıyı bulmak:** Her sunucuya bir TCP bağlantısı açıp süresini ölçer. Önce her ülkeden bir sunucu, sonra cevap vermeyen ülkelerden bir sunucu daha, sonra en yakın 3 ülkeden 6'şar sunucu; en iyi 5'i bir kez daha ölçülür. Kalabalık sunucular biraz geri düşer, 10 Mbps altı hatlar elenir.
-- **Bağlanmak:** OpenVPN motoru olarak [ics-openvpn](https://github.com/schwabe/ics-openvpn) (Play Store'daki "OpenVPN for Android"ın çekirdeği, Arne Schwabe) kullanılır. Bir sunucu 25 saniyede bağlanmazsa sıradaki en hızlıya geçer (en çok 3 deneme).
+- **Bağlanmak:** OpenVPN motoru olarak [ics-openvpn](https://github.com/schwabe/ics-openvpn) (Play Store'daki "OpenVPN for Android"ın çekirdeği, Arne Schwabe) kullanılır. Bir sunucu 25 saniyede bağlanmazsa sıradakine geçer (en çok 4 deneme). Her denemede başka bir yol seçilir: önce TCP 443 (sıradan HTTPS trafiğine benzer), sonra UDP, sonra diğer TCP portları (`data/RetryPlan.kt`). Engel bir protokolü hedefliyorsa diğeri geçebilir.
+- **Günlük:** Sağ üstteki liste simgesi bağlantı günlüğünü açar: motorun kayıtları, liste sorunları ve her deneme. Bağlanmıyorsa nedenini buradan görüp **Kopyala** ya da **Paylaş** ile gönderebilirsin.
 - **DNS:** Bağlıyken DNS 1.1.1.1 ve 8.8.8.8'dir; gönüllü sunucunun DNS'ine güvenilmez. Bağlıyken bütün trafik tünelden geçer, IPv6 kapatılır (sızıntı olmasın diye).
 
 ## Kurmak
@@ -26,7 +28,8 @@ Güncellerken yeni APK'yı aynı şekilde aç. "Paket, mevcut paketle çakışı
 
 - VPN Gate engelli siteleri açmak için birebir; ama gizlilik aracı değil. Bağlantı kayıtları (IP ve saat) 2 hafta tutuluyor ve sunucuyu çalıştıran gönüllü trafiğini görebilir. Şifre ve kart bilgisini sadece `https` sitelere gir.
 - Gönüllü sunucuların profillerindeki komut çalıştırabilen satırlar (`up`, `script-security` gibi) liste hazırlanırken atılır. Motor zaten Android'de dış komut çalıştırmaz.
-- Bazı sunucular gün içinde kapanır; bağlanmazsa uygulama kendisi başka sunucuya geçer. Hiçbiri bağlanmıyorsa listeyi yenile (sağ üst).
+- Bazı sunucular gün içinde kapanır; bağlanmazsa uygulama kendisi başka sunucuya geçer. Hiçbiri bağlanmıyorsa listeyi yenile (sağ üst) ve günlüğe bak.
+- İnternet sağlayıcısı OpenVPN'i protokolünden tanıyıp engelliyorsa (port değiştirmek de işe yaramıyorsa) bu uygulama onu aşamaz; OpenVPN trafiğini gizleyen bir şey gerekir. Bütün denemelerde günlükte "TLS key negotiation failed", "TLS handshake failed" ya da "Connection reset" görünüyorsa durum büyük ihtimalle budur.
 
 ## Derlemek
 
@@ -40,7 +43,9 @@ scripts/setup-openvpn.sh        # OpenVPN motorunu indirir (bir kez, ~300 MB)
 
 `setup-openvpn.sh`, ics-openvpn'i sabit bir sürümde (`v0.7.69`) `android/ics-openvpn/` klasörüne indirir ve bu klasördeki `openvpn-lib.gradle.kts`'i onun derleme dosyası yapar. Bu klasör depoya girmez. İlk derleme OpenSSL ve OpenVPN'i C'den derlediği için birkaç dakika sürer.
 
-Testler: `./gradlew :app:testDebugUnitTest`. Liste okuma, en hızlı sunucu araması, VPN Gate listesinin web sürümüyle aynı temizlendiği (`app/src/test/resources/vpngate/`) ve uygulamanın açılıp ekranı çizdiği (Robolectric) denenir. Açılış testi ekran görüntüsünü `app/build/outputs/screenshots/acilis.png` olarak kaydeder.
+Testler: `./gradlew :app:testDebugUnitTest`. Liste okuma, en hızlı sunucu araması, yeniden deneme sırası, VPN Gate listesinin web sürümüyle aynı temizlendiği (`app/src/test/resources/vpngate/`) ve uygulamanın açılıp ekranı çizdiği (Robolectric) denenir. Açılış testleri ekran görüntülerini `app/build/outputs/screenshots/` klasörüne kaydeder.
+
+Engel aşma, yerel bir HTTPS sitesiyle uçtan uca denenir (`BypassTest`, `FakeSite.kt`). Sitenin önündeki aktarıcı engelleyicinin yerine geçer ve gelen her TCP paketine ve TLS kaydına bakar: site adı hiçbirinde bütün olarak görünmemeli, sertifika başka bir siteninse bağlantı reddedilmeli. Aynı denemeler hem JDK'nın hem Android'in (Conscrypt) TLS'iyle yapılır. Testin sertifikası (`app/src/test/resources/bypass/server.p12`, şifre `testpass`) sadece `test.local` içindir, gizli değildir.
 
 ### İmza anahtarı
 
@@ -83,8 +88,11 @@ Ya da aynı bilgileri ortam değişkenleriyle ver: `TUNEL_KEYSTORE`, `TUNEL_KEYS
 | `app/src/main/java/.../data/Servers.kt` | `servers.json` okuma, ülke adları, biçimlendirme |
 | `app/src/main/java/.../data/ServerRepository.kt` | Listeyi indirme ve telefonda saklama |
 | `app/src/main/java/.../data/VpnGate.kt` | Listeyi doğrudan VPN Gate'ten okuma ve temizleme (yedek yol) |
+| `app/src/main/java/.../data/Bypass.kt` | Engel aşma: şifreli DNS ve bölünmüş TLS ClientHello ile indirme |
+| `app/src/main/java/.../data/RetryPlan.kt` | Bağlanma sırası: her denemede başka yol (TCP 443, UDP, TCP) |
 | `app/src/main/java/.../data/LatencyProbe.kt` | Gecikme ölçümü ve en hızlı sunucu araması |
 | `app/src/main/java/.../vpn/VpnController.kt` | OpenVPN motorunu başlatma, durdurma, durumunu izleme |
+| `app/src/main/java/.../vpn/VpnLog.kt` | Bağlantı günlüğü |
 | `app/src/main/AndroidManifest.xml` | İzinler; motorun dışarıya açık kumanda arayüzü burada kapatılır |
 | `app/src/main/res/` | Simgeler, bildirim simgeleri, Türkçe motor metinleri |
 | `openvpn-lib.gradle.kts` | OpenVPN motorunun derleme dosyası |
