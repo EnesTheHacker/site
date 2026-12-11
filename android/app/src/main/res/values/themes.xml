@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Tunel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tunel_bg</item>
+        <item name="android:colorAccent">@color/tunel_mint</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="tunel_bg">#FF070D16</color>
+    <color name="tunel_mint">#FF3EE8B0</color>
+</resources>

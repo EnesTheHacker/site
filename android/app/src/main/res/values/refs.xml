@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Motorun bildirimde gösterdiği "bağlı" simgesi -->
+    <drawable name="ic_stat_vpn">@drawable/ic_stat_tunel</drawable>
+    <drawable name="ic_quick">@drawable/ic_stat_tunel</drawable>
+</resources>
