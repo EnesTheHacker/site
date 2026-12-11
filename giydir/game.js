@@ -11,7 +11,8 @@
 
   // Fotoğraftaki hâli: dalgalı ombre saç, dumanlı göz, mürdüm ruj, örgü bluz, ince zincir, saat
   const DEFAULT = {
-    hair: 'dalgali', hairColor: 'ombre', lip: 'murdum', shadow: 'duman', blush: 'pembe', nail: 'bordo',
+    hair: 'dalgali', hairColor: 'ombre', lip: 'murdum', shadow: 'duman', blush: 'pembe',
+    nail: 'bordo', nail2: 'beyaz', nailArt: 'duz', nailShape: 'oval',
     top: 'orgu', bottom: 'kot', dress: null, jacket: null, shoes: 'bot',
     necklace: 'altin', earrings: null, wrist: 'saat', hat: null, glasses: null, bag: null,
     bg: 'oda', colors: {},
@@ -25,6 +26,7 @@
   const ICONS = {
     sac: '<path d="M12 3.2c-4.6 0-7.4 3.2-7.4 7.6V20h3.2v-6.4a4.2 4.2 0 0 1 8.4 0V20h3.2v-9.2c0-4.4-2.8-7.6-7.4-7.6z"/><path d="M8.2 8.4c2.4.4 5.6-.4 7.6-2.4"/>',
     makyaj: '<path d="M8.5 21h7v-8.5h-7zM9.8 12.5V7.2l4.4-3.4v8.7"/>',
+    tirnak: '<rect x="7" y="11" width="10" height="10.5" rx="2.6"/><path d="M9.6 11V8.6h4.8V11"/><rect x="10.4" y="2.6" width="3.2" height="6" rx="1.1"/><path d="M9.9 14.4v3.4"/>',
     ust: '<path d="M8.4 3.4L3.2 6.3l2.1 4.1 2.1-1.1V21h9.2V9.3l2.1 1.1 2.1-4.1-5.2-2.9c-.5 1.6-1.9 2.6-3.6 2.6s-3.1-1-3.6-2.6z"/>',
     alt: '<path d="M8 3.5h8l4.2 16.5H3.8zM8 6.5h8"/>',
     elbise: '<path d="M9.2 2.6v3.6L7.4 9.8l2.6 1.8L5 21.2h14l-5-9.6 2.6-1.8-1.8-3.6V2.6"/>',
@@ -36,7 +38,8 @@
   };
   const TABS = [
     { id: 'sac', name: 'Saç', groups: [{ key: 'hair', label: 'Model', kind: 'hair' }, { key: 'hairColor', label: 'Renk', kind: 'hairColor' }] },
-    { id: 'makyaj', name: 'Makyaj', groups: [{ key: 'lip', label: 'Ruj', kind: 'lip' }, { key: 'shadow', label: 'Göz farı', kind: 'shadow' }, { key: 'blush', label: 'Allık', kind: 'blush' }, { key: 'nail', label: 'Oje', kind: 'nail' }] },
+    { id: 'makyaj', name: 'Makyaj', groups: [{ key: 'lip', label: 'Ruj', kind: 'lip' }, { key: 'shadow', label: 'Göz farı', kind: 'shadow' }, { key: 'blush', label: 'Allık', kind: 'blush' }] },
+    { id: 'tirnak', name: 'Tırnak', groups: [{ key: 'nail', label: 'Oje rengi', kind: 'nail' }, { key: 'nailArt', label: 'Desen', kind: 'nailArt' }, { key: 'nail2', label: 'Desen rengi', kind: 'nail' }, { key: 'nailShape', label: 'Şekil', kind: 'nailShape' }] },
     { id: 'ust', name: 'Üst', groups: [{ key: 'top', kind: 'item' }] },
     { id: 'alt', name: 'Alt', groups: [{ key: 'bottom', kind: 'item' }] },
     { id: 'elbise', name: 'Elbise', groups: [{ key: 'dress', kind: 'item' }] },
@@ -52,6 +55,7 @@
     random: ['Sürpriz kombin!', 'Bakalım ne çıkacak…', 'Vay, bu da güzelmiş!', 'Şans kombini!'],
     photo: ['Gülümse!', 'Çek çek!', 'Profil fotoğrafı olur bu!'],
     reset: ['İlk hâlime döndüm!', 'Klasik ben!'],
+    nails: ['Ojem çok güzel oldu!', 'Manikür tamam!', 'Tırnaklarım ışıl ışıl!', 'Bu desene bayıldım!', 'Tırnaklarıma bak!'],
   };
 
   // ---------- durum ----------
@@ -78,6 +82,9 @@
     if (!D.SHADOWS[l.shadow]) l.shadow = DEFAULT.shadow;
     if (!D.BLUSH[l.blush]) l.blush = DEFAULT.blush;
     if (!D.NAILS[l.nail]) l.nail = DEFAULT.nail;
+    if (!D.NAILS[l.nail2]) l.nail2 = DEFAULT.nail2;
+    if (!D.NAIL_ART[l.nailArt]) l.nailArt = DEFAULT.nailArt;
+    if (!D.NAIL_SHAPES[l.nailShape]) l.nailShape = DEFAULT.nailShape;
     if (!D.SCENES[l.bg]) l.bg = DEFAULT.bg;
     if (!l.colors || typeof l.colors !== 'object') l.colors = {};
     if (l.dress) { l.top = null; l.bottom = null; }
@@ -104,6 +111,21 @@
     if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
     const r = D.render(look, 'dl');
     dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
+    drawNails();
+  }
+
+  // ---------- tırnak sekmesinde büyük el ----------
+  const nailView = $('#nailView'), nailSvg = $('#nailSvg');
+  const NAIL_KEYS = new Set(['nail', 'nail2', 'nailArt', 'nailShape']);
+  function drawNails() {
+    if (nailView.hidden) return;
+    const r = D.nailHand(D.nailSpec(look), 'nv');
+    nailSvg.setAttribute('viewBox', r.viewBox);
+    nailSvg.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
+  }
+  // desen seçiliyken desen rengi ojeyle aynıysa desen görünmez: başka renge geç
+  function fixAccent() {
+    if ((D.NAIL_ART[look.nailArt] || {}).accent && look.nail2 === look.nail) look.nail2 = D.lum(D.NAILS[look.nail].c) > 0.6 ? 'fusya' : 'beyaz';
   }
 
   // göz kırpma
@@ -150,6 +172,10 @@
   function sceneThumb(id) {
     return svgEl('-260 -40 1020 1020', D.SCENES[id].draw('ts' + (uid++)));
   }
+  function nailThumb(over) {
+    const r = D.nailThumb(Object.assign(D.nailSpec(look), over), 'tn' + (uid++));
+    return svgEl(r.viewBox, '<defs>' + r.defs + '</defs>' + r.body);
+  }
   const noneIcon = () => { const d = document.createElement('i'); d.className = 'none-ico'; return d; };
 
   // ---------- sekmeler ve paneller ----------
@@ -181,6 +207,8 @@
       if (on && user) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
     pane.setAttribute('aria-labelledby', 'tab-' + id);
+    nailView.hidden = id !== 'tirnak';
+    drawNails();
     renderPane();
     pane.scrollTop = 0;
   }
@@ -191,6 +219,7 @@
     thumbs.clear();
     const fits = [];
     for (const g of t.groups) {
+      if (g.key === 'nail2' && !(D.NAIL_ART[look.nailArt] || {}).accent) continue; // düz ojede desen rengi yok
       const sec = document.createElement('div');
       sec.className = 'group';
       if (g.label) { const h = document.createElement('h3'); h.textContent = g.label; sec.appendChild(h); }
@@ -216,6 +245,12 @@
         const grid = document.createElement('div');
         grid.className = 'grid';
         for (const [id, sc] of Object.entries(D.SCENES)) grid.appendChild(button('bg', id, sc.name, sceneThumb(id)));
+        sec.appendChild(grid);
+      } else if (g.kind === 'nailArt' || g.kind === 'nailShape') {
+        const grid = document.createElement('div');
+        grid.className = 'grid';
+        const art = g.kind === 'nailArt';
+        for (const [id, v] of Object.entries(art ? D.NAIL_ART : D.NAIL_SHAPES)) grid.appendChild(button(g.key, id, v.name, nailThumb(art ? { art: id } : { shape: id })));
         sec.appendChild(grid);
       } else {
         sec.appendChild(swatchRow(g.key, g.kind));
@@ -254,7 +289,11 @@
       else if (kind === 'shadow') b.style.background = 'radial-gradient(circle at 50% 60%,' + v.c[0] + ' 30%,' + v.c[1] + ')';
       else if (kind === 'blush') b.style.background = v.c ? 'radial-gradient(circle,' + v.c + ' 20%,#fff5f2 75%)' : '#fff';
       else if (kind === 'lip') b.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbe9ef"/><path d="M8,20 C13,14 17,12 20,15 C23,12 27,14 32,20 C27,28 13,28 8,20Z" fill="' + v.c + '"/><path d="M8,20 C15,22 25,22 32,20" stroke="' + D.tone(v.c, -0.25) + '" stroke-width="1.4" fill="none"/></svg>';
-      else if (kind === 'nail') b.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#fbe9ef"/><rect x="13" y="8" width="14" height="22" rx="7" fill="' + v.c + '"/><rect x="16" y="11" width="3" height="10" rx="1.5" fill="#fff" opacity=".5"/></svg>';
+      else if (kind === 'nail') {
+        const gid = 'swm' + key + id;
+        const metal = v.metal ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="' + D.tone(v.c, -0.22) + '"/><stop offset=".35" stop-color="' + D.tone(v.c, 0.25) + '"/><stop offset=".6" stop-color="' + v.c + '"/><stop offset="1" stop-color="' + D.tone(v.c, -0.25) + '"/></linearGradient></defs>' : '';
+        b.innerHTML = '<svg viewBox="0 0 40 40">' + metal + '<circle cx="20" cy="20" r="20" fill="#fbe9ef"/><rect x="13" y="8" width="14" height="22" rx="7" fill="' + (v.metal ? 'url(#' + gid + ')' : v.c) + '" stroke="' + D.tone(v.c, -0.25) + '" stroke-width=".8"/><rect x="16" y="11" width="3" height="10" rx="1.5" fill="#fff" opacity=".5"/></svg>';
+      }
       if (kind === 'blush' && !v.c) b.innerHTML = '<i class="none-ico" style="width:70%;margin:15%"></i>';
       b.addEventListener('click', () => choose(key, id, b));
       thumbs.set(key + ':' + id, b);
@@ -315,11 +354,16 @@
       if (!look[other] && memory[other]) look[other] = memory[other];
     }
     look[key] = id;
-    if (key === 'hairColor' && tab === 'sac') { save(); draw(); renderPane(); }
-    else { save(); draw(); syncPressed(); }
+    if (key === 'nail' || key === 'nailArt') fixAccent();
+    if ((key === 'hairColor' && tab === 'sac') || NAIL_KEYS.has(key)) {
+      // küçük resimler yeni renkle çizilsin; kaydırma yeri korunur
+      save(); draw();
+      const st = pane.scrollTop; renderPane(); pane.scrollTop = st;
+    } else { save(); draw(); syncPressed(); }
     sfx(id ? 'pick' : 'off');
     sparkle(btn);
-    if (id && chance(0.28)) say(pick(SAYINGS.nice));
+    if (NAIL_KEYS.has(key)) { if (chance(0.35)) say(pick(SAYINGS.nails)); }
+    else if (id && chance(0.28)) say(pick(SAYINGS.nice));
   }
   function recolor(cat, hex) {
     const it = D.find(cat, look[cat]);
@@ -342,6 +386,9 @@
     l.hair = pick(Object.keys(D.HAIRS));
     l.hairColor = chance(0.6) ? pick(['ombre', 'siyah', 'kahve', 'kestane', 'bal', 'sari']) : pick(Object.keys(D.HAIR_COLORS));
     l.lip = pick(Object.keys(D.LIPS)); l.shadow = pick(Object.keys(D.SHADOWS)); l.blush = pick(Object.keys(D.BLUSH)); l.nail = pick(Object.keys(D.NAILS));
+    l.nailArt = chance(0.5) ? pick(Object.keys(D.NAIL_ART).filter((a) => a !== 'duz')) : 'duz';
+    l.nail2 = pick(['beyaz', 'altin', 'gumus', 'siyah', 'pembe', 'fusya', 'pudra', 'mavi'].filter((c) => c !== l.nail));
+    l.nailShape = chance(0.45) ? 'oval' : pick(Object.keys(D.NAIL_SHAPES));
     if (chance(0.35)) { l.dress = pick(ids('dress')); l.top = null; l.bottom = null; rc('dress', l.dress); }
     else { l.top = pick(ids('top')); l.bottom = pick(ids('bottom')); rc('top', l.top); rc('bottom', l.bottom); }
     l.jacket = chance(0.35) && l.dress !== 'gelinlik' ? pick(ids('jacket')) : null; if (l.jacket) rc('jacket', l.jacket);

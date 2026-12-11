@@ -227,6 +227,15 @@
     return pts;
   }
 
+  // Pantolonun y yüksekliğindeki dış ve iç kenarı (paça bantları, cepler, şeritler için)
+  function pantsEdge(o, y) {
+    const e = o.e == null ? 3 : o.e;
+    const wf = o.wideFrom || 640;
+    const E = e + (o.wide || 0) * Math.pow(smooth((y - wf) / Math.max(1, o.hem - wf)), o.widePow || 1);
+    const Ein = e * 0.8 + (E - e) * (o.inWide == null ? 0.35 : o.inWide);
+    return [y < 610 ? B.sideX(y) - e : B.legOutX(y) - E, Math.min(o.inMax || 249.6, B.legInX(y) + Ein)];
+  }
+
   // Üst ve eteği tek parça yap: üstün yanı joinY'ye kadar, sonra etek
   function dressPts(top, bot, joinY) {
     const a = top.filter((p) => p[1] < joinY - 2 && !(p[0] === 250 && p[1] > 380));
@@ -249,5 +258,5 @@
     return pts;
   }
 
-  window.WARD = { dressPts, jacketPanel, shY, smooth, clamp, range, P, both, paint, pattern, strokeP, neckline, torso, sleeve, skirt, pants, shade, shadeDown, contrast };
+  window.WARD = { dressPts, jacketPanel, shY, smooth, clamp, range, P, both, paint, pattern, strokeP, neckline, torso, sleeve, skirt, pants, pantsEdge, shade, shadeDown, contrast };
 })();

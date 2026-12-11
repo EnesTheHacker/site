@@ -1,6 +1,6 @@
 # Kombin Yap!
 
-Saçını, makyajını, kıyafetini, takılarını ve arka planı seçerek bebeği giydirdiğin küçük bir tarayıcı oyunu. Ana siteden ayrı, kendi başına çalışan bir sayfa: ana sayfadan bağlantı verilmiyor ve arama motorlarına kapalı (`noindex`).
+Saçını, makyajını, ojesini, kıyafetini, takılarını ve arka planı seçerek bebeği giydirdiğin küçük bir tarayıcı oyunu. Ana siteden ayrı, kendi başına çalışan bir sayfa: ana sayfadan bağlantı verilmiyor ve arama motorlarına kapalı (`noindex`).
 
 Bebek de kıyafetler de kodla çizildi (SVG); sayfada fotoğraf yok.
 
@@ -8,25 +8,30 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 
 ## Nasıl oynanır
 
-- Sekmelerden bir bölüm seç: **Saç**, **Makyaj**, **Üst**, **Alt**, **Elbise**, **Ceket**, **Ayakkabı**, **Takı**, **Aksesuar**, **Arka plan**. Telefonda sekmeler altta, bilgisayarda sağda.
+- Sekmelerden bir bölüm seç: **Saç**, **Makyaj**, **Tırnak**, **Üst**, **Alt**, **Elbise**, **Ceket**, **Ayakkabı**, **Takı**, **Aksesuar**, **Arka plan**. Telefonda sekmeler altta, bilgisayarda sağda.
 - Bir parçaya dokununca bebeğe giydirilir. Seçili parçaya tekrar dokunursan ya da **Yok**'u seçersen çıkar.
 - Seçili parçanın altındaki renklerden rengini değiştirebilirsin.
 - Elbise seçince üst ve alt çıkar. Elbiseyken üst ya da alt seçersen elbise çıkar, önceki kıyafetin geri gelir.
+- Tayt ve deri pantolon botun ve çizmenin, kot pantolon çizmenin içine girer.
+- **Tırnak** sekmesinde oje rengini, deseni ve tırnak şeklini seçersin. Fransız, kalpli, çiçekli gibi iki renkli desenlerde **Desen rengi** de çıkar. Bu sekme açıkken sol tarafta elin yakından görünür.
 - Sağ üstteki düğmeler: **Rastgele** (R) rastgele kombin yapar, **Baştan** ilk kombine döner, **Ses** (M) efekt seslerini açıp kapatır, **Kaydet** kombinin fotoğrafını PNG olarak indirir. Telefon destekliyorsa **Paylaş** düğmesi de çıkar.
 - Kombin tarayıcıda saklanır; sayfayı kapatıp açınca kaldığın yerden devam edersin.
 
 ## Neler var
 
 - 8 saç modeli, 9 saç rengi
-- 7 ruj, 7 göz farı, 3 allık, 7 oje
-- 9 üst, 8 alt, 7 elbise, 6 ceket, 6 ayakkabı
+- 7 ruj, 7 göz farı, 3 allık
+- Tırnak: 17 oje rengi (altın ve gümüş metalik dahil), 13 desen (düz, Fransız, ombre, simli, puantiye, kalpli, yıldızlı, çiçekli, çizgili, taşlı, yarım ay, leopar, mermer), 5 şekil (oval, kısa, kare, badem, sivri)
+- 9 üst, 7 elbise, 6 ceket, 6 ayakkabı
+- 16 alt: 10 pantolon (kot, İspanyol paça, yırtık mom jean, kumaş, kadife, bol paça, kargo, eşofman altı, tayt, deri), kot şort ve 5 etek
 - 5 kolye, 5 küpe, 3 saat ve bileklik
 - 7 taç ve şapka, 3 gözlük, 4 çanta
 - 6 arka plan: giyinme odası, kafe, Boğaz, parti, bahar, podyum
 
 ## Bir şeyi değiştirmek
 
-- Kıyafetler, ayakkabılar, takılar, aksesuarlar ve ojeler `items.js` içinde. Her parçanın `name` (görünen adı), `c` (ilk rengi) ve `parts` (çizimi) var. Bir parçanın ilk rengini değiştirmek için `c` değerini değiştir.
+- Kıyafetler, ayakkabılar, takılar ve aksesuarlar `items.js` içinde. Her parçanın `name` (görünen adı), `c` (ilk rengi) ve `parts` (çizimi) var. Bir parçanın ilk rengini değiştirmek için `c` değerini değiştir.
+- Oje renkleri `NAILS`, desenler `ART`, tırnak şekilleri `SHAPES` adıyla `nails.js` içinde. Oje renginin adını ya da tonunu oradan değiştirebilirsin.
 - Saç modelleri `HAIRS`, saç renkleri `HAIR_COLORS`, ruj, far ve allık renkleri `LIPS`, `SHADOWS`, `BLUSH` adıyla `doll.js` içinde.
 - Arka planlar `scenes.js` içinde.
 - Oyun ilk açıldığında bebeğin üstündeki kombin `game.js` içindeki `DEFAULT`, bebeğin balonda söyledikleri `SAYINGS`.
@@ -40,7 +45,8 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 | `style.css` | Tasarım |
 | `doll.js` | Bebek: vücut, yüz, makyaj, saç modelleri |
 | `wardrobe.js` | Kıyafetleri vücuda oturtan çizim yardımcıları |
-| `items.js` | Kıyafetler, ayakkabılar, takılar, aksesuarlar, ojeler |
+| `nails.js` | Tırnaklar: oje renkleri, desenler, şekiller, yakın çekim el |
+| `items.js` | Kıyafetler, ayakkabılar, takılar, aksesuarlar |
 | `scenes.js` | Arka planlar |
 | `game.js` | Oyun: sekmeler, seçim, renkler, rastgele kombin, konuşma balonu, sesler, fotoğraf kaydetme |
 | `img/og.jpg`, `img/icon.png` | Link paylaşınca çıkan önizleme ve sekme simgesi |

@@ -199,7 +199,9 @@
     one += '<path d="' + outline + '" fill="none" stroke="' + SKIN.line + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
     // parmak çizgileri, başparmak, oje
     one += '<g fill="none" stroke="' + SKIN.line + '" stroke-width="1.1" stroke-linecap="round" opacity=".6"><path d="M133.5,606 q-1,14 1,25"/><path d="M140.5,608 q0,15 1.5,27"/><path d="M147,607 q1,13 1,25"/><path d="M155,596 q-4,6 -3,13"/></g>';
-    one += '<g class="nails" fill="' + (nail || '#7b1d2c') + '"><ellipse cx="130.5" cy="626.5" rx="2.5" ry="3.6" transform="rotate(28 130.5 626.5)"/><ellipse cx="137.5" cy="632.5" rx="2.7" ry="3.6" transform="rotate(12 137.5 632.5)"/><ellipse cx="144.5" cy="632.5" rx="2.7" ry="3.6" transform="rotate(-8 144.5 632.5)"/><ellipse cx="150" cy="626" rx="2.4" ry="3.4" transform="rotate(-24 150 626)"/></g>';
+    // oje: tırnak bilgisi verilirse desenli tırnaklar (nails.js), yoksa düz renk
+    if (nail && typeof nail === 'object' && window.DOLL.nailsSmall) one += window.DOLL.nailsSmall(ctx, nail);
+    else one += '<g class="nails" fill="' + (nail || '#7b1d2c') + '"><ellipse cx="130.5" cy="626.5" rx="2.5" ry="3.6" transform="rotate(28 130.5 626.5)"/><ellipse cx="137.5" cy="632.5" rx="2.7" ry="3.6" transform="rotate(12 137.5 632.5)"/><ellipse cx="144.5" cy="632.5" rx="2.7" ry="3.6" transform="rotate(-8 144.5 632.5)"/><ellipse cx="150" cy="626" rx="2.4" ry="3.4" transform="rotate(-24 150 626)"/></g>';
     // dirsek
     one += '<path d="M150,456 q5,3 11,2" fill="none" stroke="' + SKIN.line + '" stroke-width="1.1" stroke-linecap="round" opacity=".4"/>';
     return one + flipX(one);

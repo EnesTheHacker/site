@@ -132,6 +132,18 @@ button { cursor: pointer; }
 
 /* parıltılar */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+/* tırnak sekmesinde bebeğin yanında büyük el */
+.nail-view {
+  position: absolute; z-index: 2; pointer-events: none;
+  left: max(10px, calc(50% - 330px)); top: 52%; transform: translateY(-50%);
+  width: clamp(108px, 29vw, 196px); aspect-ratio: 154 / 200;
+  background: radial-gradient(circle at 50% 38%, #fff 0%, #ffeef5 62%, #ffd9e9 100%);
+  border: 3px solid #fff; border-radius: 26px; overflow: hidden;
+  box-shadow: 0 4px 0 rgba(201, 53, 118, .28), 0 10px 26px rgba(120, 30, 80, .18);
+  animation: fade .25s ease-out;
+}
+.nail-view[hidden] { display: none; }
+.nail-view svg { display: block; width: 100%; height: 100%; }
 .spark {
   position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
   color: #fff; animation: spark .9s ease-out forwards;
@@ -257,8 +269,8 @@ button { cursor: pointer; }
 @media (min-width: 860px) and (min-aspect-ratio: 1/1) {
   #app { grid-template-rows: 1fr; grid-template-columns: 1fr minmax(380px, 460px); }
   .panel { border-radius: 28px 0 0 28px; box-shadow: -8px 0 28px rgba(160, 40, 100, .16); }
-  .tabs { flex-wrap: wrap; overflow: visible; padding: 14px 14px 10px; }
-  .tab { min-width: 76px; }
+  .tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; padding: 14px 14px 10px; }
+  .tab { min-width: 0; padding: 6px 2px 4px; font-size: 12.5px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .top { padding: 16px 18px 0; }
 }

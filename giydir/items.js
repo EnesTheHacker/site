@@ -4,7 +4,7 @@
   'use strict';
   const D = window.DOLL, W = window.WARD;
   const { sp, sym, flipX, tone, mix, lum, lineOf, B, mx, f } = D;
-  const { P, both, paint, strokeP, torso, sleeve, skirt, pants, dressPts, jacketPanel, range, smooth, shY } = W;
+  const { P, both, paint, strokeP, torso, sleeve, skirt, pants, pantsEdge, dressPts, jacketPanel, range, smooth, shY } = W;
 
   const ITEMS = { top: [], bottom: [], dress: [], jacket: [], shoes: [] };
   const add = (cat, item) => { item.cat = cat; ITEMS[cat].push(item); };
@@ -196,7 +196,7 @@
     return s;
   }
   add('bottom', {
-    id: 'kot', name: 'Kot pantolon', c: '#6f93c8',
+    id: 'kot', name: 'Kot pantolon', c: '#6f93c8', tuck: 'tall',
     parts(ctx, c) {
       const o = { waist: 474, hem: 978, e: 3.5, wide: 8, wideFrom: 700 };
       const d = P(pants(o));
@@ -204,6 +204,162 @@
       main += '<g opacity=".1" fill="#fff"><ellipse cx="208" cy="752" rx="11" ry="26"/><ellipse cx="292" cy="752" rx="11" ry="26"/><ellipse cx="211" cy="640" rx="12" ry="34"/><ellipse cx="289" cy="640" rx="12" ry="34"/></g>';
       main += jeansDetails(ctx, c, o);
       main += stitch('M' + f(B.legOutX(964) - 9) + ',964 L' + f(B.legInX(964) + 3) + ',964', '#e7a95a') + flipX(stitch('M' + f(B.legOutX(964) - 9) + ',964 L' + f(B.legInX(964) + 3) + ',964', '#e7a95a'));
+      return { main };
+    },
+  });
+  // paçada bant (kıvrık paça, lastikli paça): y0'dan y1'e, iki yana pay kadar taşar
+  function hemBand(ctx, o, y0, y1, pay, c, po = {}) {
+    const [a0, b0] = pantsEdge(o, y0), [a1, b1] = pantsEdge(o, y1);
+    const d = 'M' + f(a0 - pay) + ',' + f(y0) + ' L' + f(Math.min(249, b0 + pay)) + ',' + f(y0) + ' L' + f(Math.min(249, b1 + pay)) + ',' + f(y1) + ' Q' + f((a1 + b1) / 2) + ',' + f(y1 + 2.5) + ' ' + f(a1 - pay) + ',' + f(y1) + 'Z';
+    return both(paint(ctx, d, c, Object.assign({ flat: true, line: lineOf(c) }, po)));
+  }
+  // pantolonun dış kenarını izleyen çizgi (yan şerit, dikiş): içeri doğru 'ins' kadar
+  function sideLine(o, y0, y1, ins) {
+    const pts = range(y0, y1, 26).map((y) => [pantsEdge(o, y)[0] + ins, y]);
+    return sp(pts, false);
+  }
+  add('bottom', {
+    id: 'ispanyol', name: 'İspanyol paça', c: '#5a7fb6',
+    parts(ctx, c) {
+      const o = { waist: 470, hem: 992, e: 2.6, wide: 30, wideFrom: 760, widePow: 1.3, inWide: 0.55 };
+      let main = paint(ctx, P(pants(o)), c, { pattern: 'denim' });
+      main += '<g opacity=".1" fill="#fff"><ellipse cx="209" cy="652" rx="11" ry="36"/><ellipse cx="291" cy="652" rx="11" ry="36"/><ellipse cx="207" cy="757" rx="8" ry="20"/><ellipse cx="293" cy="757" rx="8" ry="20"/></g>';
+      main += jeansDetails(ctx, c, o);
+      const [a, b] = pantsEdge(o, 980);
+      main += both(stitch('M' + f(a + 3) + ',980 Q' + f((a + b) / 2) + ',982 ' + f(b - 3) + ',980', '#e7a95a'));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'mom', name: 'Yırtık mom jean', c: '#9dbfe6',
+    parts(ctx, c) {
+      const line = lineOf(c);
+      const o = { waist: 458, hem: 950, e: 6, wide: -2.5, wideFrom: 760, inWide: 0.4 };
+      let main = paint(ctx, P(pants(o)), c, { pattern: 'denim' });
+      main += '<g opacity=".15" fill="#fff"><ellipse cx="209" cy="640" rx="13" ry="40"/><ellipse cx="291" cy="640" rx="13" ry="40"/><ellipse cx="208" cy="840" rx="9" ry="34"/><ellipse cx="292" cy="840" rx="9" ry="34"/></g>';
+      main += jeansDetails(ctx, c, o);
+      // dizlerde yırtık: altından ten görünür, üstünden beyaz iplikler geçer
+      const rip = (x, y, w, h, tilt) => {
+        const d = 'M' + f(x - w) + ',' + f(y) + ' C' + f(x - w * 0.6) + ',' + f(y - h) + ' ' + f(x + w * 0.5) + ',' + f(y - h * 1.1 + tilt) + ' ' + f(x + w) + ',' + f(y + tilt) + ' C' + f(x + w * 0.5) + ',' + f(y + h + tilt) + ' ' + f(x - w * 0.5) + ',' + f(y + h) + ' ' + f(x - w) + ',' + f(y) + 'Z';
+        let r = '<path d="' + d + '" fill="' + D.SKIN.base + '" stroke="#f4f7fb" stroke-width="1.6" stroke-linejoin="round"/>';
+        r += strokeP('M' + f(x - w + 2) + ',' + f(y - h * 0.35) + ' L' + f(x + w - 2) + ',' + f(y - h * 0.35 + tilt) + ' M' + f(x - w + 1.5) + ',' + f(y + h * 0.3) + ' L' + f(x + w - 1.5) + ',' + f(y + h * 0.3 + tilt), '#fbfdff', 1.1, 0.95);
+        r += strokeP('M' + f(x - w * 0.5) + ',' + f(y - h - 1) + ' l-1,-3 M' + f(x + w * 0.2) + ',' + f(y - h - 1.4 + tilt * 0.5) + ' l1,-3 M' + f(x - w * 0.2) + ',' + f(y + h + 1) + ' l-1,3 M' + f(x + w * 0.55) + ',' + f(y + h + 0.6 + tilt) + ' l1,2.6', '#f4f7fb', 1, 0.9);
+        return r;
+      };
+      main += rip(207, 752, 11, 5, 1) + rip(293, 746, 10, 4.5, -1.5) + rip(216, 640, 6, 2.6, 0.5);
+      main += hemBand(ctx, o, 928, 950, 2.2, tone(c, 0.07), { pattern: 'denim', line });
+      main += both(stitch('M' + f(pantsEdge(o, 932)[0]) + ',932 L' + f(pantsEdge(o, 932)[1]) + ',932', '#e7a95a', 1));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'kumas', name: 'Kumaş pantolon', c: '#33405f',
+    parts(ctx, c) {
+      const line = lineOf(c);
+      const o = { waist: 460, hem: 984, e: 5, wide: 10, wideFrom: 640, widePow: 0.9, inWide: 0.5 };
+      let main = paint(ctx, P(pants(o)), c);
+      main += band(460, 14, 5, c, { ctx, line });
+      main += '<rect x="244" y="463" width="12" height="7" rx="1.5" fill="' + tone(c, -0.1) + '" stroke="' + line + '" stroke-width=".9"/>';
+      main += strokeP('M250,474 L250,560', line, 1.1, 0.6) + strokeP('M244,476 L244,552 Q245,562 250,566', line, 1, 0.45);
+      // ütü çizgisi, pens, eğik cep
+      main += both(strokeP('M207,500 C205,640 207,820 212,982', tone(c, 0.2), 1.3, 0.55));
+      main += both(strokeP('M221,476 q1.5,14 0,28', line, 1, 0.45));
+      main += both(strokeP('M' + f(B.sideX(478) - 5) + ',478 C213,488 208,506 ' + f(B.sideX(536) - 5) + ',536', line, 1.1, 0.55));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'kadife', name: 'Kadife pantolon', c: '#b0643b',
+    parts(ctx, c) {
+      const line = lineOf(c), rib = tone(c, -0.14);
+      const o = { waist: 462, hem: 986, e: 5, wide: 16, wideFrom: 620, widePow: 0.9, inWide: 0.45 };
+      let main = paint(ctx, P(pants(o)), c, { pattern: 'vstripes', c2: rib });
+      main += band(462, 13, 5, c, { ctx, line, pattern: 'vstripes', c2: rib });
+      main += btn(250, 468.5, 3.2, tone(c, -0.18), line);
+      main += strokeP('M250,476 L250,560', line, 1.1, 0.6) + strokeP('M244,476 L244,552 Q245,562 250,566', line, 1, 0.45);
+      main += both(strokeP('M' + f(B.sideX(478) - 5) + ',478 C214,488 210,502 ' + f(B.sideX(530) - 5) + ',532', line, 1.1, 0.55));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'kargo', name: 'Kargo pantolon', c: '#7d7a52',
+    parts(ctx, c) {
+      const line = lineOf(c), dk = tone(c, -0.07);
+      const o = { waist: 466, hem: 968, e: 8, wide: -5, wideFrom: 820, inWide: 0.5 };
+      let main = paint(ctx, P(pants(o)), c);
+      main += band(466, 12, 8, c, { ctx, line });
+      for (const x of [206, 294]) main += '<rect x="' + (x - 2) + '" y="464" width="4" height="14" rx="1" fill="' + c + '" stroke="' + line + '" stroke-width="1"/>';
+      main += btn(250, 472, 3, dk, line);
+      main += strokeP('M250,478 L250,600', line, 1.1, 0.6) + stitch('M244,480 L244,556 Q245,566 250,568', tone(c, 0.25));
+      // yan cepler: kapaklı, düğmeli
+      const pocket = () => {
+        const x0 = pantsEdge(o, 646)[0] + 3, x1 = pantsEdge(o, 718)[0] + 3, r = x0 + 38, r1 = x1 + 37;
+        let s = paint(ctx, 'M' + f(x0) + ',648 L' + f(r) + ',648 L' + f(r1) + ',714 Q' + f(r1) + ',720 ' + f(r1 - 6) + ',720 L' + f(x1 + 5) + ',720 Q' + f(x1) + ',720 ' + f(x1) + ',714Z', dk, { flat: true, line });
+        s += stitch('M' + f(x0 + 3) + ',662 L' + f(r - 3) + ',662', tone(c, 0.25), 1);
+        s += paint(ctx, 'M' + f(x0 - 1.5) + ',640 L' + f(r + 1.5) + ',640 L' + f(r + 1.5) + ',656 Q' + f((x0 + r) / 2) + ',661 ' + f(x0 - 1.5) + ',656Z', c, { flat: true, line });
+        s += btn((x0 + r) / 2, 653, 2.6, dk, line);
+        s += strokeP('M' + f(x0 + 14) + ',684 L' + f(x0 + 14) + ',714', line, 1, 0.35);
+        return s;
+      };
+      main += both(pocket());
+      main += both(strokeP('M199,760 q8,5 17,1 M200,772 q8,4 16,0', line, 1, 0.35));
+      // lastikli paça
+      main += hemBand(ctx, o, 946, 968, 1.6, dk, { line });
+      const [a, b] = pantsEdge(o, 957);
+      let g = '';
+      for (let x = a + 3; x < b - 1; x += 4) g += 'M' + f(x) + ',949 L' + f(x) + ',966 ';
+      main += both(strokeP(g, line, 0.9, 0.4));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'esofman', name: 'Eşofman altı', c: '#f2a5c2',
+    parts(ctx, c) {
+      const line = lineOf(c);
+      const o = { waist: 468, hem: 962, e: 9, wide: -6, wideFrom: 790, inWide: 0.5 };
+      let main = paint(ctx, P(pants(o)), c);
+      // yan şerit
+      main += both(strokeP(sideLine(o, 488, 940, 4.5), '#ffffff', 2.6, 0.95) + strokeP(sideLine(o, 488, 940, 9), '#ffffff', 1.6, 0.95));
+      // lastikli bel ve bağcık
+      main += band(466, 20, 9, tone(c, -0.03), { ctx, line });
+      let g = '';
+      for (let x = 176; x <= 324; x += 6) if (Math.abs(x - 250) > 5) g += 'M' + x + ',' + f(470 + 3 * Math.pow((x - 250) / 74, 2)) + ' l0,13 ';
+      main += strokeP(g, line, 0.9, 0.35);
+      main += strokeP('M246,478 C243,492 239,502 241,514 M254,478 C257,492 261,502 259,514', '#ffffff', 2, 1);
+      main += '<rect x="238.6" y="512" width="4.6" height="7" rx="1.6" fill="#e9e6ee" stroke="#b8b4c0" stroke-width=".8"/><rect x="256.8" y="512" width="4.6" height="7" rx="1.6" fill="#e9e6ee" stroke="#b8b4c0" stroke-width=".8"/>';
+      // ribanalı paça
+      main += hemBand(ctx, o, 940, 962, 1.4, tone(c, -0.04), { line });
+      const [a, b] = pantsEdge(o, 951);
+      let r = '';
+      for (let x = a + 3; x < b - 1; x += 3.4) r += 'M' + f(x) + ',943 L' + f(x) + ',960 ';
+      main += both(strokeP(r, line, 0.8, 0.35));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'tayt', name: 'Tayt', c: '#25232b', tuck: 'all',
+    parts(ctx, c) {
+      const line = lineOf(c);
+      const o = { waist: 472, hem: 934, e: 1.3, inWide: 0.3 };
+      let main = paint(ctx, P(pants(o)), c);
+      main += band(470, 18, 1.8, tone(c, 0.07), { ctx, line });
+      // parlaklık
+      main += both(strokeP('M201,522 C197,590 197,650 200,706', '#ffffff', 6, 0.09) + strokeP('M203,782 C201,836 203,884 206,926', '#ffffff', 4.5, 0.08) + strokeP('M199,746 q7,4 15,1', '#ffffff', 1.4, 0.18));
+      return { main };
+    },
+  });
+  add('bottom', {
+    id: 'deri', name: 'Deri pantolon', c: '#1f1c22', tuck: 'all',
+    parts(ctx, c) {
+      const line = lineOf(c);
+      const o = { waist: 468, hem: 962, e: 2.8, wide: 1, wideFrom: 800, inWide: 0.4 };
+      let main = paint(ctx, P(pants(o)), c);
+      main += band(468, 12, 2.8, c, { ctx, line });
+      main += '<circle cx="250" cy="474" r="3.2" fill="#d6d9de" stroke="#8a8f98" stroke-width="1"/>';
+      main += strokeP('M250,482 L250,556', '#b9bec6', 1.4, 0.9) + '<rect x="247.6" y="484" width="4.8" height="8" rx="1.4" fill="#d6d9de" stroke="#8a8f98" stroke-width=".8"/>';
+      // deri parlaması
+      main += both(strokeP('M197,536 C192,600 193,664 198,724', '#ffffff', 3.4, 0.22) + strokeP('M202,770 C199,826 201,884 205,946', '#ffffff', 2.6, 0.18) + strokeP('M218,560 C219,610 220,650 220,690', '#ffffff', 1.4, 0.12));
+      main += both(strokeP('M192,742 q8,5 18,1 M195,754 q8,4 15,0', '#ffffff', 1.2, 0.22));
       return { main };
     },
   });
@@ -313,6 +469,10 @@
       return { main };
     },
   });
+
+  // pantolonlar önce, sonra şort ve etekler
+  const BOTTOM_ORDER = ['kot', 'ispanyol', 'mom', 'kumas', 'kadife', 'bol', 'kargo', 'esofman', 'tayt', 'deri', 'sort', 'mini', 'ekose', 'kalem', 'tul', 'maksi'];
+  ITEMS.bottom.sort((a, b) => BOTTOM_ORDER.indexOf(a.id) - BOTTOM_ORDER.indexOf(b.id));
 
   // =================== ELBİSELER ===================
   function onePiece(topO, skirtO, joinY) {
@@ -573,7 +733,7 @@
     return { L, R };
   }
   add('shoes', {
-    id: 'bot', name: 'Bot', c: '#2a2226',
+    id: 'bot', name: 'Bot', c: '#2a2226', boot: 'ankle', bootTop: [[150, 879], [215, 884], [247, 879]],
     parts(ctx, c) {
       const line = lineOf(c);
       const { L, R } = shaft(878, 3.5);
@@ -587,7 +747,7 @@
     },
   });
   add('shoes', {
-    id: 'cizme', name: 'Çizme', c: '#7b5137',
+    id: 'cizme', name: 'Çizme', c: '#7b5137', boot: 'tall', bootTop: [[150, 771], [216, 779.5], [247, 776]],
     parts(ctx, c) {
       const line = lineOf(c);
       const L = [], R = [];
@@ -893,13 +1053,20 @@
   });
 
   // =================== BEBEĞİ ÇİZ ===================
-  D.NAILS = {
-    bordo: { name: 'Bordo', c: '#7b1d2c' }, kirmizi: { name: 'Kırmızı', c: '#d11a2a' }, pembe: { name: 'Pembe', c: '#f27ea9' },
-    nude: { name: 'Nude', c: '#dfa596' }, lila: { name: 'Lila', c: '#b48be8' }, mavi: { name: 'Mavi', c: '#5aa6f0' }, siyah: { name: 'Siyah', c: '#1d1a1d' },
-  };
   const CATS = ['top', 'bottom', 'dress', 'jacket', 'shoes', 'necklace', 'earrings', 'wrist', 'hat', 'glasses', 'bag'];
   const find = (cat, id) => (id ? ITEMS[cat].find((i) => i.id === id) || null : null);
   const colorOf = (look, cat, item) => (look.colors && look.colors[cat + ':' + item.id]) || item.c || '#ffffff';
+  // dar pantolon çizmenin içine girer: çizme pantolonun üstüne çizilir
+  function tucked(look) {
+    const b = find('bottom', look.bottom), sh = find('shoes', look.shoes);
+    return b && sh && sh.boot && (b.tuck === 'all' || (b.tuck === 'tall' && sh.boot === 'tall')) ? sh : null;
+  }
+  // çizme ağzının biraz altından kesen alan (sol yarının noktaları aynalanır)
+  function tuckClip(ctx, sh) {
+    const L = sh.bootTop, y0 = L[0][1];
+    const pts = [[-2000, -2000], [2500, -2000], [2500, y0], ...L.map(([x, y]) => [mx(x), y]), ...L.slice().reverse(), [-2000, y0]];
+    return ctx.def('tuck' + sh.id, '<clipPath id="$ID"><path d="M' + pts.map((q) => f(q[0]) + ',' + f(q[1])).join(' L') + 'Z"/></clipPath>');
+  }
   function render(look, prefix) {
     const ctx = D.Ctx(prefix || 'd');
     const H = D.hairDefs(ctx, look.hairColor);
@@ -910,13 +1077,14 @@
     for (const cat of CATS) { const it = find(cat, look[cat]); if (it) P[cat] = it.parts(ctx, colorOf(look, cat, it)) || {}; }
     const L = (cat, layer) => (P[cat] && P[cat][layer]) || '';
     const every = (layer) => CATS.map((c) => L(c, layer)).join('');
+    const tuck = tucked(look);
     const out = [
       every('behind'), hair.back(ctx, H), every('back'),
       D.body(ctx), D.face(ctx, mk),
       !look.top && !look.dress ? D.base(ctx, 'top') : '',
       !look.bottom && !look.dress ? D.base(ctx, 'bottom') : '',
-      L('shoes', 'main'), L('bottom', 'main'), L('top', 'main'), L('dress', 'main'), L('necklace', 'main'), L('jacket', 'main'), L('bag', 'main'),
-      D.arms(ctx, (D.NAILS[look.nail] || D.NAILS.bordo).c),
+      ...(tuck ? ['<g clip-path="' + tuckClip(ctx, tuck) + '">' + L('bottom', 'main') + '</g>', L('shoes', 'main')] : [L('shoes', 'main'), L('bottom', 'main')]), L('top', 'main'), L('dress', 'main'), L('necklace', 'main'), L('jacket', 'main'), L('bag', 'main'),
+      D.arms(ctx, D.nailSpec(look)),
       L('top', 'sleeves'), L('dress', 'sleeves'), L('jacket', 'sleeves'), L('wrist', 'main'),
       hair.front(ctx, H),
       L('earrings', 'main'), L('glasses', 'main'), L('hat', 'main'), every('front'),
