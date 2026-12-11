@@ -9,9 +9,9 @@
 
 - **Liste:** Önce web sürümüyle aynı `servers.json`'u okur (`vpn-data` dalı, 2 saatte bir güncellenir; bkz. `vpn/README.md`). O yoksa ya da 12 saatten eskiyse listeyi doğrudan VPN Gate'ten alır ve aynı kurallarla temizler (`data/VpnGate.kt`). Yani uygulama, GitHub'daki iş akışı hiç çalışmasa da çalışır. Son liste telefonda saklanır, internet yokken de açılır.
 - **Engel aşma (liste):** Bir adres normal yoldan açılmazsa (sahte DNS, bağlantı kesilmesi) aynı adres bir kez de engel aşma yoluyla istenir (`data/Bypass.kt`). Adres şifreli DNS'ten (1.1.1.1, 8.8.8.8) alınır. Bağlantının ilk paketi (TLS ClientHello) ise site adı ortadan bölünecek şekilde iki TLS kaydına ve üç TCP paketine ayrılır, böylece tek pakete bakan engelleyici site adını göremez. Şifreleme ve sertifika denetimi normal HTTPS ile aynıdır. Türkiye'de siteler çoğunlukla bu iki yolla (DNS ve SNI) engellendiği için çoğu bağlantıda işe yarar, ama her internet sağlayıcısında garantisi yoktur.
-- **En hızlıyı bulmak:** Her sunucuya bir TCP bağlantısı açıp süresini ölçer. Önce her ülkeden bir sunucu, sonra cevap vermeyen ülkelerden bir sunucu daha, sonra en yakın 3 ülkeden 6'şar sunucu; en iyi 5'i bir kez daha ölçülür. Kalabalık sunucular biraz geri düşer, 10 Mbps altı hatlar elenir.
+- **En hızlıyı bulmak:** Her sunucuya OpenVPN'in ilk paketini gönderir ve sunucunun kendi cevabının ne kadar sürdüğünü ölçer (`data/OvpnProbe.kt`). Cevap vermeyen sunucu kapalıdır ya da senin internetinden engellidir ve seçilmez; yani sadece bağlanılabilecek sunucular kalır. Sadece TCP bağlantısı açmak yetmiyor: bazı mobil ağlarda bağlantıyı sunucu yerine ağın kendisi kabul ediyor ve her sunucu "açık", birkaç ms uzakta görünüyor (Türkiye'den Malezya'ya 18 ms gibi). Cevabın gerçek olduğu, sunucunun bizim oturum kimliğimizi geri göndermesinden anlaşılır. Önce her ülkeden bir sunucu, sonra cevap vermeyen ülkelerden bir sunucu daha, sonra en yakın 3 ülkeden 6'şar sunucu; en iyi 5'i bir kez daha ölçülür. Kalabalık sunucular biraz geri düşer, 10 Mbps altı hatlar elenir.
 - **Bağlanmak:** OpenVPN motoru olarak [ics-openvpn](https://github.com/schwabe/ics-openvpn) (Play Store'daki "OpenVPN for Android"ın çekirdeği, Arne Schwabe) kullanılır. Bir sunucu 25 saniyede bağlanmazsa sıradakine geçer (en çok 4 deneme). Her denemede başka bir yol seçilir: önce TCP 443 (sıradan HTTPS trafiğine benzer), sonra UDP, sonra diğer TCP portları (`data/RetryPlan.kt`). Engel bir protokolü hedefliyorsa diğeri geçebilir.
-- **Günlük:** Sağ üstteki liste simgesi bağlantı günlüğünü açar: motorun kayıtları, liste sorunları ve her deneme. Bağlanmıyorsa nedenini buradan görüp **Kopyala** ya da **Paylaş** ile gönderebilirsin.
+- **Günlük:** Sağ üstteki liste simgesi bağlantı günlüğünü açar: motorun kayıtları, liste sorunları ve her deneme. Bağlanmıyorsa nedenini buradan görüp **Kopyala** ya da **Paylaş** ile gönderebilirsin. Uygulama çöktüyse son çökmenin nedeni de en başta yazar (`TunelApp.kt`).
 - **DNS:** Bağlıyken DNS 1.1.1.1 ve 8.8.8.8'dir; gönüllü sunucunun DNS'ine güvenilmez. Bağlıyken bütün trafik tünelden geçer, IPv6 kapatılır (sızıntı olmasın diye).
 
 ## Kurmak
@@ -90,6 +90,8 @@ Ya da aynı bilgileri ortam değişkenleriyle ver: `TUNEL_KEYSTORE`, `TUNEL_KEYS
 | `app/src/main/java/.../data/VpnGate.kt` | Listeyi doğrudan VPN Gate'ten okuma ve temizleme (yedek yol) |
 | `app/src/main/java/.../data/Bypass.kt` | Engel aşma: şifreli DNS ve bölünmüş TLS ClientHello ile indirme |
 | `app/src/main/java/.../data/RetryPlan.kt` | Bağlanma sırası: her denemede başka yol (TCP 443, UDP, TCP) |
+| `app/src/main/java/.../data/OvpnProbe.kt` | OpenVPN el sıkışması denemesi (gerçek gecikme, engelli/kapalı sunucuyu ayırmak) |
+| `app/src/main/java/.../TunelApp.kt` | Uygulama sınıfı: motorunki + çökme kaydı |
 | `app/src/main/java/.../data/LatencyProbe.kt` | Gecikme ölçümü ve en hızlı sunucu araması |
 | `app/src/main/java/.../vpn/VpnController.kt` | OpenVPN motorunu başlatma, durdurma, durumunu izleme |
 | `app/src/main/java/.../vpn/VpnLog.kt` | Bağlantı günlüğü |

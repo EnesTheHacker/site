@@ -5,18 +5,22 @@
     <!-- OpenVPN motorundan gelen ama Tünel'in kullanmadığı izinler -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <!-- RECEIVE_BOOT_COMPLETED kalmalı: motor bağlanırken "kalıcı" bir iş planlar
+         (keepVPNAlive, setPersisted) ve Android bu izin yoksa hata atar; :openvpn süreci
+         her bağlanmada çöker. Bkz. ManifestTest. -->
 
-    <!-- Uygulama sınıfı motorunki (de.blinkt.openvpn.core.ICSOpenVPNApplication):
-         ayrı süreçte çalışan VPN servisinin durumunu bu sürece taşır. -->
+    <!-- Uygulama sınıfı TunelApp: motorunkinin (de.blinkt.openvpn.core.ICSOpenVPNApplication)
+         aynısı, ayrı süreçte çalışan VPN servisinin durumunu bu sürece taşır; ek olarak
+         çökmeleri kaydeder (bağlantı günlüğünde görünür). -->
     <application
+        android:name=".TunelApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Tunel"
-        tools:replace="android:icon,android:roundIcon,android:label,android:theme,android:allowBackup">
+        tools:replace="android:name,android:icon,android:roundIcon,android:label,android:theme,android:allowBackup">
 
         <activity
             android:name=".activities.MainActivity"

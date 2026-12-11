@@ -23,7 +23,7 @@ data class Server(
 ) {
     val key: String get() = "$ip:$port/$proto"
 
-    /** Gecikme ölçülürken bağlanılacak TCP portu. UDP sunucularında SoftEther 443'ü de dinler. */
+    /** Anahtar isteyen sunucularda gecikme ölçülürken bağlanılacak TCP portu. UDP sunucularında SoftEther 443'ü de dinler. */
     val probePort: Int get() = if (proto == "tcp") port else 443
 
     val countryName: String get() = countryName(countryCode, countryEn)
@@ -36,6 +36,11 @@ data class ServerList(
     val blocks: List<String>,
     val servers: List<Server>,
 ) {
+    /** Profil tls-auth / tls-crypt anahtarı içeriyor mu (o zaman basit el sıkışma denenemez)? */
+    fun needsKey(s: Server): Boolean = s.blocks.any { i ->
+        blocks.getOrNull(i)?.trimStart()?.let { it.startsWith("<tls-auth>") || it.startsWith("<tls-crypt>") } == true
+    }
+
     /** OpenVPN profil metni: ayarlar ve gömülü sertifikalar. */
     fun profileText(s: Server): String = buildString {
         append(s.conf.trim()).append('\n')

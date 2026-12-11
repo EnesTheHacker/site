@@ -16,15 +16,19 @@ sealed interface Latency {
 }
 
 /**
- * Sunucuya TCP bağlantısı açıp el sıkışmanın ne kadar sürdüğünü ölçer
- * (bir gidiş-dönüş süresi, ping'e çok yakın). Süre dolarsa sunucu kapalıdır
- * ya da senin internetinden engellenmiştir.
+ * Sunucuya OpenVPN el sıkışması dener ve sunucunun cevabının ne kadar sürdüğünü ölçer
+ * ([OvpnProbe]). Cevap gelmezse sunucu kapalıdır ya da senin internetinden engellidir:
+ * böylece sadece gerçekten bağlanılabilecek sunucular seçilir.
+ *
+ * tls-auth / tls-crypt anahtarı isteyen sunucular bu paketle denenemez ([ServerList.needsKey]);
+ * onlarda eskisi gibi sadece TCP bağlantısının süresi ölçülür.
  */
 object LatencyProbe {
     const val TIMEOUT_MS = 3000
     const val PARALLEL = 8
 
-    suspend fun probe(s: Server): Latency = withContext(Dispatchers.IO) {
+    suspend fun probe(s: Server, needsKey: Boolean = false): Latency = withContext(Dispatchers.IO) {
+        if (!needsKey) return@withContext OvpnProbe.probe(s.ip, s.port, s.proto, TIMEOUT_MS)
         val t0 = System.nanoTime()
         try {
             Socket().use { it.connect(InetSocketAddress(s.ip, s.probePort), TIMEOUT_MS) }
@@ -35,9 +39,13 @@ object LatencyProbe {
     }
 
     /** Sunucuları aynı anda en fazla [PARALLEL] tane olacak şekilde ölçer. */
-    suspend fun probeAll(list: List<Server>, onResult: suspend (Server, Latency) -> Unit) = coroutineScope {
+    suspend fun probeAll(
+        list: List<Server>,
+        needsKey: (Server) -> Boolean = { false },
+        onResult: suspend (Server, Latency) -> Unit,
+    ) = coroutineScope {
         val gate = Semaphore(PARALLEL)
-        for (s in list) launch { gate.withPermit { onResult(s, probe(s)) } }
+        for (s in list) launch { gate.withPermit { onResult(s, probe(s, needsKey(s))) } }
     }
 }
 

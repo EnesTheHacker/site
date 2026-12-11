@@ -7,7 +7,7 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 ## Nasıl çalışıyor
 
 - **Sunucular:** [VPN Gate](https://www.vpngate.net/), Japonya'daki Tsukuba Üniversitesi'nin akademik projesi. Dünyanın her yerinden gönüllülerin açtığı yüzlerce ücretsiz OpenVPN sunucusu var; üyelik, kota ya da reklam yok.
-- **Liste:** `.github/workflows/vpn-servers.yml` 2 saatte bir VPN Gate'in listesini indirir, `tools/fetch-servers.mjs` ile temizler ve `vpn-data` dalına `servers.json` olarak yazar. Uygulama listeyi oradan okur. Liste alınamazsa en son kaydedilen liste gösterilir.
+- **Liste:** `.github/workflows/vpn-servers.yml` 2 saatte bir VPN Gate'in listesini indirir, `tools/fetch-servers.mjs` ile temizler ve `vpn-data` dalına `servers.json` olarak yazar. Uygulama listeyi oradan okur. Liste alınamazsa en son kaydedilen liste gösterilir. İş akışı her sunucuya bir de OpenVPN el sıkışması dener (`tools/ovpn-probe.mjs`) ve kaçının cevap verdiğini yazar (Actions sayfasında, çalışmanın özetinde); şimdilik sadece bilgi içindir, listeden sunucu atılmaz.
 - **En hızlıyı bulmak:** Tarayıcı ping atamaz. Uygulama her sunucuya kısa bir HTTPS bağlantısı açıp cevabın ne kadar sürdüğünü ölçer. Önce her ülkeden bir sunucu dener, sana en yakın 3 ülkede daha fazla sunucuya bakar, en iyileri bir kez daha ölçer. Kalabalık sunucular biraz geri düşer, hattı 10 Mbps altındakiler elenir.
 - **Bağlanmak:** Bir web sayfası telefonun bütün trafiğini tünelleyemez; bunu işletim sistemi izin verdiği bir VPN uygulaması yapar. Tünel, seçilen sunucunun profilini (`.ovpn`) verir, tüneli ücretsiz **OpenVPN Connect** uygulaması kurar.
 
@@ -61,6 +61,7 @@ Listeyi bilgisayarda denemek için: `node vpn/tools/fetch-servers.mjs servers.js
 | `sw.js` | İnternet yokken de açılması için uygulama dosyalarını saklar |
 | `manifest.webmanifest` | Telefona uygulama olarak yükleme bilgileri |
 | `tools/fetch-servers.mjs` | VPN Gate listesini indirip temizler, `servers.json` yazar |
+| `tools/ovpn-probe.mjs` | Sunucuların OpenVPN el sıkışmasına cevap verip vermediğini dener |
 | `../.github/workflows/vpn-servers.yml` | Listeyi 2 saatte bir güncelleyip `vpn-data` dalına yazar |
 | `img/icon.svg`, `img/icon-*.png` | Uygulama simgesi |
 | `img/og.jpg` | Link paylaşınca çıkan önizleme |

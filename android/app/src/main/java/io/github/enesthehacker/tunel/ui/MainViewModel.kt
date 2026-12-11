@@ -129,7 +129,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun measure(list: List<Server>) {
         _ui.update { it.copy(toMeasure = it.toMeasure + list.size) }
-        LatencyProbe.probeAll(list) { s, l -> store(s, l) }
+        val servers = _ui.value.list
+        LatencyProbe.probeAll(list, needsKey = { servers?.needsKey(it) == true }) { s, l -> store(s, l) }
     }
 
     /** VPN açıkken ölçüm tünelin içinden geçer ve yanıltır; o yüzden önce kesilmeli. */
@@ -145,10 +146,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         _ui.update { it.copy(measuring = true, measured = 0, toMeasure = 0, latency = emptyMap()) }
         val ranked = FastestFinder(list.servers, ::measure) { _ui.value.latency[it.key] }.find()
+        val tried = _ui.value.latency.size
+        VpnLog.note("ölçüm: $tried sunucudan ${ranked.size} tanesi OpenVPN'e cevap verdi" +
+            (ranked.firstOrNull()?.let { s -> ", en hızlı ${s.countryName} ${s.ip} ${s.transport.label} ${(_ui.value.latency[s.key] as? Latency.Ms)?.ms} ms" } ?: ""))
         _ui.update {
             it.copy(measuring = false, ranked = ranked, selected = ranked.firstOrNull() ?: it.selected,
                 sort = if (ranked.isNotEmpty()) SortMode.Latency else it.sort,
-                message = if (ranked.isEmpty()) "Hiçbir sunucuya ulaşılamadı. İnternetini kontrol et." else null)
+                message = if (ranked.isEmpty()) {
+                    "Hiçbir sunucu cevap vermedi. İnternet sağlayıcın VPN'i engelliyor olabilir; Wi-Fi ya da başka bir hat dene."
+                } else null)
         }
         return ranked.isNotEmpty()
     }
