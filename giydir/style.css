@@ -148,6 +148,21 @@ button { cursor: pointer; }
 
 /* parıltılar */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
+/* böcek ol / kız ol düğmesi: sahnenin sol altında */
+.bug-toggle {
+  position: absolute; z-index: 5; left: 10px; bottom: 12px;
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 38px; padding: 0 14px 0 9px;
+  background: rgba(255, 255, 255, .93); color: #8a4a22;
+  border: 2px solid #fff; border-radius: 999px;
+  font-size: 13.5px; font-weight: 800; letter-spacing: .2px;
+  box-shadow: 0 3px 0 rgba(138, 74, 34, .32), 0 6px 14px rgba(120, 30, 80, .15);
+  transition: transform .12s, box-shadow .12s, background .2s, color .2s;
+}
+.bug-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bug-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(138, 74, 34, .32); }
+.bug-toggle[aria-pressed="true"] { background: #8a4a22; color: #fff; border-color: #c98a5a; }
+@media (min-width: 860px) and (min-aspect-ratio: 1/1) { .bug-toggle { left: 18px; bottom: 18px; } }
 /* tırnak sekmesinde büyük el, Fostır sekmesinde büyük Fostır */
 .zoom-view {
   position: absolute; z-index: 2; pointer-events: none;

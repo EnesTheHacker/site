@@ -18,6 +18,7 @@
     bg: 'oda', colors: {},
     // Fostır, bebeğin kedisi: yanında oturur, kıyafeti yok
     pet: 'fostir', petTop: null, petNeck: null, petHat: null, petGlasses: null,
+    bug: false, // böcek hâli (bug.js): sahnedeki "Böcek ol" düğmesiyle açılır
   };
   const PALETTE = [
     ['Beyaz', '#fbf8f3'], ['Krem', '#f1e4cf'], ['Bej', '#d8b894'], ['Kahve', '#7b5137'], ['Siyah', '#26232a'], ['Gri', '#a3a1ab'],
@@ -61,6 +62,9 @@
     reset: ['İlk hâlime döndüm!', 'Klasik ben!'],
     nails: ['Ojem çok güzel oldu!', 'Manikür tamam!', 'Tırnaklarım ışıl ışıl!', 'Bu desene bayıldım!', 'Tırnaklarıma bak!'],
     pet: ['Fostır çok tatlı oldu!', 'Fostır\'a çok yakıştı!', 'Kedim benden şık!', 'Fostır poz veriyor!', 'Ne tatlı şey bu!', 'Fostır\'la kombin olduk!'],
+    bugOn: ['Böcek oldum!', 'Antenlerim çok tatlı!', 'Bana hamamböceği deme, böcek hanım de!', 'Dört kolum var, hem çay hem telefon!'],
+    bugOff: ['Oh be, yine kız oldum!', 'Antenlerim gitti!', 'Çayımı da götürdüler!'],
+    bug: ['Bir çay daha içsem mi?', 'Ofiste bugün çok iş var!', 'Kanatlarıma çok yakıştı!', 'Mesajlara bir bakayım…', 'Böceğim ama şığım!'],
     salak: ['Bu ne ya, salak!', 'Hiç beğenmedim, salak!', 'Olmamış bu, salak!', 'Çıkar şunu, salak!', 'Salak! Ben bunu giymem!', 'Ay salak, bu ne?'],
     pee: ['Fostııır! Yine mi?!', 'Fostır, burası tuvalet değil!', 'Ayy Fostır! Salak kedi!', 'Fostır! Kumun orada!', 'Fostıııır! Kim temizleyecek bunu?'],
   };
@@ -122,6 +126,7 @@
     if (!D.SCENES[l.bg]) l.bg = DEFAULT.bg;
     if (!l.colors || typeof l.colors !== 'object') l.colors = {};
     if (l.dress) { l.top = null; l.bottom = null; }
+    l.bug = !!l.bug;
     return l;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { /* gizli sekme */ } }
@@ -131,28 +136,40 @@
   D.PET_MOTION = !reduceMotion; // kuyruk sallama, göz kırpma
   const CONTENT = { x0: 40, x1: 460, y0: 16, y1: 1004 };
   const PET_X1 = 604; // Fostır sahnedeyken kuyruğunun sallanan ucu da görünsün
-  let fittedPet = null;
+  let fittedPet = null, fittedBug = null;
   function fit() {
     const r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    fittedPet = !!look.pet;
+    fittedPet = !!look.pet; fittedBug = !!look.bug;
     const x1 = fittedPet ? PET_X1 : CONTENT.x1;
     const cw = x1 - CONTENT.x0, ch = CONTENT.y1 - CONTENT.y0;
     const topPad = 70 / r.height * ch; // başlık ve düğmeler için üstte boşluk
     const needH = ch + topPad;
+    // bebeğin bel hizasındaki sol kenarı: böcek hâlinde telefon tutan kol daha sola uzanır
+    const xL = fittedBug ? 56 : 104;
+    const cardW = Math.min(196, Math.max(108, innerWidth * 0.29)); // yakın görünüm kartının istenen genişliği
     let vw, vh, vx, vy;
-    // geniş sahnede bebek ortada; Fostır sığmazsa görüntü sağa kayar, bebek yine tamamen görünür
-    if (r.width / r.height > cw / needH) { vh = needH; vw = vh * r.width / r.height; vx = Math.max(250 - vw / 2, x1 - vw); vy = CONTENT.y0 - topPad; }
-    else { vw = cw; vh = vw * r.height / r.width; vx = CONTENT.x0; vy = CONTENT.y1 - vh; }
+    if (r.width / r.height > cw / needH) {
+      // geniş sahnede bebek ortada; soldaki yakın görünüm kartına yer kalmazsa biraz sağa kayar.
+      // Fostır sığmazsa görüntü sağa kayar, bebek yine tamamen görünür.
+      vh = needH; vw = vh * r.width / r.height; vy = CONTENT.y0 - topPad;
+      vx = Math.max(x1 - vw, Math.min(250 - vw / 2, xL - (cardW + 20) * vw / r.width));
+    } else { vw = cw; vh = vw * r.height / r.width; vx = CONTENT.x0; vy = CONTENT.y1 - vh; }
     stage.setAttribute('viewBox', [vx, vy, vw, vh].map((v) => v.toFixed(1)).join(' '));
+    // kart bebeğin soluna yerleşir; yer azsa küçülür
+    const room = (xL - vx) * r.width / vw - 10;
+    const w = Math.max(96, Math.min(cardW, room - 10));
+    zoomView.style.width = Math.round(w) + 'px';
+    zoomView.style.left = Math.round(Math.max(10, room - w)) + 'px';
   }
   let bgDrawn = null;
   function draw() {
-    if (fittedPet !== !!look.pet) refit(); // Fostır gizlenince ya da geri gelince sahneyi yeniden sığdır
+    if (fittedPet !== !!look.pet || fittedBug !== !!look.bug) refit(); // Fostır gizlenip gelince ya da böcek olunca sahneyi yeniden sığdır
     if (!look.pet && puddleG.firstChild) puddleG.innerHTML = '';
     if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
     const r = D.render(look, 'dl');
     dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
+    syncBug();
     drawZoom();
   }
 
@@ -413,7 +430,7 @@
     calm();
     if (NAIL_KEYS.has(key)) { if (chance(0.35)) say(pick(SAYINGS.nails)); }
     else if (PET_KEYS.has(key)) { if (id && chance(0.4)) { meow(); petSay(pick(MEOWS)); } else if (id && chance(0.35)) say(pick(SAYINGS.pet)); }
-    else if (id && chance(0.28)) say(pick(SAYINGS.nice));
+    else if (id && chance(0.28)) say(pick(look.bug && chance(0.5) ? SAYINGS.bug : SAYINGS.nice));
   }
   function recolor(cat, hex) {
     const it = D.find(cat, look[cat]);
@@ -453,6 +470,7 @@
     l.bg = chance(0.5) ? pick(Object.keys(D.SCENES)) : look.bg;
     // Fostır yerinde kalır (gizlendiyse gizli), kıyafeti karışır
     l.pet = look.pet;
+    l.bug = !!look.bug;
     for (const [cat, p] of [['petTop', 0.5], ['petNeck', 0.55], ['petHat', 0.45], ['petGlasses', 0.15]]) { l[cat] = chance(p) ? pick(ids(cat)) : null; if (l[cat]) rc(cat, l[cat]); }
     return l;
   }
@@ -697,6 +715,7 @@
     if (kind === 'pick') { tone(880, 0, 0.12, 'sine', 0.1); tone(1320, 0.05, 0.14, 'triangle', 0.06); }
     else if (kind === 'off') tone(520, 0, 0.12, 'sine', 0.08);
     else if (kind === 'color') tone(1046, 0, 0.1, 'triangle', 0.07);
+    else if (kind === 'bug') { [392, 330, 494, 659].forEach((fq, i) => tone(fq, i * 0.07, 0.12, 'square', 0.045)); noise(0.3, 1600, 0.7, 0.06, 0.01); }
     else if (kind === 'nope') {
       const a = audio(); if (!a) return;
       [[311, 0], [233, 0.13]].forEach(([f, d]) => {
@@ -782,6 +801,23 @@
     if (!photo.hidden) { if (e.key === 'Escape') closePhoto(); return; }
     if (e.key === 'r' || e.key === 'R') $('#btnRandom').click();
     else if (e.key === 'm' || e.key === 'M') btnSound.click();
+    else if (e.key === 'b' || e.key === 'B') btnBug.click();
+  });
+
+  // ---------- böcek ol / kız ol ----------
+  const btnBug = $('#btnBug'), btnBugText = $('#btnBugText');
+  function syncBug() {
+    const on = !!look.bug, label = on ? 'Kız ol' : 'Böcek ol';
+    btnBug.setAttribute('aria-pressed', String(on));
+    if (btnBugText.textContent !== label) { btnBugText.textContent = label; btnBug.title = label + ' (B)'; }
+  }
+  btnBug.addEventListener('click', () => {
+    look.bug = !look.bug;
+    save(); draw(); calm();
+    sfx('bug'); sparkle(null, 14);
+    say(pick(look.bug ? SAYINGS.bugOn : SAYINGS.bugOff), 2600);
+    // Fostır böceği görünce avlanacak gibi olur
+    if (look.bug && look.pet) setTimeout(() => { meow(); petSay(pick(['Miyav?!', 'Av mı bu?!', 'Mırrr?'])); }, 650);
   });
 
   // ---------- başlat ----------

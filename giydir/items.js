@@ -1069,6 +1069,7 @@
   }
   function render(look, prefix) {
     const ctx = D.Ctx(prefix || 'd');
+    const bug = !!(look.bug && D.BUG); // böcek hâli (bug.js): araya kanat, kol, anten katmanları girer
     const H = D.hairDefs(ctx, look.hairColor);
     const hair = D.HAIRS[look.hair] || D.HAIRS.dalgali;
     const lip = D.LIPS[look.lip] || D.LIPS.murdum, sh = D.SHADOWS[look.shadow] || D.SHADOWS.duman, bl = D.BLUSH[look.blush] || D.BLUSH.pembe;
@@ -1079,7 +1080,8 @@
     const every = (layer) => CATS.map((c) => L(c, layer)).join('');
     const tuck = tucked(look);
     const out = [
-      every('behind'), hair.back(ctx, H), every('back'),
+      every('behind'), hair.back(ctx, H), bug ? D.BUG.wings(ctx) : '', every('back'),
+      bug ? D.BUG.extraArms(ctx) : '', // fazladan kollar gövdenin arkasından çıkar
       D.body(ctx), D.face(ctx, mk),
       !look.top && !look.dress ? D.base(ctx, 'top') : '',
       !look.bottom && !look.dress ? D.base(ctx, 'bottom') : '',
@@ -1088,6 +1090,7 @@
       L('top', 'sleeves'), L('dress', 'sleeves'), L('jacket', 'sleeves'), L('wrist', 'main'),
       hair.front(ctx, H),
       L('earrings', 'main'), L('glasses', 'main'), L('hat', 'main'), every('front'),
+      bug ? D.BUG.antennae(D.PET_MOTION !== false) + (look.hat ? '' : D.BUG.bow()) : '',
       look.pet && D.renderPet ? D.renderPet(ctx, look) : '', // Fostır, bebeğin yanında
     ];
     return { defs: ctx.defs(), body: out.join('') };

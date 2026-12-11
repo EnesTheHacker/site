@@ -16,6 +16,7 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - **Tırnak** sekmesinde oje rengini, deseni ve tırnak şeklini seçersin. Fransız, kalpli, çiçekli gibi iki renkli desenlerde **Desen rengi** de çıkar. Bu sekme açıkken sol tarafta elin yakından görünür.
 - **Fostır** sekmesinde kediye kıyafet, tasma ya da papyon, şapka ya da taç ve gözlük seçersin; her birinin rengi değişir. Bu sekme açıkken Fostır solda büyük görünür. En üstteki **Yok** onu sahneden kaldırır, bir kıyafet seçince geri gelir. Sahnedeki Fostır'a dokunursan miyavlar.
 - Sağ üstteki düğmeler: **Rastgele** (R) bebeğe ve Fostır'a rastgele kombin yapar, **Baştan** ilk kombine döner, **Ses** (M) efekt seslerini açıp kapatır, **Kaydet** kombinin fotoğrafını PNG olarak indirir. Telefon destekliyorsa **Paylaş** düğmesi de çıkar.
+- Sahnenin sol altındaki **Böcek ol** (B) düğmesi Mina'yı böcek kıza çevirir: başında uzun antenler ve pembe bir fiyonk, sırtında parlak kahverengi kanatlar olur, iki yanından çıkan fazladan iki kolla bir elinde telefon, ötekinde çay bardağı tutar. Yüzü, saçı, makyajı ve kıyafetleri olduğu gibi kalır, giydirmeye devam edebilirsin. Aynı düğme (**Kız ol**) onu geri çevirir. Böcek hâli de kaydedilir; **Rastgele** onu bozmaz, **Baştan** kıza döndürür.
 - Mina her şeyi beğenmez. Beğenmediği bir şey seçilince kaşlarını çatar, dudağını büzer ve "salak" der. Fostır da yağmurluğu ve silindir şapkayı sevmez, tıslar.
 - Fostır arada bir çişini yapar: altında sarı bir su birikintisi yayılır, Mina da ona kızar. Birikinti birkaç saniyede kaybolur, kaydedilen fotoğrafa girmez.
 - Kombin tarayıcıda saklanır; sayfayı kapatıp açınca kaldığın yerden devam edersin.
@@ -30,6 +31,7 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - 5 kolye, 5 küpe, 3 saat ve bileklik
 - 7 taç ve şapka, 3 gözlük, 4 çanta
 - 6 arka plan: giyinme odası, kafe, Boğaz, parti, bahar, podyum
+- Böcek hâli: antenler, pembe fiyonk, sırtta kanatlar, telefon ve çay bardağı tutan fazladan iki kol
 - Fostır için 6 kıyafet (örgü kazak, kapüşonlu, tütü elbise, yağmurluk, denizci, pelerin), 5 tasma ve papyon (zilli tasma, papyon, fular, kurdele, inci kolye), 6 şapka ve taç (taç, fiyonk, bere, parti şapkası, çiçek taç, silindir şapka), 3 gözlük
 
 ## Bir şeyi değiştirmek
@@ -39,11 +41,12 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - Saç modelleri `HAIRS`, saç renkleri `HAIR_COLORS`, ruj, far ve allık renkleri `LIPS`, `SHADOWS`, `BLUSH` adıyla `doll.js` içinde.
 - Fostır'ın çizimi ve kıyafetleri `pet.js` içinde. Tüy renkleri `FUR`, sahnedeki yeri `AT`, kıyafetleri `ITEMS` adıyla duruyor.
 - Arka planlar `scenes.js` içinde.
+- Böcek hâlinin çizimi `bug.js` içinde: kanatlar `wings`, fazladan kollar ve tuttukları telefonla çay bardağı `extraArms`, antenler `antennae`, fiyonk `bow`. Böcekken söyledikleri `game.js` içindeki `SAYINGS.bugOn`, `SAYINGS.bugOff` ve `SAYINGS.bug`.
 - Oyun ilk açıldığında bebeğin üstündeki kombin `game.js` içindeki `DEFAULT`, bebeğin balonda söyledikleri `SAYINGS`. Kızınca söyledikleri `SAYINGS.salak`, Fostır'a kızınca söyledikleri `SAYINGS.pee`.
 - Mina'nın beğenmedikleri `game.js` içindeki `DISLIKES` listesinde. Her satır `'bölüm:parça': 'söyleyeceği söz'` biçiminde (örneğin `'bottom:esofman': 'Eşofmanla mı çıkayım, salak!'`). Satır ekleyip silerek neleri beğenmeyeceğini değiştirebilirsin; parçaların adları `items.js`, `doll.js` ve `nails.js` içinde.
 - Fostır'ın ne sıklıkla çişini yapacağı `game.js` içindeki `schedulePee`: ilki açılıştan 16-28 saniye sonra, sonra her 45-90 saniyede bir.
 - Oyunun adı `index.html` içinde üç yerde (`<title>`, `og:title`, `<h1>`) ve `game.js` içinde, kaydedilen fotoğrafın köşesine yazılan `Mina` ve `Giydirmece` yazılarında geçiyor. Kayıt anahtarı (`kombin-yap-v1`) oyunun eski adından kaldı; değiştirirsen herkesin kayıtlı kombini silinir.
-- Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=4` yazılarını bir artır (`?v=5` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
+- Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=5` yazılarını bir artır (`?v=6` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
 
 ## Dosyalar
 
@@ -55,9 +58,10 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 | `wardrobe.js` | Kıyafetleri vücuda oturtan çizim yardımcıları |
 | `nails.js` | Tırnaklar: oje renkleri, desenler, şekiller, yakın çekim el |
 | `items.js` | Kıyafetler, ayakkabılar, takılar, aksesuarlar |
+| `bug.js` | Böcek hâli: antenler, kanatlar, telefon ve çay bardağı tutan fazladan kollar |
 | `pet.js` | Fostır: kedinin çizimi, kıyafetleri, tasmaları, şapkaları, gözlükleri |
 | `scenes.js` | Arka planlar |
-| `game.js` | Oyun: sekmeler, seçim, renkler, rastgele kombin, konuşma balonu, Mina'nın beğenmedikleri, Fostır'ın miyavlaması ve çişi, sesler, fotoğraf kaydetme |
+| `game.js` | Oyun: sekmeler, seçim, renkler, rastgele kombin, böcek ol / kız ol, konuşma balonu, Mina'nın beğenmedikleri, Fostır'ın miyavlaması ve çişi, sesler, fotoğraf kaydetme |
 | `img/og.jpg`, `img/icon.png` | Link paylaşınca çıkan önizleme ve sekme simgesi |
 | `fonts/` | Pacifico ve Baloo 2 yazı tipleri (SIL Open Font License) |
 
