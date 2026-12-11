@@ -11,7 +11,10 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.enesthehacker.tunel.activities.MainActivity
+import io.github.enesthehacker.tunel.data.ServerRepository
+import io.github.enesthehacker.tunel.data.VpnGate
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -31,19 +34,16 @@ import java.io.File
 class AppLaunchTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    private val proxyKeys = listOf("https.proxyHost", "https.proxyPort", "http.proxyHost", "http.proxyPort")
-    private val saved = HashMap<String, String?>()
-
     @Before fun offline() {
-        // Test internete çıkmasın (sonuç ağa göre değişmesin): istekler kapalı bir
-        // porta gider ve hemen düşer; uygulama kayıtlı listeyi gösterir.
-        proxyKeys.forEach { saved[it] = System.getProperty(it) }
-        System.setProperty("https.proxyHost", "127.0.0.1"); System.setProperty("https.proxyPort", "9")
-        System.setProperty("http.proxyHost", "127.0.0.1"); System.setProperty("http.proxyPort", "9")
+        // Test internete çıkmasın (sonuç ağa göre değişmesin): bütün adresler kapalı
+        // bir yerel porta gider ve bağlantı hemen reddedilir.
+        ServerRepository.githubUrls = listOf("http://127.0.0.1:9/a.json", "http://127.0.0.1:9/b.json")
+        ServerRepository.vpnGateUrl = "http://127.0.0.1:9/api/iphone/"
     }
 
-    @After fun restore() {
-        saved.forEach { (k, v) -> if (v == null) System.clearProperty(k) else System.setProperty(k, v) }
+    @After fun online() {
+        ServerRepository.githubUrls = ServerRepository.DATA_URLS
+        ServerRepository.vpnGateUrl = VpnGate.URL
     }
 
     @Test fun opensWithSavedList() {
@@ -60,6 +60,23 @@ class AppLaunchTest {
             compose.onNodeWithText("Dokun: en hızlı sunucuyu bulup bağlanayım.").assertExists()
             compose.waitForIdle()
             scenario.onActivity { save(it.window.decorView, "acilis") }
+        }
+    }
+
+    @Test fun explainsWhyTheListIsMissing() {
+        val ctx = ApplicationProvider.getApplicationContext<Context>()
+        File(ctx.filesDir, "servers.json").delete()
+
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.waitUntil(15_000) {
+                compose.onAllNodesWithText("VPN Gate:", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("GitHub: bağlantı reddedildi", substring = true).assertExists()
+            compose.onNodeWithText("VPN Gate: bağlantı reddedildi", substring = true).assertExists()
+            compose.onNodeWithText("Tekrar dene").assertExists()
+            assertTrue(compose.onAllNodesWithText("Liste alınamadı").fetchSemanticsNodes().size >= 2) // başlık ve üst satır
+            compose.waitForIdle()
+            scenario.onActivity { save(it.window.decorView, "liste-yok") }
         }
     }
 

@@ -49,6 +49,13 @@ class ServersTest {
         assertNull(parseIsoTime("dün"))
     }
 
+    @Test fun explainsNetworkErrors() {
+        assertTrue(describe(java.net.UnknownHostException("www.vpngate.net")).contains("DNS"))
+        assertTrue(describe(java.net.SocketTimeoutException()).startsWith("zaman aşımı"))
+        assertTrue(describe(javax.net.ssl.SSLHandshakeException("reset")).startsWith("güvenli bağlantı"))
+        assertEquals("HTTP 403", describe(HttpError(403)))
+    }
+
     @Test fun formatsNumbers() {
         assertEquals("🇹🇷", flagEmoji("TR"))
         assertEquals("1 KB", bytesText(1536))

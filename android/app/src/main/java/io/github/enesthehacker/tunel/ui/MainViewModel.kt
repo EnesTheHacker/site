@@ -3,6 +3,9 @@ package io.github.enesthehacker.tunel.ui
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.viewModelScope
 import io.github.enesthehacker.tunel.data.FastestFinder
 import io.github.enesthehacker.tunel.data.Latency
@@ -32,6 +35,8 @@ data class UiState(
     val list: ServerList? = null,
     val loading: Boolean = true,
     val loadFailed: Boolean = false,
+    /** Liste alınamadıysa her kaynağın neden olmadığı (ekranda küçük yazıyla). */
+    val loadProblems: List<String> = emptyList(),
     val fromCache: Boolean = false,
     val latency: Map<String, Latency> = emptyMap(),
     val country: String? = null,
@@ -66,14 +71,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() {
         viewModelScope.launch {
             _ui.update { it.copy(loading = true) }
-            val fresh = repo.fetch()
+            val result = repo.fetch()
+            val fresh = result.list
             _ui.update {
                 when {
                     fresh != null -> it.copy(list = fresh, loading = false, loadFailed = false, fromCache = false,
+                        loadProblems = emptyList(),
                         selected = it.selected?.let { s -> fresh.servers.find { f -> f.key == s.key } })
-                    it.list != null -> it.copy(loading = false, fromCache = true,
+                    it.list != null -> it.copy(loading = false, fromCache = true, loadProblems = result.problems,
                         message = "Yeni liste alınamadı, kayıtlı liste gösteriliyor.")
-                    else -> it.copy(loading = false, loadFailed = true)
+                    else -> it.copy(loading = false, loadFailed = true, loadProblems = result.problems)
                 }
             }
         }
@@ -193,6 +200,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        /** Görünüm modelini etkinliğin kendi Application'ıyla kurar. */
+        val Factory = viewModelFactory {
+            initializer { MainViewModel(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY]!!) }
+        }
+
         const val CONNECT_TIMEOUT_MS = 25_000L
         const val MAX_ATTEMPTS = 3
     }

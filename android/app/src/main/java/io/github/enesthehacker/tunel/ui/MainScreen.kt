@@ -216,6 +216,7 @@ private fun PowerSection(ui: UiState, vpn: VpnState, onClick: () -> Unit) {
         phase == VpnState.Phase.Connected -> { title = "Bağlandı"; subtitle = "Trafiğin şifreli tünelden geçiyor. Kesmek için dokun." }
         phase == VpnState.Phase.Connecting -> { title = "Bağlanıyor"; subtitle = VpnController.describe(vpn.detail) + " İptal için dokun." }
         phase == VpnState.Phase.Failed -> { title = "Bağlanılamadı"; subtitle = "Tekrar denemek için dokun ya da listeden başka sunucu seç." }
+        ui.list == null && ui.loadFailed && !ui.loading -> { title = "Liste alınamadı"; subtitle = "Aşağıda nedenini görebilir, tekrar deneyebilirsin." }
         ui.list == null -> { title = "Sunucular yükleniyor"; subtitle = "Ücretsiz sunucu listesi alınıyor…" }
         else -> { title = "Bağlı değil"; subtitle = if (ui.selected == null) "Dokun: en hızlı sunucuyu bulup bağlanayım." else "Dokun: seçili sunucuya bağlan." }
     }
@@ -442,12 +443,18 @@ private fun EmptyState(ui: UiState, onRetry: () -> Unit) {
             .border(1.dp, Palette.Line2, RoundedCornerShape(18.dp)).padding(20.dp),
     ) {
         Text(
-            if (ui.loadFailed) "Sunucu listesi alınamadı. İnternet bağlantını kontrol edip tekrar dene." else "Sunucu listesi yükleniyor…",
+            if (ui.loadFailed) "Sunucu listesi alınamadı." else "Sunucu listesi yükleniyor…",
             color = Palette.Muted, textAlign = TextAlign.Center,
         )
+        if (ui.loadFailed && ui.loadProblems.isNotEmpty()) {
+            Spacer(Modifier.height(8.dp))
+            Text(ui.loadProblems.joinToString("\n"), fontSize = 12.sp, color = Palette.Dim, textAlign = TextAlign.Center)
+        }
         if (ui.loadFailed) {
             Spacer(Modifier.height(10.dp))
-            OutlinedButton(onClick = onRetry) { Text("Tekrar dene", color = Palette.Text) }
+            OutlinedButton(onClick = onRetry, enabled = !ui.loading) {
+                Text(if (ui.loading) "Deneniyor…" else "Tekrar dene", color = Palette.Text)
+            }
         }
     }
 }

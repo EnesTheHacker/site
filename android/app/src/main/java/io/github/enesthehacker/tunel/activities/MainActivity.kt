@@ -21,7 +21,7 @@ import io.github.enesthehacker.tunel.vpn.VpnController
  * böyle: OpenVPN motoru bildirime dokununca bu adı açar.
  */
 class MainActivity : ComponentActivity() {
-    private val vm: MainViewModel by viewModels()
+    private val vm: MainViewModel by viewModels { MainViewModel.Factory }
 
     private val vpnPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         if (r.resultCode == RESULT_OK) vm.connect(this)
