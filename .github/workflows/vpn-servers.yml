@@ -1,0 +1,46 @@
+# Tünel VPN'in sunucu listesini VPN Gate'ten alır ve vpn-data dalına yazar.
+# Uygulama listeyi oradan okur:
+#   https://raw.githubusercontent.com/EnesTheHacker/site/vpn-data/servers.json
+# Elle çalıştırmak için: GitHub → Actions → "VPN sunucu listesi" → Run workflow.
+name: VPN sunucu listesi
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'   # 2 saatte bir
+  workflow_dispatch:
+  push:
+    paths:
+      - 'vpn/tools/**'
+      - '.github/workflows/vpn-servers.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vpn-servers
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Listeyi indir ve temizle
+        run: node vpn/tools/fetch-servers.mjs out/servers.json
+
+      # Başka dallarda sadece deneme yapılır; liste yalnızca main'den yayınlanır.
+      - name: vpn-data dalına yaz
+        if: github.ref == 'refs/heads/main'
+        working-directory: out
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q -b vpn-data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          printf '# VPN sunucu listesi\n\nBu dal otomatik yazılır, elle değiştirme. Ayrıntı: main dalındaki vpn/README.md\n' > README.md
+          git add servers.json README.md
+          git commit -q -m "VPN sunucu listesi: $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vpn-data

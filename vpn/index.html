@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tünel VPN</title>
+<meta name="description" content="Ücretsiz ve hızlı VPN sunucuları. Senin internetinden en hızlısını bul, profili indir, OpenVPN Connect ile bağlan.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070d16">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tünel VPN">
+<meta property="og:description" content="Ücretsiz ve hızlı VPN sunucuları. En hızlısını bul, tek dokunuşla bağlan.">
+<meta property="og:image" content="https://enesthehacker.github.io/site/vpn/img/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tünel">
+<link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+<link rel="preload" href="fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M6 11H5v9h14v-9h-1"/></symbol>
+  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4.5 17a8 8 0 1 1 15 0M12 14l4-5"/><circle cx="12" cy="14.5" r="1.4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.8c1.9.6 3.1 2.2 3.5 4.7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7m0 0-2.8-2.8M12 14l2.8-2.8"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M3.5 15.5a8.5 8.5 0 1 1 17 0"/><path d="M12 15.5 8 10"/><circle cx="12" cy="15.5" r="1.4"/><path d="M6 19.5h12"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 4.5 5.6v5.6c0 4.7 3.2 8.4 7.5 10 4.3-1.6 7.5-5.3 7.5-10V5.6z"/><path d="m8.8 12 2.2 2.2 4.4-4.4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.3v.2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Tünel VPN">
+      <img src="img/icon.svg" alt="" width="34" height="34">
+      <span class="brand-name">Tünel<small>VPN</small></span>
+    </a>
+    <p class="status" id="status" aria-live="polite">Liste yükleniyor…</p>
+    <button id="btnInstall" class="icon-btn" type="button" title="Uygulamayı yükle" hidden>
+      <svg aria-hidden="true"><use href="#i-install"/></svg><span>Yükle</span>
+    </button>
+    <button id="btnRefresh" class="icon-btn" type="button" title="Listeyi yenile" aria-label="Listeyi yenile">
+      <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero" id="hero" data-state="loading" aria-labelledby="heroTitle">
+      <div class="orb">
+        <button id="btnFind" class="power" type="button" aria-describedby="heroText" disabled>
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="54"/>
+            <circle class="ring-fg" id="ring" cx="60" cy="60" r="54" pathLength="100"/>
+          </svg>
+          <svg class="power-ic ic-bolt" aria-hidden="true"><use href="#i-bolt"/></svg>
+          <svg class="power-ic ic-check" aria-hidden="true"><use href="#i-check"/></svg>
+          <span class="power-count" id="powerCount" aria-hidden="true"></span>
+          <span class="sr-only" id="powerLabel">En hızlı sunucuyu bul</span>
+        </button>
+      </div>
+      <h1 id="heroTitle">En hızlı sunucuyu bul</h1>
+      <p id="heroText" class="hero-text">Dokun; senin internetinden sunuculara bağlanma süresini ölçüp en hızlısını seçeyim.</p>
+
+      <div id="result" class="result" hidden>
+        <div class="best" id="best"></div>
+        <div class="actions">
+          <button id="btnBestDl" class="btn primary" type="button">
+            <svg aria-hidden="true"><use href="#i-down"/></svg>Profili indir
+          </button>
+          <button id="btnBestShare" class="btn" type="button" hidden>
+            <svg aria-hidden="true"><use href="#i-share"/></svg>OpenVPN'de aç
+          </button>
+        </div>
+        <div class="alts" id="alts" hidden>
+          <p class="alts-title">Diğer hızlı seçenekler</p>
+          <ul class="servers compact" id="altList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="how card" aria-labelledby="howTitle">
+      <details id="how" open>
+        <summary><h2 id="howTitle">Nasıl bağlanırım?</h2><span class="sum-hint">3 adım</span></summary>
+        <ol class="steps">
+          <li>
+            <b>OpenVPN Connect'i kur.</b> Ücretsiz, reklamsız; tüneli o kuruyor.
+            <div class="stores" id="stores">
+              <a class="store" data-os="android" href="https://play.google.com/store/apps/details?id=net.openvpn.openvpn" target="_blank" rel="noopener">Android</a>
+              <a class="store" data-os="ios" href="https://apps.apple.com/app/openvpn-connect/id590379981" target="_blank" rel="noopener">iPhone / iPad</a>
+              <a class="store" data-os="desktop" href="https://openvpn.net/client/" target="_blank" rel="noopener">Windows / Mac</a>
+            </div>
+          </li>
+          <li><b>Bir sunucu seç ve profilini indir.</b> Yukarıdaki düğme en hızlısını bulur; aşağıdaki listeden ülke de seçebilirsin.</li>
+          <li>
+            <b>Profili OpenVPN Connect'te aç ve bağlan.</b>
+            <span class="os-tip" data-os="android">İndirilen <code>.ovpn</code> dosyasına dokun ya da uygulamada <i>+</i> → <i>Upload File</i> ile seç, sonra <i>Connect</i>.</span>
+            <span class="os-tip" data-os="ios"><i>OpenVPN'de aç</i>'a dokun ya da Dosyalar'daki <code>.ovpn</code> dosyasını paylaş → <i>OpenVPN</i>. Uygulamada <i>Add</i>, sonra bağlan.</span>
+            <span class="os-tip" data-os="desktop">Uygulamada <i>+</i> → <i>Upload File</i>'a indirdiğin dosyayı sürükle, sonra <i>Connect</i>.</span>
+            <span class="os-tip" data-os="linux">Terminalde: <code>sudo openvpn --config dosya.ovpn --data-ciphers AES-128-CBC:AES-256-GCM</code></span>
+          </li>
+        </ol>
+        <p class="tip"><svg aria-hidden="true"><use href="#i-alert"/></svg><span>Kullanıcı adı ve şifre sorarsa ikisine de <code>vpn</code> yaz. Bağlanmazsa başka sunucu dene; olmazsa OpenVPN Connect ayarlarında <i>Security Level</i>'ı <i>Legacy</i> yap.</span></p>
+      </details>
+    </section>
+
+    <section class="list" aria-labelledby="listTitle">
+      <div class="list-head">
+        <h2 id="listTitle">Sunucular <span class="count" id="count"></span></h2>
+        <label class="sort">
+          <span class="sr-only">Sırala</span>
+          <select id="sort">
+            <option value="score">Önerilen</option>
+            <option value="speed">En hızlı hat</option>
+            <option value="sess">En boş</option>
+            <option value="lat">En düşük gecikme</option>
+          </select>
+        </label>
+      </div>
+      <div class="chips" id="chips" role="radiogroup" aria-label="Ülke"></div>
+      <button id="btnTest" class="btn ghost wide" type="button" disabled>
+        <svg aria-hidden="true"><use href="#i-gauge"/></svg><span id="btnTestText">Bu listedeki gecikmeleri ölç</span>
+      </button>
+      <ul class="servers" id="servers" aria-live="polite"></ul>
+      <div class="empty" id="empty" hidden></div>
+      <button id="btnMore" class="btn ghost wide" type="button" hidden>Daha fazla göster</button>
+    </section>
+
+    <section class="notes card" aria-labelledby="notesTitle">
+      <h2 id="notesTitle"><svg aria-hidden="true"><use href="#i-shield"/></svg>Bilmen gerekenler</h2>
+      <ul>
+        <li>Sunucular <b>VPN Gate</b> gönüllülerine ait: ücretsiz, üyeliksiz, sınırsız. Engelli siteleri açmak için birebir; ama gizlilik aracı değil, bağlantı kayıtları (IP ve saat) 2 hafta tutuluyor.</li>
+        <li>Sunucuyu çalıştıran kişi trafiğini görebilir. Şifre ve kart bilgisini sadece adres çubuğunda kilit olan (https) sitelere gir.</li>
+        <li>Gecikme senin cihazından ölçülür. Hat hızı sunucunun toplam hızıdır; içerideki kişi sayısı arttıkça sana düşen pay azalır.</li>
+        <li class="ios-only">iPhone'da uygulama gibi kullanmak için: Safari'de <i>Paylaş</i> → <i>Ana Ekrana Ekle</i>.</li>
+        <li>Tek dokunuşla bağlanan hazır ücretsiz seçenekler de var: <a href="https://one.one.one.one/" target="_blank" rel="noopener">Cloudflare 1.1.1.1 (WARP)</a> ve <a href="https://protonvpn.com/free-vpn" target="_blank" rel="noopener">Proton VPN Free</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Sunucu listesi <a href="https://www.vpngate.net/" target="_blank" rel="noopener">VPN Gate</a>'ten (Tsukuba Üniversitesi akademik projesi) 2 saatte bir alınır. <span id="footUpdated"></span></p>
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
