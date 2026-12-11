@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Gazla! · Boyes vs Hasan Gardaş</title>
+<meta name="description" content="Boyes'un beyaz Mazda'sı ile Hasan Gardaş'ın kara Alfa'sı Düzce'den Ankara'ya kapışıyor. Tek kişilik ya da aynı ekranda iki kişilik araba yarışı.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0f1a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gazla! · Boyes vs Hasan Gardaş">
+<meta property="og:description" content="Beyaz Mazda mı, kara Alfa mı? Düzce → Bolu Dağı → Ankara. Aynı ekranda iki kişi kapışın!">
+<meta property="og:image" content="https://enesthehacker.github.io/site/yaris/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preload" href="fonts/russo-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="loading">
+<canvas id="game" aria-label="Yarış ekranı"></canvas>
+<div id="safe" aria-hidden="true"></div>
+<div id="pads"></div>
+
+<button id="pauseBtn" class="round-btn" type="button" aria-label="Duraklat" title="Duraklat (P / Esc)">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+</button>
+
+<!-- yükleniyor -->
+<section id="loading" class="screen on">
+  <div class="logo small"><span>GAZLA!</span></div>
+  <div class="load-bar"><i id="loadBar"></i></div>
+  <p class="load-text">Yol yapılıyor…</p>
+</section>
+
+<!-- ana menü -->
+<section id="menu" class="screen">
+  <div class="menu-shade"></div>
+  <div class="menu-box">
+    <div class="logo"><span>GAZLA!</span></div>
+    <div class="matchup">
+      <span class="who boyes"><img src="img/face-boyes.webp" alt="">BOYES</span>
+      <span class="vs-mini">VS</span>
+      <span class="who hasan"><img src="img/face-hasan.webp" alt="">HASAN GARDAŞ</span>
+    </div>
+    <p class="tagline">Beyaz Mazda mı, kara Alfa mı? Düzce'den Ankara'ya kim önce varacak?</p>
+    <div class="menu-btns">
+      <button id="btn1p" class="btn big" type="button"><b>TEK KİŞİLİK</b><small>Rakibi bilgisayar sürer</small></button>
+      <button id="btn2p" class="btn big alt" type="button"><b>İKİ KİŞİLİK</b><small>Aynı ekranda kafa kafaya</small></button>
+    </div>
+    <div class="menu-row">
+      <button id="btnHelp" class="btn small" type="button">NASIL OYNANIR?</button>
+      <button id="btnSfx" class="btn small tog" type="button" aria-pressed="true">SES: AÇIK</button>
+      <button id="btnMusic" class="btn small tog" type="button" aria-pressed="true">MÜZİK: AÇIK</button>
+      <button id="btnFull" class="btn small" type="button" hidden>TAM EKRAN</button>
+    </div>
+    <div id="tally" class="tally"></div>
+  </div>
+</section>
+
+<!-- yarış ayarları -->
+<section id="setup" class="screen">
+  <div class="setup-box">
+    <h2 id="setupTitle">TEK KİŞİLİK</h2>
+    <p id="setupHint" class="setup-hint">Kiminle süreceksin?</p>
+    <div class="cards">
+      <button class="card boyes" data-id="boyes" type="button">
+        <span class="card-tag"></span>
+        <img class="card-car" src="img/mazda.webp" alt="">
+        <img class="card-bust" src="img/boyes.webp" alt="">
+        <span class="card-info">
+          <b>BOYES</b>
+          <span class="card-car-name">Beyaz Mazda 323 · <i>81 EU 323</i></span>
+          <span class="stats" data-car="mazda"></span>
+        </span>
+      </button>
+      <button id="btnSwap" class="swap" type="button" aria-label="Yer değiştir" title="Yer değiştir">⇄</button>
+      <button class="card hasan" data-id="hasan" type="button">
+        <span class="card-tag"></span>
+        <img class="card-car" src="img/alfa.webp" alt="">
+        <img class="card-bust" src="img/hasan.webp" alt="">
+        <span class="card-info">
+          <b>HASAN GARDAŞ</b>
+          <span class="card-car-name">Kara Alfa Romeo 156 · <i>06 BIP 063</i></span>
+          <span class="stats" data-car="alfa"></span>
+        </span>
+      </button>
+    </div>
+    <div class="opts">
+      <div class="opt">
+        <span class="opt-label">YOL</span>
+        <div class="seg" data-opt="route">
+          <button type="button" data-v="kisa"><b>KISA</b><small>Düzce → Bolu · ~1 dk</small></button>
+          <button type="button" data-v="uzun"><b>UZUN</b><small>Düzce → Ankara · ~2 dk</small></button>
+        </div>
+      </div>
+      <div class="opt">
+        <span class="opt-label">SAAT</span>
+        <div class="seg" data-opt="light">
+          <button type="button" data-v="gunduz"><b>GÜNDÜZ</b></button>
+          <button type="button" data-v="aksam"><b>AKŞAM</b></button>
+          <button type="button" data-v="gece"><b>GECE</b></button>
+        </div>
+      </div>
+      <div class="opt only-1p">
+        <span class="opt-label">RAKİP</span>
+        <div class="seg" data-opt="diff">
+          <button type="button" data-v="kolay"><b>KOLAY</b></button>
+          <button type="button" data-v="normal"><b>NORMAL</b></button>
+          <button type="button" data-v="zor"><b>ZOR</b></button>
+        </div>
+      </div>
+    </div>
+    <div class="setup-btns">
+      <button id="btnBack" class="btn small ghost" type="button">← GERİ</button>
+      <button id="btnGo" class="btn big go" type="button"><b>YARIŞ!</b></button>
+    </div>
+  </div>
+</section>
+
+<!-- VS ekranı -->
+<section id="vs" class="screen" aria-live="polite">
+  <div class="vs-half left">
+    <img class="vs-car" alt="">
+    <img class="vs-bust" alt="">
+    <div class="vs-text"><b class="vs-name"></b><span class="vs-sub"></span></div>
+    <div class="bubble"></div>
+  </div>
+  <div class="vs-half right">
+    <img class="vs-car" alt="">
+    <img class="vs-bust" alt="">
+    <div class="vs-text"><b class="vs-name"></b><span class="vs-sub"></span></div>
+    <div class="bubble"></div>
+  </div>
+  <div class="vs-mark">VS</div>
+  <div class="vs-info"></div>
+  <div class="vs-skip">Geçmek için dokun</div>
+</section>
+
+<!-- yarış ekranı (göstergeler kanvasa çiziliyor) -->
+<section id="race" class="screen"></section>
+
+<!-- duraklatma -->
+<div id="pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="panel">
+    <h2 id="pauseTitle">MOLA</h2>
+    <p class="panel-sub">Çay içip geliyoruz…</p>
+    <button id="btnResume" class="btn big" type="button"><b>DEVAM</b></button>
+    <button id="btnRestart" class="btn small" type="button">BAŞTAN BAŞLA</button>
+    <div class="menu-row">
+      <button class="btn small tog" data-tog="sfx" type="button">SES: AÇIK</button>
+      <button class="btn small tog" data-tog="music" type="button">MÜZİK: AÇIK</button>
+    </div>
+    <button id="btnQuit" class="btn small ghost" type="button">ANA MENÜ</button>
+  </div>
+</div>
+
+<!-- sonuç -->
+<div id="results" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+  <div class="res-box">
+    <div class="res-hero">
+      <img id="resBust" alt="">
+      <div class="res-head">
+        <span id="resKicker" class="res-kicker"></span>
+        <h2 id="resTitle"></h2>
+        <p id="resQuote" class="res-quote"></p>
+        <span id="resGap" class="res-gap"></span>
+      </div>
+    </div>
+    <table class="res-table">
+      <thead><tr><th></th><th id="resA"></th><th id="resB"></th></tr></thead>
+      <tbody id="resRows"></tbody>
+    </table>
+    <div id="resTally" class="tally"></div>
+    <div id="resBest" class="res-best"></div>
+    <div class="res-btns">
+      <button id="btnAgain" class="btn big" type="button"><b>RÖVANŞ!</b></button>
+      <button id="btnShare" class="btn small" type="button">PAYLAŞ</button>
+      <button id="btnMenu" class="btn small ghost" type="button">ANA MENÜ</button>
+    </div>
+  </div>
+</div>
+
+<!-- nasıl oynanır -->
+<div id="help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="panel wide">
+    <h2 id="helpTitle">NASIL OYNANIR?</h2>
+    <div class="help-grid">
+      <div>
+        <h3>Klavye · tek kişi</h3>
+        <p><kbd>←</kbd><kbd>→</kbd> ya da <kbd>A</kbd><kbd>D</kbd> direksiyon<br><kbd>↑</kbd> / <kbd>W</kbd> gaz, <kbd>↓</kbd> / <kbd>S</kbd> fren<br><kbd>Boşluk</kbd> nitro, <kbd>H</kbd> korna<br><kbd>P</kbd> / <kbd>Esc</kbd> mola, <kbd>M</kbd> ses</p>
+      </div>
+      <div>
+        <h3>Klavye · iki kişi</h3>
+        <p><b>Sol oyuncu:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, nitro <kbd>Boşluk</kbd>, korna <kbd>Q</kbd><br><b>Sağ oyuncu:</b> oklar, nitro <kbd>Enter</kbd>, korna <kbd>Sağ Ctrl</kbd></p>
+      </div>
+      <div>
+        <h3>Dokunmatik</h3>
+        <p><b>◀ ▶</b> direksiyon, gaz kendiliğinden basılı. <b>FREN</b> ve <b>NİTRO</b> sağ altta.<br>İki kişi: telefonu ya da tableti masaya dik koyun, karşılıklı oturun. Üstteki ekran ters döner.</p>
+      </div>
+      <div>
+        <h3>Oyun kolu</h3>
+        <p>Sol çubuk direksiyon, <b>RT</b> gaz, <b>LT</b> fren, <b>X</b> / <b>RB</b> nitro, <b>Y</b> korna. İki kol takılıysa ikinci kol sağdaki oyuncu.</p>
+      </div>
+    </div>
+    <h3>Taktikler</h3>
+    <ul class="tips">
+      <li><b>Süper kalkış:</b> yeşil yandığı an nitroya bas. Erken basarsan motor boğulur.</li>
+      <li><b>Makas:</b> arabaların yanından sıyırarak geç, nitro dolar. Art arda makas daha çok doldurur.</li>
+      <li><b>Çekiş:</b> rakibin tam arkasına gir, rüzgârını kullan: hız ve nitro kazanırsın.</li>
+      <li><b>Korna:</b> önündeki araç müsaitse sağa ya da sola çekip yol verir.</li>
+      <li><b>Kar:</b> Bolu Dağı'nda yol kaygan, sert virajlarda gazı biraz kes.</li>
+      <li><b>Arabalar farklı:</b> Mazda yolu daha iyi tutar, nitrosu çabuk dolar. Alfa'nın son hızı daha yüksek.</li>
+    </ul>
+    <button id="btnHelpClose" class="btn big" type="button"><b>TAMAM</b></button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/track.js"></script>
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
