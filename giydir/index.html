@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kombin Yap! — Giydirme oyunu</title>
-<meta name="description" content="Saçını, makyajını, ojesini, kıyafetini, takılarını ve arka planı seç; kombinini yap, fotoğrafını kaydet.">
+<meta name="description" content="Saçını, makyajını, ojesini, kıyafetini, takılarını ve arka planı seç, kedisi Fostır'ı da giydir; kombinini yap, fotoğrafını kaydet.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffd3e6">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kombin Yap!">
-<meta property="og:description" content="Giydirme oyunu: saç, makyaj, oje, kıyafet, takı ve arka plan seç, kombinini kaydet.">
+<meta property="og:description" content="Giydirme oyunu: saç, makyaj, oje, kıyafet, takı ve arka plan seç, kedi Fostır'ı da giydir, kombinini kaydet.">
 <meta property="og:image" content="https://enesthehacker.github.io/site/giydir/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -50,7 +50,8 @@
     </header>
 
     <div id="bubble" class="bubble" aria-live="polite" hidden><span id="bubbleText"></span></div>
-    <div id="nailView" class="nail-view" aria-hidden="true" hidden><svg id="nailSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="petBubble" class="bubble pet-bubble" aria-hidden="true" hidden><span id="petBubbleText"></span></div>
+    <div id="zoomView" class="zoom-view" aria-hidden="true" hidden><svg id="zoomSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="fx" class="fx" aria-hidden="true"></div>
   </main>
 
@@ -78,6 +79,7 @@
 <script src="nails.js"></script>
 <script src="wardrobe.js"></script>
 <script src="items.js"></script>
+<script src="pet.js"></script>
 <script src="scenes.js"></script>
 <script src="game.js"></script>
 </body>

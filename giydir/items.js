@@ -1088,6 +1088,7 @@
       L('top', 'sleeves'), L('dress', 'sleeves'), L('jacket', 'sleeves'), L('wrist', 'main'),
       hair.front(ctx, H),
       L('earrings', 'main'), L('glasses', 'main'), L('hat', 'main'), every('front'),
+      look.pet && D.renderPet ? D.renderPet(ctx, look) : '', // Fostır, bebeğin yanında
     ];
     return { defs: ctx.defs(), body: out.join('') };
   }

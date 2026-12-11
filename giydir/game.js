@@ -16,6 +16,8 @@
     top: 'orgu', bottom: 'kot', dress: null, jacket: null, shoes: 'bot',
     necklace: 'altin', earrings: null, wrist: 'saat', hat: null, glasses: null, bag: null,
     bg: 'oda', colors: {},
+    // Fostır, bebeğin kedisi: yanında oturur, kıyafeti yok
+    pet: 'fostir', petTop: null, petNeck: null, petHat: null, petGlasses: null,
   };
   const PALETTE = [
     ['Beyaz', '#fbf8f3'], ['Krem', '#f1e4cf'], ['Bej', '#d8b894'], ['Kahve', '#7b5137'], ['Siyah', '#26232a'], ['Gri', '#a3a1ab'],
@@ -34,6 +36,7 @@
     ayakkabi: '<path d="M2.8 17.4c4.2 0 6.4-5.8 8.4-9.8 1.4 3 4 5.8 10 6.8v3H14l-1.2-2-1.2 2H2.8zM5 17.4v3"/>',
     taki: '<path d="M5.6 3.2c0 6 2.8 8.8 6.4 8.8s6.4-2.8 6.4-8.8"/><path d="M12 12l-3 4 3 5 3-5z"/>',
     aksesuar: '<path d="M3 18.2l1.2-11 4.8 4.8L12 5l3 7 4.8-4.8 1.2 11z"/><circle cx="12" cy="14.6" r="1.2"/>',
+    fostir: '<path d="M4.6 20.2c-1.4-1.5-2-3.4-1.8-5.6l.8-10.6 4.8 3.9a9.8 9.8 0 0 1 7.2 0l4.8-3.9.8 10.6c.2 2.2-.4 4.1-1.8 5.6-1.8 1.6-4.4 2.2-7.4 2.2s-5.6-.6-7.4-2.2z"/><path d="M8.7 13.2v.5M15.3 13.2v.5M10.9 16.3h2.2L12 17.5z"/>',
     arka: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 16.4l5-5 4.2 4.2 3-3 5.8 5.8"/><circle cx="16" cy="8.8" r="1.8"/>',
   };
   const TABS = [
@@ -47,6 +50,7 @@
     { id: 'ayakkabi', name: 'Ayakkabı', groups: [{ key: 'shoes', kind: 'item' }] },
     { id: 'taki', name: 'Takı', groups: [{ key: 'necklace', label: 'Kolye', kind: 'item' }, { key: 'earrings', label: 'Küpe', kind: 'item' }, { key: 'wrist', label: 'Saat ve bileklik', kind: 'item' }] },
     { id: 'aksesuar', name: 'Aksesuar', groups: [{ key: 'hat', label: 'Taç ve şapka', kind: 'item' }, { key: 'glasses', label: 'Gözlük', kind: 'item' }, { key: 'bag', label: 'Çanta', kind: 'item' }] },
+    { id: 'fostir', name: 'Fostır', groups: [{ key: 'pet', label: 'Fostır', kind: 'item' }, { key: 'petTop', label: 'Kıyafet', kind: 'item' }, { key: 'petNeck', label: 'Tasma ve papyon', kind: 'item' }, { key: 'petHat', label: 'Şapka ve taç', kind: 'item' }, { key: 'petGlasses', label: 'Gözlük', kind: 'item' }] },
     { id: 'arka', name: 'Arka plan', groups: [{ key: 'bg', kind: 'scene' }] },
   ];
   const SAYINGS = {
@@ -56,7 +60,9 @@
     photo: ['Gülümse!', 'Çek çek!', 'Profil fotoğrafı olur bu!'],
     reset: ['İlk hâlime döndüm!', 'Klasik ben!'],
     nails: ['Ojem çok güzel oldu!', 'Manikür tamam!', 'Tırnaklarım ışıl ışıl!', 'Bu desene bayıldım!', 'Tırnaklarıma bak!'],
+    pet: ['Fostır çok tatlı oldu!', 'Fostır\'a çok yakıştı!', 'Kedim benden şık!', 'Fostır poz veriyor!', 'Ne tatlı şey bu!', 'Fostır\'la kombin olduk!'],
   };
+  const MEOWS = ['Miyav!', 'Miyav miyav!', 'Mırrr…', 'Miyaaav!', 'Prrr!'];
 
   // ---------- durum ----------
   let look = load();
@@ -75,7 +81,7 @@
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function sanitize(l) {
-    for (const cat of D.CATS) if (l[cat] && !D.find(cat, l[cat])) l[cat] = null;
+    for (const cat of D.CATS.concat(D.PET_CATS)) if (l[cat] && !D.find(cat, l[cat])) l[cat] = null;
     if (!D.HAIRS[l.hair]) l.hair = DEFAULT.hair;
     if (!D.HAIR_COLORS[l.hairColor]) l.hairColor = DEFAULT.hairColor;
     if (!D.LIPS[l.lip]) l.lip = DEFAULT.lip;
@@ -94,6 +100,7 @@
 
   // ---------- sahne ----------
   const stage = $('#stage'), bgG = $('#bg'), dollG = $('#doll');
+  D.PET_MOTION = !reduceMotion; // kuyruk sallama, göz kırpma
   const CONTENT = { x0: 40, x1: 460, y0: 16, y1: 1004 };
   function fit() {
     const r = stage.getBoundingClientRect();
@@ -111,17 +118,20 @@
     if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
     const r = D.render(look, 'dl');
     dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
-    drawNails();
+    drawZoom();
   }
 
-  // ---------- tırnak sekmesinde büyük el ----------
-  const nailView = $('#nailView'), nailSvg = $('#nailSvg');
+  // ---------- yakın görünüm: tırnak sekmesinde büyük el, Fostır sekmesinde büyük Fostır ----------
+  const zoomView = $('#zoomView'), zoomSvg = $('#zoomSvg');
   const NAIL_KEYS = new Set(['nail', 'nail2', 'nailArt', 'nailShape']);
-  function drawNails() {
-    if (nailView.hidden) return;
-    const r = D.nailHand(D.nailSpec(look), 'nv');
-    nailSvg.setAttribute('viewBox', r.viewBox);
-    nailSvg.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
+  const PET_KEYS = new Set(D.PET_CATS);
+  function drawZoom() {
+    const kind = tab === 'tirnak' ? 'nail' : tab === 'fostir' && look.pet ? 'pet' : '';
+    zoomView.hidden = !kind;
+    if (!kind) { zoomSvg.innerHTML = ''; return; }
+    const r = kind === 'nail' ? D.nailHand(D.nailSpec(look), 'zv') : D.petCard(look, 'zv');
+    zoomSvg.setAttribute('viewBox', r.viewBox);
+    zoomSvg.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
   }
   // desen seçiliyken desen rengi ojeyle aynıysa desen görünmez: başka renge geç
   function fixAccent() {
@@ -158,6 +168,7 @@
   // küpe ve bileklik iki yanda olduğu için tek tarafı göster
   const CROP = { earrings: '160 196 50 50', wrist: '108 520 64 64' };
   function itemThumb(cat, item) {
+    if (PET_KEYS.has(cat)) { const p = D.renderPetItem(cat, item, D.colorOf(look, cat, item), 't' + (uid++)); return svgEl(p.viewBox, '<defs>' + p.defs + '</defs>' + p.body); }
     const r = D.renderItem(cat, item, D.colorOf(look, cat, item), 't' + (uid++));
     return svgEl(CROP[cat] || null, '<defs>' + r.defs + '</defs><g class="' + (CROP[cat] ? '' : 'fitme') + '">' + r.body + '</g>');
   }
@@ -207,8 +218,7 @@
       if (on && user) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
     }
     pane.setAttribute('aria-labelledby', 'tab-' + id);
-    nailView.hidden = id !== 'tirnak';
-    drawNails();
+    drawZoom();
     renderPane();
     pane.scrollTop = 0;
   }
@@ -338,7 +348,7 @@
   }
 
   // ---------- seçim ----------
-  const OPTIONAL = new Set(D.CATS);
+  const OPTIONAL = new Set(D.CATS.concat(D.PET_CATS));
   function choose(key, id, btn) {
     const was = look[key];
     if (OPTIONAL.has(key) && was === id && id) id = null; // aynı parçaya tekrar basınca çıkar
@@ -354,6 +364,7 @@
       if (!look[other] && memory[other]) look[other] = memory[other];
     }
     look[key] = id;
+    if (PET_KEYS.has(key) && key !== 'pet' && id && !look.pet) look.pet = 'fostir'; // kıyafet seçilince Fostır gelir
     if (key === 'nail' || key === 'nailArt') fixAccent();
     if ((key === 'hairColor' && tab === 'sac') || NAIL_KEYS.has(key)) {
       // küçük resimler yeni renkle çizilsin; kaydırma yeri korunur
@@ -363,6 +374,7 @@
     sfx(id ? 'pick' : 'off');
     sparkle(btn);
     if (NAIL_KEYS.has(key)) { if (chance(0.35)) say(pick(SAYINGS.nails)); }
+    else if (PET_KEYS.has(key)) { if (id && chance(0.4)) { meow(); petSay(pick(MEOWS)); } else if (id && chance(0.35)) say(pick(SAYINGS.pet)); }
     else if (id && chance(0.28)) say(pick(SAYINGS.nice));
   }
   function recolor(cat, hex) {
@@ -401,6 +413,9 @@
     l.glasses = chance(0.18) ? pick(ids('glasses')) : null;
     l.bag = chance(0.35) ? pick(ids('bag')) : null; if (l.bag) rc('bag', l.bag);
     l.bg = chance(0.5) ? pick(Object.keys(D.SCENES)) : look.bg;
+    // Fostır yerinde kalır (gizlendiyse gizli), kıyafeti karışır
+    l.pet = look.pet;
+    for (const [cat, p] of [['petTop', 0.5], ['petNeck', 0.55], ['petHat', 0.45], ['petGlasses', 0.15]]) { l[cat] = chance(p) ? pick(ids(cat)) : null; if (l[cat]) rc(cat, l[cat]); }
     return l;
   }
   $('#btnRandom').addEventListener('click', () => {
@@ -440,6 +455,73 @@
     y = Math.max(y, Math.min(crown.y - wrap.top, 64));
     bubble.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
   }
+
+  // ---------- Fostır: balon, kalpler, dokununca miyav ----------
+  const petBubble = $('#petBubble'), petBubbleText = $('#petBubbleText');
+  let petTimer = 0;
+  function petSay(text) {
+    if (!look.pet) return;
+    petBubbleText.textContent = text;
+    petBubble.hidden = false;
+    petBubble.style.animation = 'none'; void petBubble.offsetWidth; petBubble.style.animation = '';
+    placePetBubble();
+    clearTimeout(petTimer);
+    petTimer = setTimeout(() => { petBubble.hidden = true; }, 1800);
+  }
+  function placePetBubble() {
+    const m = stage.getScreenCTM(), wrap = stage.parentNode.getBoundingClientRect();
+    if (!m) return;
+    const p = stage.createSVGPoint(); p.x = D.PET_AT.x + 8; p.y = D.PET_AT.y - 236;
+    const q = p.matrixTransform(m);
+    const bw = petBubble.offsetWidth, bh = petBubble.offsetHeight;
+    const x = Math.max(6, Math.min(q.x - wrap.left - 20, wrap.width - 6 - bw)), y = q.y - wrap.top - bh - 12;
+    petBubble.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+  }
+  const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.4-4.5-9.5-9.1C1.1 8.7 3.1 5 6.7 5c2.2 0 3.7 1.2 5.3 3.2C13.6 6.2 15.1 5 17.3 5c3.6 0 5.6 3.7 4.2 6.9C19.4 16.5 12 21 12 21z"/></svg>';
+  function hearts(n) {
+    if (reduceMotion) return;
+    const m = stage.getScreenCTM(), wrap = stage.parentNode.getBoundingClientRect();
+    if (!m) return;
+    for (let i = 0; i < n; i++) {
+      const p = stage.createSVGPoint();
+      p.x = D.PET_AT.x - 60 + Math.random() * 120; p.y = D.PET_AT.y - 250 + Math.random() * 100;
+      const q = p.matrixTransform(m);
+      const s = document.createElement('i');
+      s.className = 'spark'; s.innerHTML = HEART;
+      s.style.left = (q.x - wrap.left) + 'px'; s.style.top = (q.y - wrap.top) + 'px';
+      s.style.animationDelay = (i * 80) + 'ms';
+      s.style.color = pick(['#ff7eb3', '#ff9cc5', '#f2508f', '#ffc2da']);
+      fx.appendChild(s);
+      setTimeout(() => s.remove(), 1100 + i * 80);
+    }
+  }
+  function meow() {
+    if (!sound) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, up = 0.9 + Math.random() * 0.25;
+    const o = a.createOscillator(), bp = a.createBiquadFilter(), g = a.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(520 * up, t);
+    o.frequency.linearRampToValueAtTime(790 * up, t + 0.16);
+    o.frequency.linearRampToValueAtTime(700 * up, t + 0.3);
+    o.frequency.exponentialRampToValueAtTime(430 * up, t + 0.56);
+    bp.type = 'bandpass'; bp.Q.value = 2.4;
+    bp.frequency.setValueAtTime(2300, t);
+    bp.frequency.linearRampToValueAtTime(1500, t + 0.25);
+    bp.frequency.linearRampToValueAtTime(950, t + 0.56);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.05);
+    g.gain.setValueAtTime(0.22, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(bp).connect(g).connect(a.destination);
+    o.start(t); o.stop(t + 0.62);
+  }
+  // sahnedeki Fostır'a dokununca: miyav, kalpler ve Fostır sekmesi
+  dollG.addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('.pet')) return;
+    meow(); petSay(pick(MEOWS)); hearts(5);
+    if (tab !== 'fostir') openTab('fostir', true);
+  });
 
   // ---------- parıltı ----------
   const fx = $('#fx');
@@ -516,10 +598,11 @@
       c.drawImage(img, 0, 0, W, H);
       try { await document.fonts.load('64px Pacifico'); } catch (e) { /* yazı tipi yoksa sistem yazısı */ }
       c.font = '64px Pacifico, cursive';
-      c.textAlign = 'right'; c.textBaseline = 'alphabetic';
+      // yazı sol üstte: sağ altta Fostır oturuyor
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
       c.lineWidth = 10; c.strokeStyle = '#c93576'; c.lineJoin = 'round';
-      c.strokeText('Kombin Yap!', W - 40, H - 44);
-      c.fillStyle = '#fff'; c.fillText('Kombin Yap!', W - 40, H - 44);
+      c.strokeText('Kombin Yap!', 40, 104);
+      c.fillStyle = '#fff'; c.fillText('Kombin Yap!', 40, 104);
       return await new Promise((res) => cv.toBlob(res, 'image/png'));
     } finally { URL.revokeObjectURL(url); }
   }
@@ -564,7 +647,7 @@
   fit();
   draw();
   openTab(tab, false);
-  new ResizeObserver(() => { fit(); if (!bubble.hidden) placeBubble(); }).observe(stage);
+  new ResizeObserver(() => { fit(); if (!bubble.hidden) placeBubble(); if (!petBubble.hidden) placePetBubble(); }).observe(stage);
   blinkLoop();
   setTimeout(() => say(pick(SAYINGS.hello), 3200), 700);
 })();

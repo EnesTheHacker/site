@@ -132,8 +132,8 @@ button { cursor: pointer; }
 
 /* parıltılar */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
-/* tırnak sekmesinde bebeğin yanında büyük el */
-.nail-view {
+/* tırnak sekmesinde büyük el, Fostır sekmesinde büyük Fostır */
+.zoom-view {
   position: absolute; z-index: 2; pointer-events: none;
   left: max(10px, calc(50% - 330px)); top: 52%; transform: translateY(-50%);
   width: clamp(108px, 29vw, 196px); aspect-ratio: 154 / 200;
@@ -142,8 +142,11 @@ button { cursor: pointer; }
   box-shadow: 0 4px 0 rgba(201, 53, 118, .28), 0 10px 26px rgba(120, 30, 80, .18);
   animation: fade .25s ease-out;
 }
-.nail-view[hidden] { display: none; }
-.nail-view svg { display: block; width: 100%; height: 100%; }
+.zoom-view[hidden] { display: none; }
+.zoom-view svg { display: block; width: 100%; height: 100%; }
+/* Fostır: dokununca miyavlar */
+#doll .pet { cursor: pointer; }
+.pet-bubble { font-size: clamp(13px, 3.4vw, 16px); padding: 4px 11px 5px; }
 .spark {
   position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
   color: #fff; animation: spark .9s ease-out forwards;
