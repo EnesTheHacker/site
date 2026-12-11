@@ -5,11 +5,15 @@
 //   node vpn/tools/fetch-servers.mjs çıktı.json            (internetten indirir)
 //   node vpn/tools/fetch-servers.mjs çıktı.json --from liste.csv
 //
+// İnternetten indirilen listede her sunucuya bir OpenVPN el sıkışması da denenir
+// (ovpn-probe.mjs) ve kaçının gerçekten cevap verdiği yazılır (--no-probe ile atlanır).
+//
 // GitHub Actions bunu 2 saatte bir çalıştırır (.github/workflows/vpn-servers.yml).
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { probeAll } from './ovpn-probe.mjs';
 
 const SOURCES = ['https://www.vpngate.net/api/iphone/', 'http://www.vpngate.net/api/iphone/'];
 const MIN_SERVERS = 10;   // bundan az sunucu gelirse eski liste bozulmasın diye hata ver
@@ -200,6 +204,27 @@ async function main() {
   const tcp = servers.filter(s => s.proto === 'tcp').length;
   notice(`${servers.length} sunucu, ${countries} ülke, ${tcp} TCP / ${servers.length - tcp} UDP, ${blocks.length} blok, ${(json.length / 1024).toFixed(0)} KB. Atlanan: ${skipped}. Kaynak: ${got.url}`);
   if (dropped.size) notice(`Profillerden atılan satırlar: ${[...dropped].map(([k, n]) => `${k} (${n})`).join(', ')}`);
+  if (fromIdx < 0 && !args.includes('--no-probe')) await reportHandshakes(data);
+}
+
+/** Bilgi için: sunucuların kaçı OpenVPN el sıkışmasına cevap veriyor (GitHub'ın ağından). */
+async function reportHandshakes(data) {
+  // tls-auth / tls-crypt anahtarı isteyen sunucular bu basit paketle denenemez.
+  const keyed = new Set(data.blocks.map((b, i) => (/^<tls-(auth|crypt)>/.test(b) ? i : -1)).filter(i => i >= 0));
+  const list = data.servers.filter(s => !s.b.some(i => keyed.has(i)));
+  const res = await probeAll(list);
+  const ok = res.filter(r => r.ok);
+  const part = proto => {
+    const idx = list.map((s, i) => (s.proto === proto ? i : -1)).filter(i => i >= 0);
+    return `${proto.toUpperCase()} ${idx.filter(i => res[i].ok).length}/${idx.length}`;
+  };
+  const ms = ok.map(r => r.ms).sort((a, b) => a - b);
+  const why = new Map();
+  for (const r of res) if (!r.ok) why.set(r.why, (why.get(r.why) || 0) + 1);
+  notice(`OpenVPN el sıkışması: ${ok.length}/${list.length} sunucu cevap verdi (${part('tcp')}, ${part('udp')})` +
+    (ms.length ? `, ortanca ${ms[ms.length >> 1]} ms` : '') +
+    (why.size ? `. Cevapsız: ${[...why].map(([k, n]) => `${k} (${n})`).join(', ')}` : '') +
+    (keyed.size ? `. Anahtar isteyen, denenmeyen: ${data.servers.length - list.length}` : ''));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
