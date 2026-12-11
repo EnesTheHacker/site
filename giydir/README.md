@@ -39,6 +39,7 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - Arka planlar `scenes.js` içinde.
 - Oyun ilk açıldığında bebeğin üstündeki kombin `game.js` içindeki `DEFAULT`, bebeğin balonda söyledikleri `SAYINGS`.
 - Oyunun adı `index.html` içinde üç yerde (`<title>`, `og:title`, `<h1>`) ve `game.js` içinde, kaydedilen fotoğrafın köşesine yazılan `Kombin Yap!` yazısında geçiyor.
+- Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=4` yazılarını bir artır (`?v=5` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
 
 ## Dosyalar
 

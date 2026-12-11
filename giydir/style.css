@@ -103,8 +103,12 @@ button { cursor: pointer; }
 .act.primary { background: var(--pink); color: #fff; border-color: #ff9cc5; }
 #btnSound[aria-pressed="true"] .off, #btnSound[aria-pressed="false"] .on { display: none; }
 #btnSound[aria-pressed="false"] { color: #a7879b; }
-@media (max-width: 400px) {
-  .act { min-width: 40px; height: 44px; border-radius: 14px; }
+@media (max-width: 520px) {
+  /* telefonlarda (320-520 px) başlık ve dört düğme yan yana sığsın, fotoğraf düğmesi kesilmesin */
+  .top { padding-left: 6px; padding-right: 6px; gap: 6px; }
+  .title { font-size: clamp(20px, 6.2vw, 28px); padding: 2px 4px 0; }
+  .actions { gap: 5px; }
+  .act { min-width: 38px; height: 44px; border-radius: 14px; padding: 4px 5px 2px; }
   .act span { display: none; }
   .act svg { width: 22px; height: 22px; }
 }
@@ -276,6 +280,12 @@ button { cursor: pointer; }
   .tab { min-width: 0; padding: 6px 2px 4px; font-size: 12.5px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
   .top { padding: 16px 18px 0; }
+}
+/* dar bilgisayar penceresinde sahne daralıyor: başlık küçülsün, düğmelerde yalnız simge kalsın */
+@media (min-width: 860px) and (max-width: 999px) and (min-aspect-ratio: 1/1) {
+  .top { padding-left: 12px; padding-right: 12px; }
+  .title { font-size: clamp(22px, calc((100vw - 460px) * .062), 40px); }
+  .act span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

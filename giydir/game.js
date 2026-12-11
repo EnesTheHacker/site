@@ -102,19 +102,25 @@
   const stage = $('#stage'), bgG = $('#bg'), dollG = $('#doll');
   D.PET_MOTION = !reduceMotion; // kuyruk sallama, göz kırpma
   const CONTENT = { x0: 40, x1: 460, y0: 16, y1: 1004 };
+  const PET_X1 = 604; // Fostır sahnedeyken kuyruğunun sallanan ucu da görünsün
+  let fittedPet = null;
   function fit() {
     const r = stage.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const cw = CONTENT.x1 - CONTENT.x0, ch = CONTENT.y1 - CONTENT.y0;
+    fittedPet = !!look.pet;
+    const x1 = fittedPet ? PET_X1 : CONTENT.x1;
+    const cw = x1 - CONTENT.x0, ch = CONTENT.y1 - CONTENT.y0;
     const topPad = 70 / r.height * ch; // başlık ve düğmeler için üstte boşluk
     const needH = ch + topPad;
     let vw, vh, vx, vy;
-    if (r.width / r.height > cw / needH) { vh = needH; vw = vh * r.width / r.height; vx = 250 - vw / 2; vy = CONTENT.y0 - topPad; }
+    // geniş sahnede bebek ortada; Fostır sığmazsa görüntü sağa kayar, bebek yine tamamen görünür
+    if (r.width / r.height > cw / needH) { vh = needH; vw = vh * r.width / r.height; vx = Math.max(250 - vw / 2, x1 - vw); vy = CONTENT.y0 - topPad; }
     else { vw = cw; vh = vw * r.height / r.width; vx = CONTENT.x0; vy = CONTENT.y1 - vh; }
     stage.setAttribute('viewBox', [vx, vy, vw, vh].map((v) => v.toFixed(1)).join(' '));
   }
   let bgDrawn = null;
   function draw() {
+    if (fittedPet !== !!look.pet) refit(); // Fostır gizlenince ya da geri gelince sahneyi yeniden sığdır
     if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
     const r = D.render(look, 'dl');
     dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
@@ -453,7 +459,8 @@
     let x = cheek.x - wrap.left - 4, y = cheek.y - wrap.top - bh - 14;
     if (x + bw > wrap.width - 6) x = wrap.width - 6 - bw;
     y = Math.max(y, Math.min(crown.y - wrap.top, 64));
-    bubble.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    // left/top ile: açılış animasyonu transform kullandığı için balon bir an sol üst köşeye kaçmasın
+    bubble.style.left = Math.round(x) + 'px'; bubble.style.top = Math.round(y) + 'px';
   }
 
   // ---------- Fostır: balon, kalpler, dokununca miyav ----------
@@ -475,7 +482,7 @@
     const q = p.matrixTransform(m);
     const bw = petBubble.offsetWidth, bh = petBubble.offsetHeight;
     const x = Math.max(6, Math.min(q.x - wrap.left - 20, wrap.width - 6 - bw)), y = q.y - wrap.top - bh - 12;
-    petBubble.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    petBubble.style.left = Math.round(x) + 'px'; petBubble.style.top = Math.round(y) + 'px';
   }
   const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.4-4.5-9.5-9.1C1.1 8.7 3.1 5 6.7 5c2.2 0 3.7 1.2 5.3 3.2C13.6 6.2 15.1 5 17.3 5c3.6 0 5.6 3.7 4.2 6.9C19.4 16.5 12 21 12 21z"/></svg>';
   function hearts(n) {
@@ -643,11 +650,13 @@
   });
 
   // ---------- başlat ----------
+  function refit() { fit(); if (!bubble.hidden) placeBubble(); if (!petBubble.hidden) placePetBubble(); }
+
   buildTabs();
   fit();
   draw();
   openTab(tab, false);
-  new ResizeObserver(() => { fit(); if (!bubble.hidden) placeBubble(); if (!petBubble.hidden) placePetBubble(); }).observe(stage);
+  new ResizeObserver(refit).observe(stage);
   blinkLoop();
   setTimeout(() => say(pick(SAYINGS.hello), 3200), 700);
 })();
