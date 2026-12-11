@@ -1,4 +1,4 @@
-/* Kombin Yap! — Fostır: bebeğin kedisi. Kedi de kıyafetleri de SVG.
+/* Mina Giydirmece — Fostır: bebeğin kedisi. Kedi de kıyafetleri de SVG.
    Koordinatlar kedinin kendi kutusunda: (0,0) kedinin oturduğu yerin ortası, yukarısı eksi y.
    Sahnede bebeğin sağında, yerde oturur (AT). Kimliklerin hepsi "fs" ile başlar. */
 (function () {

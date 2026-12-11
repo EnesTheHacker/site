@@ -1,4 +1,4 @@
-/* Kombin Yap! — kıyafetler. Her parça: { id, name, c (varsayılan renk), parts(ctx, c) → katmanlar }.
+/* Mina Giydirmece — kıyafetler. Her parça: { id, name, c (varsayılan renk), parts(ctx, c) → katmanlar }.
    Katmanlar: behind (her şeyin arkası), back (saçın önü, vücudun arkası), main (kendi yeri), sleeves (kolların üstü), front (en üst). */
 (function () {
   'use strict';

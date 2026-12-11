@@ -1,4 +1,4 @@
-/* Kombin Yap! — tırnaklar: oje renkleri, desenler, tırnak şekilleri;
+/* Mina Giydirmece — tırnaklar: oje renkleri, desenler, tırnak şekilleri;
    bebeğin elindeki küçük tırnaklar ve tırnak sekmesindeki büyük el. */
 (function () {
   'use strict';

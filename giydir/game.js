@@ -1,10 +1,10 @@
-/* Kombin Yap! — oyunun arayüzü: sekmeler, kıyafet seçme, renkler, rastgele kombin, fotoğraf. */
+/* Mina Giydirmece — oyunun arayüzü: sekmeler, kıyafet seçme, renkler, rastgele kombin, fotoğraf. */
 (() => {
   'use strict';
   const D = window.DOLL;
   const $ = (s) => document.querySelector(s);
   const NS = 'http://www.w3.org/2000/svg';
-  const KEY = 'kombin-yap-v1';
+  const KEY = 'kombin-yap-v1'; // oyunun eski adı; değişirse kayıtlı kombinler kaybolur
   const pick = (a) => a[(Math.random() * a.length) | 0];
   const chance = (p) => Math.random() < p;
   const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -54,15 +54,43 @@
     { id: 'arka', name: 'Arka plan', groups: [{ key: 'bg', kind: 'scene' }] },
   ];
   const SAYINGS = {
-    hello: ['Bugün ne giysem?', 'Hadi bana kombin yap!', 'Gardırobum seni bekliyor!'],
+    hello: ['Bugün ne giysem?', 'Hadi bana kombin yap!', 'Gardırobum seni bekliyor!', 'Ben Mina, hadi beni giydir!'],
     nice: ['Çok yakıştı!', 'Bayıldım!', 'Tam benlik!', 'Bu kombin efsane!', 'Şahane oldu!', 'Bunu çok sevdim!', 'Işıl ışıl oldum!', 'Aynen böyle kalsın!', 'Harika seçim!'],
     random: ['Sürpriz kombin!', 'Bakalım ne çıkacak…', 'Vay, bu da güzelmiş!', 'Şans kombini!'],
     photo: ['Gülümse!', 'Çek çek!', 'Profil fotoğrafı olur bu!'],
     reset: ['İlk hâlime döndüm!', 'Klasik ben!'],
     nails: ['Ojem çok güzel oldu!', 'Manikür tamam!', 'Tırnaklarım ışıl ışıl!', 'Bu desene bayıldım!', 'Tırnaklarıma bak!'],
     pet: ['Fostır çok tatlı oldu!', 'Fostır\'a çok yakıştı!', 'Kedim benden şık!', 'Fostır poz veriyor!', 'Ne tatlı şey bu!', 'Fostır\'la kombin olduk!'],
+    salak: ['Bu ne ya, salak!', 'Hiç beğenmedim, salak!', 'Olmamış bu, salak!', 'Çıkar şunu, salak!', 'Salak! Ben bunu giymem!', 'Ay salak, bu ne?'],
+    pee: ['Fostııır! Yine mi?!', 'Fostır, burası tuvalet değil!', 'Ayy Fostır! Salak kedi!', 'Fostır! Kumun orada!', 'Fostıııır! Kim temizleyecek bunu?'],
   };
   const MEOWS = ['Miyav!', 'Miyav miyav!', 'Mırrr…', 'Miyaaav!', 'Prrr!'];
+  const HISSES = ['Pıhhh!', 'Hhhhh!', 'Fısss!'];
+  const PEE_SOUNDS = ['Psss…', 'Pısss…', 'Oh beee…'];
+  // Mina'nın beğenmedikleri: biri seçilince kaşlarını çatar, "salak" der (Fostır'ınkilerde kedi tıslar)
+  const DISLIKES = {
+    'top:cizgili': 'Çizgili mi? Zebra gibi oldum, salak!',
+    'top:kapsonlu': 'Kapüşonlu mu? Spora mı gidiyoruz, salak!',
+    'bottom:esofman': 'Eşofmanla mı çıkayım, salak!',
+    'bottom:kargo': 'Kargo pantolon mu? Asker miyim, salak!',
+    'bottom:ekose': 'Ekose mi? Okul forması gibi, salak!',
+    'dress:retro': 'Bu elbise anneannemin, salak!',
+    'jacket:pelus': 'Peluş mu? Ayıcık gibi oldum, salak!',
+    'shoes:sandalet': 'Bu kombine sandalet mi, salak!',
+    'necklace:gerdanlik': 'Gerdanlık boğdu beni, salak!',
+    'earrings:yildiz': 'Yıldız küpe mi? Çocuk muyum, salak!',
+    'hat:hasir': 'Hasır şapka mı? Tarlaya mı gidiyoruz, salak!',
+    'hat:duvak': 'Duvak mı? Daha erken, salak!',
+    'glasses:yuvarlak': 'İnek öğrenci gibi oldum, salak!',
+    'bag:hasir': 'Pazar filesi gibi, salak!',
+    'hair:kakul': 'Saçımı kestin mi, salak!',
+    'lip:nude': 'Rujsuz gibi oldum, salak!',
+    'shadow:mavi': 'Mavi far mı? Salak!',
+    'nail:sari': 'Sarı oje mi? Salak!',
+    'nailShape:sivri': 'Cadı tırnağı gibi, salak!',
+    'petTop:yagmurluk': 'Fostır beğenmedi, salak!',
+    'petHat:silindir': 'Fostır beğenmedi, salak!',
+  };
 
   // ---------- durum ----------
   let look = load();
@@ -99,7 +127,7 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(look)); } catch (e) { /* gizli sekme */ } }
 
   // ---------- sahne ----------
-  const stage = $('#stage'), bgG = $('#bg'), dollG = $('#doll');
+  const stage = $('#stage'), bgG = $('#bg'), dollG = $('#doll'), puddleG = $('#puddle'), angerG = $('#anger');
   D.PET_MOTION = !reduceMotion; // kuyruk sallama, göz kırpma
   const CONTENT = { x0: 40, x1: 460, y0: 16, y1: 1004 };
   const PET_X1 = 604; // Fostır sahnedeyken kuyruğunun sallanan ucu da görünsün
@@ -121,6 +149,7 @@
   let bgDrawn = null;
   function draw() {
     if (fittedPet !== !!look.pet) refit(); // Fostır gizlenince ya da geri gelince sahneyi yeniden sığdır
+    if (!look.pet && puddleG.firstChild) puddleG.innerHTML = '';
     if (bgDrawn !== look.bg) { bgG.innerHTML = D.SCENES[look.bg].draw('bg' + look.bg); bgDrawn = look.bg; }
     const r = D.render(look, 'dl');
     dollG.innerHTML = '<defs>' + r.defs + '</defs>' + r.body;
@@ -377,8 +406,11 @@
       save(); draw();
       const st = pane.scrollTop; renderPane(); pane.scrollTop = st;
     } else { save(); draw(); syncPressed(); }
-    sfx(id ? 'pick' : 'off');
+    const bad = id ? DISLIKES[key + ':' + id] : null;
+    sfx(bad ? 'nope' : id ? 'pick' : 'off');
     sparkle(btn);
+    if (bad) { grumble(key, bad); return; }
+    calm();
     if (NAIL_KEYS.has(key)) { if (chance(0.35)) say(pick(SAYINGS.nails)); }
     else if (PET_KEYS.has(key)) { if (id && chance(0.4)) { meow(); petSay(pick(MEOWS)); } else if (id && chance(0.35)) say(pick(SAYINGS.pet)); }
     else if (id && chance(0.28)) say(pick(SAYINGS.nice));
@@ -426,21 +458,27 @@
   }
   $('#btnRandom').addEventListener('click', () => {
     look = randomLook(); save(); draw(); renderPane();
-    sfx('random'); sparkle(null, 10); say(pick(SAYINGS.random));
+    sparkle(null, 10);
+    // rastgele kombinde beğenmediği bir şey varsa arada söylenir
+    const bad = Object.keys(DISLIKES).filter((k) => { const [c, id] = k.split(':'); return look[c] === id && (look.pet || !PET_KEYS.has(c)); });
+    const k = bad.length && chance(0.4) ? pick(bad) : null;
+    if (k) { sfx('nope'); grumble(k.split(':')[0], DISLIKES[k]); }
+    else { sfx('random'); calm(); say(pick(SAYINGS.random)); }
   });
   $('#btnReset').addEventListener('click', () => {
     look = clone(DEFAULT); save(); draw(); renderPane();
-    sfx('random'); sparkle(null, 6); say(pick(SAYINGS.reset));
+    sfx('random'); sparkle(null, 6); calm(); say(pick(SAYINGS.reset));
   });
 
   // ---------- konuşma balonu ----------
   const bubble = $('#bubble'), bubbleText = $('#bubbleText');
   let bubbleTimer = 0, lastSay = 0;
-  function say(text, ms) {
+  function say(text, ms, angry) {
     const now = Date.now();
     if (now - lastSay < 2500 && !ms) return;
     lastSay = now;
     bubbleText.textContent = text;
+    bubble.classList.toggle('mad', !!angry);
     bubble.hidden = false;
     bubble.style.animation = 'none'; void bubble.offsetWidth; bubble.style.animation = '';
     placeBubble();
@@ -523,6 +561,91 @@
     o.connect(bp).connect(g).connect(a.destination);
     o.start(t); o.stop(t + 0.62);
   }
+  // hışırtı: Fostır'ın tıslaması ve çişinin sesi
+  function noise(dur, freq, q, vol, attack) {
+    if (!sound) return;
+    const a = audio(); if (!a) return;
+    const t = a.currentTime, len = Math.ceil(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.setValueAtTime(vol, t + dur * 0.75);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp).connect(g).connect(a.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+
+  // ---------- Mina kızınca: kaş çatma, büzük dudak, kızgınlık işareti ----------
+  const VEIN = 'M-4,-14 v5 q0,5 -5,5 h-5 M4,-14 v5 q0,5 5,5 h5 M-4,14 v-5 q0,-5 -5,-5 h-5 M4,14 v-5 q0,-5 5,-5 h5';
+  let madTimer = 0;
+  function mad(ms) {
+    stage.classList.add('mad');
+    // başının sol üstünde (balon sağda çıkıyor)
+    angerG.innerHTML = '<g transform="translate(176,98) scale(2)"><g>' +
+      (reduceMotion ? '' : '<animateTransform attributeName="transform" type="scale" values=".2;1.3;1;1.14;1" keyTimes="0;.25;.45;.7;1" dur=".9s" begin="indefinite" fill="freeze"/>') +
+      '<path d="' + VEIN + '" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + VEIN + '" fill="none" stroke="#e3254a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+    const an = angerG.querySelector('animateTransform');
+    if (an && an.beginElement) an.beginElement();
+    clearTimeout(madTimer);
+    madTimer = setTimeout(calm, ms);
+  }
+  function calm() {
+    clearTimeout(madTimer);
+    stage.classList.remove('mad');
+    angerG.innerHTML = '';
+    if (bubble.classList.contains('mad')) bubble.hidden = true; // kızgın balon da kalmasın
+  }
+  // beğenmediği bir şey seçildi: Fostır'ınkiyse kedi tıslar; Mina kızar ve "salak" der
+  function grumble(key, line) {
+    const forPet = PET_KEYS.has(key);
+    if (forPet && look.pet) { noise(0.55, 2600, 0.8, 0.16, 0.02); petSay(pick(HISSES)); }
+    mad(2300);
+    say(forPet || chance(0.65) ? line : pick(SAYINGS.salak), 2400, true);
+  }
+
+  // ---------- Fostır arada bir çişini yapar ----------
+  let peeTimer = 0, peeing = false;
+  // düzensiz kenarlı su birikintisi: kedinin iki yanından ve arkasından taşar
+  const PUDDLE = D.sp([1, 0.86, 1.08, 0.92, 1.12, 0.9, 1, 0.95, 1.1, 0.88, 1.05, 0.93].map((r, i) => {
+    const a = i * Math.PI / 6; return [Math.round(108 * r * Math.cos(a) * 10) / 10, Math.round(18 * r * Math.sin(a) * 10) / 10];
+  }));
+  function schedulePee(ms) {
+    clearTimeout(peeTimer);
+    peeTimer = setTimeout(pee, ms || 45000 + Math.random() * 45000);
+  }
+  function pee() {
+    if (!look.pet || document.hidden || !photo.hidden || peeing) { schedulePee(); return; }
+    peeing = true;
+    const anim = !reduceMotion;
+    // kedinin altından yayılan sarı su birikintisi (Fostır'ın arkasında kalır, kaydedilen fotoğrafa girmez)
+    puddleG.style.transition = ''; puddleG.style.opacity = '1';
+    puddleG.innerHTML = '<g transform="translate(' + (D.PET_AT.x + 34) + ',' + (D.PET_AT.y - 2) + ')"><g>' +
+      (anim ? '<animateTransform attributeName="transform" type="scale" values=".04 .04;1 1" keyTimes="0;1" calcMode="spline" keySplines=".25 .8 .35 1" dur="2.2s" begin="indefinite" fill="freeze"/>' : '') +
+      '<path d="' + PUDDLE + '" fill="#f6d53c" opacity=".82" stroke="#d9a61c" stroke-width="2.4" stroke-opacity=".7"/>' +
+      '<ellipse cx="-44" cy="-5" rx="34" ry="3.8" fill="#fffbd1" opacity=".9"/>' +
+      '<ellipse cx="52" cy="3" rx="16" ry="2.6" fill="#fffbd1" opacity=".75"/>' +
+      '<ellipse cx="116" cy="6" rx="7" ry="2.8" fill="#f6d53c" stroke="#d9a61c" stroke-width="1.4" opacity=".85"/>' +
+      '<ellipse cx="-118" cy="3" rx="5" ry="2.2" fill="#f6d53c" stroke="#d9a61c" stroke-width="1.2" opacity=".85"/>' +
+      '</g></g>';
+    if (anim) {
+      const grow = puddleG.querySelector('animateTransform');
+      if (grow && grow.beginElement) grow.beginElement();
+      // Fostır biraz çömelir
+      const g = dollG.querySelector('.pet');
+      if (g) {
+        g.insertAdjacentHTML('beforeend', '<animateTransform attributeName="transform" type="scale" additive="sum" values="1 1;1.04 .94;1.04 .94;1 1" keyTimes="0;.15;.85;1" dur="2.6s" begin="indefinite"/>');
+        const sq = g.lastElementChild; if (sq && sq.beginElement) sq.beginElement();
+      }
+    }
+    noise(1.8, 4200, 1.1, 0.11, 0.15);
+    petSay(pick(PEE_SOUNDS));
+    setTimeout(() => { if (look.pet) { mad(2600); say(pick(SAYINGS.pee), 2600, true); } }, 1900);
+    setTimeout(() => { puddleG.style.transition = 'opacity 1.2s'; puddleG.style.opacity = '0'; }, 6500);
+    setTimeout(() => { puddleG.innerHTML = ''; peeing = false; schedulePee(); }, 7800);
+  }
   // sahnedeki Fostır'a dokununca: miyav, kalpler ve Fostır sekmesi
   dollG.addEventListener('click', (e) => {
     if (!e.target.closest || !e.target.closest('.pet')) return;
@@ -574,6 +697,16 @@
     if (kind === 'pick') { tone(880, 0, 0.12, 'sine', 0.1); tone(1320, 0.05, 0.14, 'triangle', 0.06); }
     else if (kind === 'off') tone(520, 0, 0.12, 'sine', 0.08);
     else if (kind === 'color') tone(1046, 0, 0.1, 'triangle', 0.07);
+    else if (kind === 'nope') {
+      const a = audio(); if (!a) return;
+      [[311, 0], [233, 0.13]].forEach(([f, d]) => {
+        const t = a.currentTime + d, o = a.createOscillator(), lp = a.createBiquadFilter(), g = a.createGain();
+        o.type = 'square'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.82, t + 0.16);
+        lp.type = 'lowpass'; lp.frequency.value = 1400;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+        o.connect(lp).connect(g).connect(a.destination); o.start(t); o.stop(t + 0.2);
+      });
+    }
     else if (kind === 'random') [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.16, 'triangle', 0.07));
     else if (kind === 'photo') {
       const a = audio(); if (!a) return;
@@ -603,13 +736,15 @@
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
       const c = cv.getContext('2d');
       c.drawImage(img, 0, 0, W, H);
-      try { await document.fonts.load('64px Pacifico'); } catch (e) { /* yazı tipi yoksa sistem yazısı */ }
-      c.font = '64px Pacifico, cursive';
-      // yazı sol üstte: sağ altta Fostır oturuyor
-      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-      c.lineWidth = 10; c.strokeStyle = '#c93576'; c.lineJoin = 'round';
-      c.strokeText('Kombin Yap!', 40, 104);
-      c.fillStyle = '#fff'; c.fillText('Kombin Yap!', 40, 104);
+      try { await document.fonts.load('70px Pacifico'); } catch (e) { /* yazı tipi yoksa sistem yazısı */ }
+      // yazı sol üstte, sayfadaki başlık gibi iki satır: sağ altta Fostır oturuyor
+      c.save(); c.translate(40, 94); c.rotate(-4 * Math.PI / 180);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.strokeStyle = '#c93576'; c.lineJoin = 'round';
+      c.font = '70px Pacifico, cursive'; c.lineWidth = 10;
+      c.strokeText('Mina', 0, 0); c.fillStyle = '#fff2a8'; c.fillText('Mina', 0, 0);
+      c.font = '46px Pacifico, cursive'; c.lineWidth = 8;
+      c.strokeText('Giydirmece', 44, 56); c.fillStyle = '#fff'; c.fillText('Giydirmece', 44, 56);
+      c.restore();
       return await new Promise((res) => cv.toBlob(res, 'image/png'));
     } finally { URL.revokeObjectURL(url); }
   }
@@ -624,8 +759,8 @@
       photoUrl = URL.createObjectURL(photoBlob);
       photoImg.src = photoUrl;
       photoSave.href = photoUrl;
-      photoSave.download = 'kombin-' + new Date().toISOString().slice(0, 10) + '.png';
-      const file = new File([photoBlob], 'kombin.png', { type: 'image/png' });
+      photoSave.download = 'mina-giydirmece-' + new Date().toISOString().slice(0, 10) + '.png';
+      const file = new File([photoBlob], 'mina-giydirmece.png', { type: 'image/png' });
       photoShare.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
       photo.hidden = false;
       $('#photoClose').focus();
@@ -635,7 +770,7 @@
   });
   photoShare.addEventListener('click', async () => {
     if (!photoBlob) return;
-    try { await navigator.share({ files: [new File([photoBlob], 'kombin.png', { type: 'image/png' })], title: 'Kombin Yap!' }); } catch (e) { /* vazgeçildi */ }
+    try { await navigator.share({ files: [new File([photoBlob], 'mina-giydirmece.png', { type: 'image/png' })], title: 'Mina Giydirmece' }); } catch (e) { /* vazgeçildi */ }
   });
   function closePhoto() { photo.hidden = true; $('#btnPhoto').focus(); }
   $('#photoClose').addEventListener('click', closePhoto);
@@ -658,5 +793,6 @@
   openTab(tab, false);
   new ResizeObserver(refit).observe(stage);
   blinkLoop();
+  schedulePee(16000 + Math.random() * 12000);
   setTimeout(() => say(pick(SAYINGS.hello), 3200), 700);
 })();

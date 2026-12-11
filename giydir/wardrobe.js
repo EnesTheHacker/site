@@ -1,4 +1,4 @@
-/* Kombin Yap! — gardırop: saçlar, kıyafetler, takılar, arka planlar ve bebeği bir araya getiren çizim. */
+/* Mina Giydirmece — gardırop: saçlar, kıyafetler, takılar, arka planlar ve bebeği bir araya getiren çizim. */
 (function () {
   'use strict';
   const D = window.DOLL;

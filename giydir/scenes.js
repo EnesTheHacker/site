@@ -1,4 +1,4 @@
-/* Kombin Yap! — arka planlar. Geniş bir alan çizilir (x -750…1250, y -600…1100); bebek x 0…500, ayakları y≈990'da. */
+/* Mina Giydirmece — arka planlar. Geniş bir alan çizilir (x -750…1250, y -600…1100); bebek x 0…500, ayakları y≈990'da. */
 (function () {
   'use strict';
   const D = window.DOLL;

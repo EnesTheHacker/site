@@ -1,6 +1,6 @@
-# Kombin Yap!
+# Mina Giydirmece
 
-Saçını, makyajını, ojesini, kıyafetini, takılarını ve arka planı seçerek bebeği giydirdiğin küçük bir tarayıcı oyunu. Yanında kedisi Fostır oturuyor; onu da giydirebiliyorsun. Ana siteden ayrı, kendi başına çalışan bir sayfa: ana sayfadan bağlantı verilmiyor ve arama motorlarına kapalı (`noindex`).
+Saçını, makyajını, ojesini, kıyafetini, takılarını ve arka planı seçerek Mina'yı giydirdiğin küçük bir tarayıcı oyunu. Yanında kedisi Fostır oturuyor; onu da giydirebiliyorsun. Ana siteden ayrı, kendi başına çalışan bir sayfa: ana sayfadan bağlantı verilmiyor ve arama motorlarına kapalı (`noindex`).
 
 Bebek, Fostır ve kıyafetler kodla çizildi (SVG); sayfada fotoğraf yok.
 
@@ -16,6 +16,8 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - **Tırnak** sekmesinde oje rengini, deseni ve tırnak şeklini seçersin. Fransız, kalpli, çiçekli gibi iki renkli desenlerde **Desen rengi** de çıkar. Bu sekme açıkken sol tarafta elin yakından görünür.
 - **Fostır** sekmesinde kediye kıyafet, tasma ya da papyon, şapka ya da taç ve gözlük seçersin; her birinin rengi değişir. Bu sekme açıkken Fostır solda büyük görünür. En üstteki **Yok** onu sahneden kaldırır, bir kıyafet seçince geri gelir. Sahnedeki Fostır'a dokunursan miyavlar.
 - Sağ üstteki düğmeler: **Rastgele** (R) bebeğe ve Fostır'a rastgele kombin yapar, **Baştan** ilk kombine döner, **Ses** (M) efekt seslerini açıp kapatır, **Kaydet** kombinin fotoğrafını PNG olarak indirir. Telefon destekliyorsa **Paylaş** düğmesi de çıkar.
+- Mina her şeyi beğenmez. Beğenmediği bir şey seçilince kaşlarını çatar, dudağını büzer ve "salak" der. Fostır da yağmurluğu ve silindir şapkayı sevmez, tıslar.
+- Fostır arada bir çişini yapar: altında sarı bir su birikintisi yayılır, Mina da ona kızar. Birikinti birkaç saniyede kaybolur, kaydedilen fotoğrafa girmez.
 - Kombin tarayıcıda saklanır; sayfayı kapatıp açınca kaldığın yerden devam edersin.
 
 ## Neler var
@@ -37,8 +39,10 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 - Saç modelleri `HAIRS`, saç renkleri `HAIR_COLORS`, ruj, far ve allık renkleri `LIPS`, `SHADOWS`, `BLUSH` adıyla `doll.js` içinde.
 - Fostır'ın çizimi ve kıyafetleri `pet.js` içinde. Tüy renkleri `FUR`, sahnedeki yeri `AT`, kıyafetleri `ITEMS` adıyla duruyor.
 - Arka planlar `scenes.js` içinde.
-- Oyun ilk açıldığında bebeğin üstündeki kombin `game.js` içindeki `DEFAULT`, bebeğin balonda söyledikleri `SAYINGS`.
-- Oyunun adı `index.html` içinde üç yerde (`<title>`, `og:title`, `<h1>`) ve `game.js` içinde, kaydedilen fotoğrafın köşesine yazılan `Kombin Yap!` yazısında geçiyor.
+- Oyun ilk açıldığında bebeğin üstündeki kombin `game.js` içindeki `DEFAULT`, bebeğin balonda söyledikleri `SAYINGS`. Kızınca söyledikleri `SAYINGS.salak`, Fostır'a kızınca söyledikleri `SAYINGS.pee`.
+- Mina'nın beğenmedikleri `game.js` içindeki `DISLIKES` listesinde. Her satır `'bölüm:parça': 'söyleyeceği söz'` biçiminde (örneğin `'bottom:esofman': 'Eşofmanla mı çıkayım, salak!'`). Satır ekleyip silerek neleri beğenmeyeceğini değiştirebilirsin; parçaların adları `items.js`, `doll.js` ve `nails.js` içinde.
+- Fostır'ın ne sıklıkla çişini yapacağı `game.js` içindeki `schedulePee`: ilki açılıştan 16-28 saniye sonra, sonra her 45-90 saniyede bir.
+- Oyunun adı `index.html` içinde üç yerde (`<title>`, `og:title`, `<h1>`) ve `game.js` içinde, kaydedilen fotoğrafın köşesine yazılan `Mina` ve `Giydirmece` yazılarında geçiyor. Kayıt anahtarı (`kombin-yap-v1`) oyunun eski adından kaldı; değiştirirsen herkesin kayıtlı kombini silinir.
 - Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=4` yazılarını bir artır (`?v=5` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
 
 ## Dosyalar
@@ -53,7 +57,7 @@ Adres (bu klasör `main` dalına alındıktan sonra): https://enesthehacker.gith
 | `items.js` | Kıyafetler, ayakkabılar, takılar, aksesuarlar |
 | `pet.js` | Fostır: kedinin çizimi, kıyafetleri, tasmaları, şapkaları, gözlükleri |
 | `scenes.js` | Arka planlar |
-| `game.js` | Oyun: sekmeler, seçim, renkler, rastgele kombin, konuşma balonu, Fostır'ın miyavlaması, sesler, fotoğraf kaydetme |
+| `game.js` | Oyun: sekmeler, seçim, renkler, rastgele kombin, konuşma balonu, Mina'nın beğenmedikleri, Fostır'ın miyavlaması ve çişi, sesler, fotoğraf kaydetme |
 | `img/og.jpg`, `img/icon.png` | Link paylaşınca çıkan önizleme ve sekme simgesi |
 | `fonts/` | Pacifico ve Baloo 2 yazı tipleri (SIL Open Font License) |
 

@@ -1,4 +1,4 @@
-/* Kombin Yap! — bebeğin çizimi. Her şey SVG; koordinatlar 500×1000'lik bir kutuda, bebeğin ortası x=250. */
+/* Mina Giydirmece — bebeğin çizimi. Her şey SVG; koordinatlar 500×1000'lik bir kutuda, bebeğin ortası x=250. */
 (function () {
   'use strict';
 
@@ -276,7 +276,8 @@
     s += '<g class="eyes">' + e + flipX(e.replace(/eyeClip/g, 'eyeClipR')) + '</g>';
     // kaşlar
     const brow = '<path d="' + sp(BROW) + '" fill="#33201a"/><path d="M240,163 l-3,-4 M236,160 l-3,-4" stroke="#33201a" stroke-width="1" opacity=".6"/>';
-    s += brow + flipX(brow);
+    // kaşlar ayrı gruplarda: Mina kızınca (#stage.mad) çatılır
+    s += '<g class="brow-a">' + brow + '</g><g class="brow-b">' + flipX(brow) + '</g>';
     // burun
     s += '<path d="M245.5,190 C244.5,198 243,205 242.5,210" fill="none" stroke="' + SKIN.deep + '" stroke-width="1.5" stroke-linecap="round" opacity=".45"/>';
     s += '<path d="M243,214.5 C246,219 254,219 257,214.5" fill="none" stroke="' + SKIN.line + '" stroke-width="1.7" stroke-linecap="round"/>';
@@ -284,10 +285,19 @@
     // dudaklar
     const lip = mk.lip;
     const lipD = tone(lip, -0.12), lipL = tone(lip, 0.1);
+    s += '<g class="lips-n">';
     s += '<path d="M232,238 C238,233 243,229.5 247,230 C249,230.3 250,231.5 250,231.5 C250,231.5 251,230.3 253,230 C257,229.5 262,233 268,238 C262,239 256,240.5 250,240.5 C244,240.5 238,239 232,238Z" fill="' + lipD + '"/>';
     s += '<path d="M232,238 C238,239 244,240.5 250,240.5 C256,240.5 262,239 268,238 C264,246 257,250.5 250,250.5 C243,250.5 236,246 232,238Z" fill="' + lip + '"/>';
     s += '<path d="M233,238 C240,240 245,240.8 250,240.8 C255,240.8 260,240 267,238" fill="none" stroke="' + tone(lip, -0.25) + '" stroke-width="1.3" stroke-linecap="round"/>';
     s += '<ellipse cx="253" cy="245.5" rx="6" ry="1.9" fill="' + lipL + '"/><ellipse cx="254" cy="245" rx="3.2" ry="1.1" fill="#fff" opacity=".7"/>';
+    s += '</g>';
+    // büzülmüş, köşeleri aşağı dudak: yalnız kızınca görünür
+    s += '<g class="lips-m" opacity="0">';
+    s += '<path d="M238.5,242.5 C240.5,237.5 243.5,234 246.5,233.8 C248.3,233.7 250,235 250,235 C250,235 251.7,233.7 253.5,233.8 C256.5,234 259.5,237.5 261.5,242.5 C257.5,239.8 253.8,238.6 250,238.6 C246.2,238.6 242.5,239.8 238.5,242.5Z" fill="' + lipD + '"/>';
+    s += '<path d="M238.5,242.5 C242.5,239.8 246.2,238.6 250,238.6 C253.8,238.6 257.5,239.8 261.5,242.5 C259.5,247.5 255,249.6 250,249.6 C245,249.6 240.5,247.5 238.5,242.5Z" fill="' + lip + '"/>';
+    s += '<path d="M238.8,242.4 C242.6,240 246.3,238.9 250,238.9 C253.7,238.9 257.4,240 261.2,242.4" fill="none" stroke="' + tone(lip, -0.25) + '" stroke-width="1.3" stroke-linecap="round"/>';
+    s += '<ellipse cx="252.5" cy="245.2" rx="4" ry="1.5" fill="' + lipL + '"/><ellipse cx="253" cy="244.9" rx="2" ry=".8" fill="#fff" opacity=".7"/>';
+    s += '</g>';
     return s;
   }
 

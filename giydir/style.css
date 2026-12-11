@@ -85,8 +85,11 @@ button { cursor: pointer; }
   text-shadow: 0 2px 0 var(--pink-d), 0 3px 10px rgba(201, 53, 118, .45);
   transform: rotate(-4deg); transform-origin: left center;
   white-space: nowrap; padding: 2px 6px 0;
+  display: flex; flex-direction: column; align-items: flex-start;
 }
-.title span { color: #fff2a8; }
+/* iki satır: üstte sarı ve büyük "Mina", altında "Giydirmece" */
+.title .t1 { color: #fff2a8; font-size: 1.12em; line-height: 1; }
+.title .t2 { font-size: .74em; line-height: 1; margin: -.08em 0 0 .9em; }
 .actions { margin-left: auto; display: flex; gap: 6px; pointer-events: auto; }
 .act {
   display: grid; justify-items: center; align-content: center; gap: 0;
@@ -133,6 +136,15 @@ button { cursor: pointer; }
   transform: rotate(45deg) skew(10deg, 10deg);
 }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* Mina beğenmeyince: balon kırmızılaşıp sallanır, kaşlar çatılır, dudak büzülür */
+.bubble.mad { border-color: #ff7a8f; color: #b0132f; animation: pop .32s cubic-bezier(.3, 1.6, .5, 1), shake .42s .3s ease-in-out; }
+.bubble.mad::after { border-right-color: #ff7a8f; border-bottom-color: #ff7a8f; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+#stage .brow-a, #stage .brow-b { transform-box: fill-box; transform-origin: center; transition: transform .16s ease-out; }
+#stage.mad .brow-a { transform: translateY(3px) rotate(13deg); }
+#stage.mad .brow-b { transform: translateY(3px) rotate(-13deg); }
+#stage.mad .lips-n { opacity: 0; }
+#stage.mad .lips-m { opacity: 1; }
 
 /* parıltılar */
 .fx { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: hidden; }
@@ -289,5 +301,6 @@ button { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spark, .bubble, .card, .overlay { animation: none; }
+  .spark, .bubble, .bubble.mad, .card, .overlay { animation: none; }
+  #stage .brow-a, #stage .brow-b { transition: none; }
 }
