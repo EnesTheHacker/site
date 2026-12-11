@@ -1,0 +1,97 @@
+# Tünel VPN — Android uygulaması
+
+Ücretsiz [VPN Gate](https://www.vpngate.net/) sunucularından senin internetine en hızlı olanı bulan ve **kendi başına** bağlanan Android uygulaması. Web sürümünden (`vpn/`) farkı: başka bir uygulamaya (OpenVPN Connect) gerek yok, tüneli kendisi kurar.
+
+- Android 6.0 ve üstü, ARM telefonlar (neredeyse hepsi). Emülatörler genelde x86 olduğu için orada çalışmaz.
+- Üyelik, reklam, kota yok. İnternet izni ve VPN izni dışında bir şey istemez.
+
+## Nasıl çalışıyor
+
+- **Liste:** Önce web sürümüyle aynı `servers.json`'u okur (`vpn-data` dalı, 2 saatte bir güncellenir; bkz. `vpn/README.md`). O yoksa ya da 12 saatten eskiyse listeyi doğrudan VPN Gate'ten alır ve aynı kurallarla temizler (`data/VpnGate.kt`). Yani uygulama, GitHub'daki iş akışı hiç çalışmasa da çalışır. Son liste telefonda saklanır, internet yokken de açılır.
+- **En hızlıyı bulmak:** Her sunucuya bir TCP bağlantısı açıp süresini ölçer. Önce her ülkeden bir sunucu, sonra cevap vermeyen ülkelerden bir sunucu daha, sonra en yakın 3 ülkeden 6'şar sunucu; en iyi 5'i bir kez daha ölçülür. Kalabalık sunucular biraz geri düşer, 10 Mbps altı hatlar elenir.
+- **Bağlanmak:** OpenVPN motoru olarak [ics-openvpn](https://github.com/schwabe/ics-openvpn) (Play Store'daki "OpenVPN for Android"ın çekirdeği, Arne Schwabe) kullanılır. Bir sunucu 25 saniyede bağlanmazsa sıradaki en hızlıya geçer (en çok 3 deneme).
+- **DNS:** Bağlıyken DNS 1.1.1.1 ve 8.8.8.8'dir; gönüllü sunucunun DNS'ine güvenilmez. Bağlıyken bütün trafik tünelden geçer, IPv6 kapatılır (sızıntı olmasın diye).
+
+## Kurmak
+
+1. APK dosyasını telefona indir ve aç.
+2. "Bilinmeyen uygulamalar" izni isterse ver (Ayarlar → Uygulamalar → tarayıcın ya da dosya yöneticin → **Bilinmeyen uygulamaları yükle**).
+3. Tünel'i aç, ortadaki şimşeğe dokun. İlk seferde Android "VPN bağlantısı isteği" sorar: **Tamam**.
+
+Play Protect "tanınmayan uygulama" uyarısı verebilir; Play Store'dan gelmeyen her uygulamaya verir. **Yine de yükle** de.
+
+Güncellerken yeni APK'yı aynı şekilde aç. "Paket, mevcut paketle çakışıyor" hatası çıkarsa yeni APK farklı bir anahtarla imzalanmıştır: önce eski uygulamayı kaldır.
+
+## Bilmen gerekenler
+
+- VPN Gate engelli siteleri açmak için birebir; ama gizlilik aracı değil. Bağlantı kayıtları (IP ve saat) 2 hafta tutuluyor ve sunucuyu çalıştıran gönüllü trafiğini görebilir. Şifre ve kart bilgisini sadece `https` sitelere gir.
+- Gönüllü sunucuların profillerindeki komut çalıştırabilen satırlar (`up`, `script-security` gibi) liste hazırlanırken atılır. Motor zaten Android'de dış komut çalıştırmaz.
+- Bazı sunucular gün içinde kapanır; bağlanmazsa uygulama kendisi başka sunucuya geçer. Hiçbiri bağlanmıyorsa listeyi yenile (sağ üst).
+
+## Derlemek
+
+Gerekenler: JDK 17 ya da 21, Android SDK (platform 37, build-tools, NDK `30.0.14904198`, CMake `3.31.6`), `swig` ve `git`. En kolayı Android Studio'dur: SDK Manager'dan NDK ve CMake'i işaretle.
+
+```sh
+cd android
+scripts/setup-openvpn.sh        # OpenVPN motorunu indirir (bir kez, ~300 MB)
+./gradlew :app:assembleRelease  # APK: app/build/outputs/apk/release/app-release.apk
+```
+
+`setup-openvpn.sh`, ics-openvpn'i sabit bir sürümde (`v0.7.69`) `android/ics-openvpn/` klasörüne indirir ve bu klasördeki `openvpn-lib.gradle.kts`'i onun derleme dosyası yapar. Bu klasör depoya girmez. İlk derleme OpenSSL ve OpenVPN'i C'den derlediği için birkaç dakika sürer.
+
+Testler: `./gradlew :app:testDebugUnitTest`. Liste okuma, en hızlı sunucu araması, VPN Gate listesinin web sürümüyle aynı temizlendiği (`app/src/test/resources/vpngate/`) ve uygulamanın açılıp ekranı çizdiği (Robolectric) denenir. Açılış testi ekran görüntüsünü `app/build/outputs/screenshots/acilis.png` olarak kaydeder.
+
+### İmza anahtarı
+
+Android, bir uygulamanın güncellemesini sadece aynı anahtarla imzalanmışsa kabul eder. Anahtar yoksa APK, bilgisayardaki hata ayıklama anahtarıyla imzalanır (çalışır ama başka bilgisayarda derlenen sürüm üstüne kurulamaz).
+
+Kendi anahtarını bir kez oluştur ve **kaybetme** (depoya koyma):
+
+```sh
+keytool -genkeypair -v -keystore tunel-release.jks -alias tunel -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Sonra `android/keystore.properties` dosyası oluştur (bu dosya da depoya girmez):
+
+```properties
+storeFile=/tam/yol/tunel-release.jks
+storePassword=...
+keyAlias=tunel
+keyPassword=...
+```
+
+Ya da aynı bilgileri ortam değişkenleriyle ver: `TUNEL_KEYSTORE`, `TUNEL_KEYSTORE_PASSWORD`, `TUNEL_KEY_ALIAS`, `TUNEL_KEY_PASSWORD`.
+
+## Bir şeyi değiştirmek
+
+- Sürüm: `app/build.gradle.kts` içinde `versionCode` (her yeni APK'da bir artır) ve `versionName`.
+- Uygulamanın adı: `app/src/main/res/values/strings.xml`.
+- Liste adresleri: `app/src/main/java/io/github/enesthehacker/tunel/data/ServerRepository.kt` içinde `DATA_URLS`. Depo `enesarslan` adına taşınırsa burada da `EnesTheHacker/site`'ı değiştir.
+- En hızlı aramasının ayarları: `data/LatencyProbe.kt` (`TIMEOUT_MS`, `MAX_COUNTRIES`, `PER_NEAR_COUNTRY`, `MIN_SPEED`).
+- Bağlantı denemesi: `ui/MainViewModel.kt` içinde `MAX_ATTEMPTS` ve `CONNECT_TIMEOUT_MS`.
+- DNS sunucuları: `vpn/VpnController.kt` içinde `mDNS1` ve `mDNS2`.
+- Renkler: `ui/Theme.kt` (web sürümüyle aynı).
+
+## Dosyalar
+
+| Dosya | Ne işe yarar |
+| --- | --- |
+| `app/src/main/java/.../activities/MainActivity.kt` | Uygulama penceresi, VPN ve bildirim izinleri |
+| `app/src/main/java/.../ui/MainScreen.kt` | Ekran (Jetpack Compose) |
+| `app/src/main/java/.../ui/MainViewModel.kt` | Liste, ölçüm, sıralama, bağlanma ve yeniden deneme |
+| `app/src/main/java/.../data/Servers.kt` | `servers.json` okuma, ülke adları, biçimlendirme |
+| `app/src/main/java/.../data/ServerRepository.kt` | Listeyi indirme ve telefonda saklama |
+| `app/src/main/java/.../data/VpnGate.kt` | Listeyi doğrudan VPN Gate'ten okuma ve temizleme (yedek yol) |
+| `app/src/main/java/.../data/LatencyProbe.kt` | Gecikme ölçümü ve en hızlı sunucu araması |
+| `app/src/main/java/.../vpn/VpnController.kt` | OpenVPN motorunu başlatma, durdurma, durumunu izleme |
+| `app/src/main/AndroidManifest.xml` | İzinler; motorun dışarıya açık kumanda arayüzü burada kapatılır |
+| `app/src/main/res/` | Simgeler, bildirim simgeleri, Türkçe motor metinleri |
+| `openvpn-lib.gradle.kts` | OpenVPN motorunun derleme dosyası |
+| `scripts/setup-openvpn.sh` | Motoru indirip hazırlayan betik |
+
+## Lisans
+
+Uygulama, OpenVPN motoru olarak GPLv2 lisanslı [ics-openvpn](https://github.com/schwabe/ics-openvpn)'i içerdiği için bu klasördeki kaynak kodu da **GNU GPL sürüm 2** ile lisanslıdır (`LICENSE`). APK'yı başkalarıyla paylaşırsan kaynak kodu da erişilebilir olmalı; bu klasör o işi görür. Motorun içinde OpenVPN (GPLv2), OpenSSL (Apache 2.0), LZ4 (BSD) ve fmt (MIT) de vardır.
+
+ics-openvpn'in yazarı, motoru kullanan uygulamaların kullanıcıları "OpenVPN for Android" ile karıştırmamasını istiyor. Tünel kendi adını ve simgesini kullanır ve uygulamanın altında motoru adıyla anar.

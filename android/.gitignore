@@ -1,0 +1,13 @@
+# İndirilen OpenVPN motoru (scripts/setup-openvpn.sh)
+/ics-openvpn/
+# Derleme çıktıları
+.gradle/
+build/
+.kotlin/
+local.properties
+*.iml
+.idea/
+# İmza anahtarı: asla depoya koyma
+*.jks
+*.keystore
+keystore.properties
