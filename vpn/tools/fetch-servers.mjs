@@ -35,6 +35,7 @@ const IPV4 = /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const isCI = !!process.env.GITHUB_ACTIONS;
 const notice = msg => console.log(isCI ? `::notice title=VPN listesi::${msg}` : msg);
+const warn = msg => (isCI ? console.log(`::warning title=VPN listesi::${msg}`) : console.warn(msg));
 
 async function download() {
   let last;
@@ -48,10 +49,10 @@ async function download() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const text = await res.text();
         if (!text.includes('*vpn_servers')) throw new Error('beklenmeyen yanıt');
-        return text;
+        return { text, url };
       } catch (e) {
         last = e;
-        console.warn(`${url} (deneme ${attempt}): ${e.message}`);
+        warn(`${url} (deneme ${attempt}): ${e.cause?.code || e.cause?.message || e.message}`);
         await sleep(attempt * 4000);
       }
     }
@@ -172,7 +173,8 @@ async function main() {
   const args = process.argv.slice(2);
   const out = args.find(a => !a.startsWith('--')) || 'servers.json';
   const fromIdx = args.indexOf('--from');
-  const csv = fromIdx >= 0 ? await readFile(args[fromIdx + 1], 'utf8') : await download();
+  const got = fromIdx >= 0 ? { text: await readFile(args[fromIdx + 1], 'utf8'), url: args[fromIdx + 1] } : await download();
+  const csv = got.text;
 
   const { servers, blocks, skipped, dropped } = parse(csv);
   if (servers.length < MIN_SERVERS) throw new Error(`sadece ${servers.length} sunucu geldi, liste güncellenmedi`);
@@ -196,7 +198,7 @@ async function main() {
 
   const countries = new Set(servers.map(s => s.cc)).size;
   const tcp = servers.filter(s => s.proto === 'tcp').length;
-  notice(`${servers.length} sunucu, ${countries} ülke, ${tcp} TCP / ${servers.length - tcp} UDP, ${blocks.length} blok, ${(json.length / 1024).toFixed(0)} KB. Atlanan: ${skipped}.`);
+  notice(`${servers.length} sunucu, ${countries} ülke, ${tcp} TCP / ${servers.length - tcp} UDP, ${blocks.length} blok, ${(json.length / 1024).toFixed(0)} KB. Atlanan: ${skipped}. Kaynak: ${got.url}`);
   if (dropped.size) notice(`Profillerden atılan satırlar: ${[...dropped].map(([k, n]) => `${k} (${n})`).join(', ')}`);
 }
 
