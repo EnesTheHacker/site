@@ -1,4 +1,4 @@
-/* Kankayı Döv! — oyun motoru. Kankanın lafları sozler.js dosyasında. */
+/* Erdal'ı Dövmece — oyun motoru. Erdal'ın lafları sozler.js dosyasında. */
 (() => {
   'use strict';
 
@@ -28,18 +28,24 @@
     mouth: { x: 655, y: 692 },
     lens: [{ x: 624, y: 647, rx: 23, ry: 17 }, { x: 680, y: 642, rx: 22, ry: 17 }],
     chestY: 900, waistY: 1120, hipY: 1185,
+    groin: { x: 645, y: 1292 },         // where the walnut kick lands, just above the crotch seam
+    bendY: 1268,                        // he doubles over from here
   };
   const VIS_BOTTOM = 1330;               // lowest photo row kept above the buttons
+  const VIS_CEVIZ = 1445;                // walnut mode: camera pulls back so the crotch clears the buttons
+  const BEND = 0.17;                     // how much the torso folds when fully doubled over
   const HEAD_W = 140;
   const TOOLS = {
     punch: { src: 'img/glove.svg', w: 260, h: 180, hx: 248, hy: 92, size: 1.05 },
     slap: { src: 'img/hand.svg', w: 180, h: 220, hx: 98, hy: 140, size: 0.95 },
     kick: { src: 'img/boot.svg', w: 240, h: 210, hx: 226, hy: 168, size: 1.45 },
+    ceviz: { src: 'img/boot.svg', w: 240, h: 210, hx: 226, hy: 168, size: 1.25 },
   };
   const WORDS = {
     punch: ['PAT!', 'GÜM!', 'BAM!', 'POW!', 'ÇAT!'],
     slap: ['ŞAK!', 'ŞLAK!', 'ŞAPP!', 'ŞRAK!'],
     kick: ['KÜT!', 'GÜÜM!', 'BOOM!', 'TAK!'],
+    ceviz: ['ÇITIRT!', 'ÇAT!', 'ÇITIR!', 'ÇATIR!'],
   };
   const PH = { kx: 55, cx: 9, kr: 80, cr: 8, kq: 320, cq: 11, ky: 260, cy: 22, khr: 150, chr: 6, kh: 380, ch: 16, g: 3200 };
 
@@ -60,10 +66,12 @@
     ready: false, started: false, paused: false, mode: 'punch',
     hits: 0, combo: 0, lastHit: -9, level: 1, total: 5000, paid: 0,
     lensHits: [0, 0], hitstop: 0, flash: 0, shake: 0, dizzy: 0, dizzySaid: -9, lastTap: 0, lastMissSay: -9, fidget: 4,
+    hunch: 0, sick: 0, tearT: 0,
     mouse: { x: 0, y: 0, show: false },
   };
-  const ch = { x: 0, vx: 0, y: 0, vy: 0, r: 0, vr: 0, q: 0, vq: 0, hr: 0, vhr: 0, hx: 0, vhx: 0, hy: 0, vhy: 0, air: false };
-  const view = { W: 0, H: 0, dpr: 1, s: 0.7, top: 0, cx: 0, rootX: 0, rootY: 0, floor: 0, hudB: 0, capP: 200, wide: false, sx: 0, sy: 0, bgM: 18 };
+  const ch = { x: 0, vx: 0, y: 0, vy: 0, r: 0, vr: 0, q: 0, vq: 0, hr: 0, vhr: 0, hx: 0, vhx: 0, hy: 0, vhy: 0, b: 0, vb: 0, air: false };
+  const view = { W: 0, H: 0, dpr: 1, s: 0.7, top: 0, cx: 0, rootX: 0, rootY: 0, floor: 0, hudB: 0, capP: 200, wide: false, sx: 0, sy: 0, bgM: 18, visB: VIS_BOTTOM, visT: VIS_BOTTOM };
+  let lastMH = null;
   const stats = loadStats();
   const L = {};
   const toolImg = {};
@@ -139,7 +147,7 @@
       L.head = makeLayer(head, SPR.head);
       L.neck = { img: neck, x: SPR.neck.x, y: SPR.neck.y };
       bgImg = bg;
-      toolImg.punch = raster(glove, 2); toolImg.slap = raster(hand, 2); toolImg.kick = raster(boot, 2);
+      toolImg.punch = raster(glove, 2); toolImg.slap = raster(hand, 2); toolImg.kick = toolImg.ceviz = raster(boot, 2);
       HIP = hipEdges(L.body);
       state.ready = true;
       startBtn.disabled = false;
@@ -168,10 +176,22 @@
     view.safeT = parseFloat(getComputedStyle(hud).paddingTop) - 10 || 0;
     view.floor = modesEl.getBoundingClientRect().top;
     view.wide = W >= 860 && W / H > 0.95;
-    const visBottom = H < 520 ? 1180 : VIS_BOTTOM;
+    view.side = view.wide || (H < 520 && W >= 640 && W / H > 1.25);   // room for the bubble beside his head
+    view.visB = view.visT = visTarget();          // a resize jumps straight to the right framing
+    frameView();
+    if (bgImg) buildBackground();
+  }
+  // lowest photo row to keep above the buttons; the walnut mode shows more of his legs
+  function visTarget() {
+    const flat = view.H < 520;
+    if (state.mode === 'ceviz') return flat ? 1390 : VIS_CEVIZ;
+    return flat ? 1180 : VIS_BOTTOM;
+  }
+  function frameView() {
+    const { W, H } = view;
     const room = view.wide ? Math.max(14, H * 0.025) : clamp(H * 0.12, 60, 120);
     let top = view.hudB + room;
-    let s = (view.floor - top) / (visBottom - P.top);
+    let s = (view.floor - top) / (view.visB - P.top);
     s = clamp(Math.min(s, (W * 0.92) / 441), 0.18, 1.35);
     top = Math.max(top, view.floor + 50 - (P.bottom - P.top) * s);   // never show the photo's bottom edge
     view.s = s; view.top = top; view.cx = W / 2;
@@ -179,7 +199,6 @@
     view.rootY = top + (P.root.y - P.top) * s;
     const lift = top + (P.bottom - P.top) * s - view.floor - 8;
     view.capP = Math.max(40, Math.min(lift / s - 55, (top - view.hudB * 0.5) / s - 40));
-    if (bgImg) buildBackground();
     const headY = top + (P.head.y - P.top) * s;
     comboEl.style.top = Math.max(view.hudB + 6, headY - 50) + 'px';
     comboEl.style.right = Math.max(12, W * 0.05) + 'px';
@@ -209,14 +228,24 @@
   // ---------- transforms ----------
   function bodyMatrix() {
     const s = view.s;
+    const trem = ch.b > 0.05 && !reduceMotion ? Math.sin(now() * 63) * 2.4 * Math.min(1, ch.b) : 0;   // knees shaking
     return new DOMMatrix()
-      .translateSelf(view.rootX + ch.x * s, view.rootY + ch.y * s)
+      .translateSelf(view.rootX + (ch.x + trem) * s, view.rootY + ch.y * s)
       .rotateSelf(ch.r * DEG)
       .scaleSelf(s * (1 + ch.q * 0.5), s * (1 - ch.q))
       .translateSelf(-P.root.x, -P.root.y);
   }
-  function headMatrix(MB) {
-    return MB.translate(P.neck.x + ch.hx, P.neck.y + ch.hy).rotateSelf(ch.hr * DEG).translateSelf(-P.neck.x, -P.neck.y);
+  // upper body, folded down over the hips when he doubles over
+  function torsoMatrix(MB) {
+    if (ch.b < 0.003) return MB;
+    return MB.translate(P.cx, P.bendY).scaleSelf(1, 1 - BEND * ch.b).translateSelf(-P.cx, -P.bendY);
+  }
+  function headMatrix(MT) {
+    return MT.translate(P.neck.x + ch.hx, P.neck.y + ch.hy).rotateSelf(ch.hr * DEG).translateSelf(-P.neck.x, -P.neck.y);
+  }
+  function mats() {
+    const MB = bodyMatrix(), MT = torsoMatrix(MB);
+    return { MB, MT, MH: headMatrix(MT) };
   }
   const pt = (M, x, y) => M.transformPoint(new DOMPoint(x, y));
   function setT(M) {
@@ -271,7 +300,11 @@
       s.connect(f).connect(g).connect(this.out);
       s.start(t0, Math.random() * 0.3); s.stop(t0 + dur + 0.05);
     },
-    whoosh(mode) { if (this.ok()) this.hiss('bandpass', mode === 'kick' ? 300 : 500, 1.4, mode === 'kick' ? 0.16 : 0.11, 0.3, 0, 2200); },
+    whoosh(mode) {
+      if (!this.ok()) return;
+      const big = mode === 'kick' || mode === 'ceviz';
+      this.hiss('bandpass', big ? 300 : 500, 1.4, big ? 0.16 : 0.11, 0.3, 0, 2200);
+    },
     punch() {
       if (!this.ok()) return;
       this.tone('sine', 170, 46, 0.22, 0.95);
@@ -289,6 +322,13 @@
       this.tone('sine', 140, 40, 0.3, 1);
       this.hiss('lowpass', 900, 0.8, 0.16, 0.8);
       this.tone('triangle', 260, 1150, 0.42, 0.2, 0.06);
+    },
+    ceviz() {
+      if (!this.ok()) return;
+      this.tone('sine', 150, 48, 0.2, 0.85);               // thud
+      this.hiss('highpass', 2600, 0.8, 0.05, 0.9);         // çıt...
+      this.hiss('bandpass', 3400, 2.2, 0.045, 0.75, 0.045); // ...ırt
+      this.tone('sine', 620, 2300, 0.4, 0.17, 0.1);         // and his voice goes up
     },
     land(v) {
       if (!this.ok()) return;
@@ -332,7 +372,7 @@
       if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choose);
       else speechSynthesis.onvoiceschanged = choose;
     },
-    say(line, shout) {
+    say(line, shout, squeak) {
       if (!this.on || !this.ok || !state.started) return;
       if (this.known && !this.v) return;              // this device has no Turkish voice
       const t = now();
@@ -342,8 +382,8 @@
         const u = new SpeechSynthesisUtterance((line.s || line.t).toLocaleLowerCase('tr-TR'));
         u.lang = 'tr-TR';
         if (this.v) u.voice = this.v;
-        u.rate = shout ? 1.12 : 1;
-        u.pitch = shout ? 1.25 : 0.95;
+        u.rate = squeak ? 1.2 : shout ? 1.12 : 1;
+        u.pitch = squeak ? 2 : shout ? 1.25 : 0.95;     // a walnut hit leaves him squeaking
         u.onstart = () => { this.speaking = true; };
         u.onend = u.onerror = () => { this.speaking = false; };
         speechSynthesis.speak(u);
@@ -378,19 +418,20 @@
     saidEl.textContent = shout ? line.t : '';
     unsaidEl.textContent = shout ? '' : line.t;
     bubble.classList.toggle('shout', shout);
+    bubble.classList.toggle('squeak', !!opt.squeak);
     bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
     talk.bw = bubbleIn.offsetWidth; talk.bh = bubbleIn.offsetHeight;
     talk.until = now() + (opt.dur || Math.max(2.6, 1 + talk.chars.length * 0.065));
     talk.capUntil = talk.until + 3;
-    if (opt.voice !== false) voice.say(line, shout);
+    if (opt.voice !== false) voice.say(line, shout, !!opt.squeak);
   }
-  function react(kind, force, noInat) {
+  function react(kind, force, noInat, squeak) {
     const t = now();
     if (!force && t < talk.lock) return;
     let list = SOZ[kind];
     if (!list || !list.length) return;
     if (!force && !noInat && SOZ.inat && SOZ.inat.length && Math.random() < 0.2) list = SOZ.inat;
-    show(fresh(list), { shout: true, react: true, dur: force ? 2.4 : 1.6 });
+    show(fresh(list), { shout: true, react: true, dur: force ? 2.4 : 1.6, squeak });
     talk.lock = t + (force ? 1 : 0.55);
   }
   function updateTalk(dt, t) {
@@ -413,7 +454,7 @@
   function placeBubble(MH) {
     const w = talk.bw, h = talk.bh, W = view.W, gap = 18;
     let x, y, side = 'top', tail;
-    if (view.wide) {
+    if (view.side) {
       const a = pt(MH, P.head.x - P.head.rx - 6, P.mouth.y - 30);
       x = a.x - w - gap; y = a.y - h * 0.7;
       if (x >= 10) { side = 'side'; tail = clamp(a.y - y, 18, h - 18); }
@@ -482,13 +523,14 @@
   function composeLayer(Ly, t) {
     Ly.marks = Ly.marks.filter((m) => t - m.t0 < m.life);
     const cracked = Ly.cracks.some(Boolean);
+    const sick = Ly === L.head ? state.sick : 0;
     if (!Ly.dirty && !Ly.marks.length) return;
     const g = Ly.g;
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     g.clearRect(0, 0, Ly.w, Ly.h);
     g.drawImage(Ly.img, 0, 0);
     Ly.dirty = false;
-    if (!Ly.marks.length && !cracked) return;
+    if (!Ly.marks.length && !cracked && sick < 0.01) return;
     g.save();
     g.translate(-Ly.x, -Ly.y);
     g.globalCompositeOperation = 'source-atop';
@@ -518,6 +560,15 @@
       }
     }
     g.globalAlpha = 1;
+    if (sick >= 0.01) {                      // turns green after a walnut hit
+      const cx = P.head.x, cy = P.head.y + 22;
+      const gr = g.createRadialGradient(cx, cy, 8, cx, cy, 100);
+      gr.addColorStop(0, `rgba(105, 200, 70, ${(0.4 * sick).toFixed(3)})`);
+      gr.addColorStop(0.65, `rgba(105, 200, 70, ${(0.3 * sick).toFixed(3)})`);
+      gr.addColorStop(1, 'rgba(105, 200, 70, 0)');
+      g.fillStyle = gr;
+      g.fillRect(Ly.x, Ly.y, Ly.w, Ly.h);
+    }
     for (const c of Ly.cracks) {
       if (!c) continue;
       g.save();
@@ -563,6 +614,17 @@
       const left = Math.random() < 0.5;
       const p = pt(MH, P.head.x + (left ? -1 : 1) * rand(40, 64), P.head.y - rand(10, 60));
       addFx({ kind: 'drop', x: p.x, y: p.y, vx: (left ? -1 : 1) * rand(80, 220), vy: rand(-320, -160), g: 1300, r: rand(5, 8) * view.s / 0.7, life: 0.7 });
+    }
+  }
+  function tear(MH) {
+    const i = Math.random() < 0.5 ? 0 : 1, l = P.lens[i];
+    const p = pt(MH, l.x + rand(-0.5, 0.5) * l.rx, l.y + l.ry * 0.9);
+    addFx({ kind: 'drop', x: p.x, y: p.y, vx: (i ? 1 : -1) * rand(20, 70), vy: rand(-90, -20), g: 1100, r: rand(3.2, 4.6) * view.s / 0.7, life: rand(0.45, 0.6) });
+  }
+  function shells(p, n) {                    // walnut shell bits
+    for (let i = 0; i < n; i++) {
+      const a = rand(-Math.PI * 0.95, -Math.PI * 0.05), v = rand(260, 560);
+      addFx({ kind: 'shell', x: p.x + rand(-8, 8), y: p.y + rand(-6, 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 1500, r: rand(7, 12) * view.s / 0.7, rot: rand(0, TAU), spin: rand(-12, 12), life: rand(0.6, 0.9), half: Math.random() < 0.6 });
     }
   }
   function puffs(x, y, n, size = 1) {
@@ -662,6 +724,19 @@
         g.fillStyle = '#9fe0ff'; g.fill();
         g.lineWidth = 2; g.strokeStyle = '#123'; g.stroke();
         g.restore();
+      } else if (f.kind === 'shell') {
+        const r = f.r;
+        g.save();
+        g.globalAlpha = u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3;
+        g.translate(f.x, f.y); g.rotate(f.rot);
+        g.beginPath();
+        if (f.half) { g.ellipse(0, 0, r, r * 0.8, 0, Math.PI, TAU); g.closePath(); }
+        else { g.moveTo(-r, 0); g.lineTo(-r * 0.2, -r * 0.8); g.lineTo(r * 0.9, -r * 0.3); g.lineTo(r * 0.5, r * 0.6); g.closePath(); }
+        g.fillStyle = '#b57c45'; g.fill();
+        g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#24160a'; g.stroke();
+        g.beginPath(); g.moveTo(-r * 0.5, -r * 0.18); g.quadraticCurveTo(0, -r * 0.6, r * 0.5, -r * 0.18);
+        g.lineWidth = 1.6; g.strokeStyle = '#6e4320'; g.stroke();
+        g.restore();
       } else if (f.kind === 'puff') {
         g.save();
         g.globalAlpha = 0.55 * (1 - u);
@@ -719,6 +794,10 @@
       S = { x: P0.x + side * 300 * k, y: P0.y - 150 * k };
       C = { x: P0.x + side * 170 * k, y: P0.y + 20 * k };
       tin = 0.09; hold = 0.05; tout = 0.16;
+    } else if (mode === 'ceviz') {          // swings up from below, toe first
+      S = { x: P0.x + side * 230 * k, y: P0.y + 330 * k };
+      C = { x: P0.x + side * 30 * k, y: P0.y + 250 * k };
+      tin = 0.1; hold = 0.07; tout = 0.2;
     } else {
       S = { x: P0.x + side * 330 * k, y: P0.y + 300 * k };
       C = { x: P0.x + side * 300 * k, y: P0.y + 10 * k };
@@ -755,7 +834,8 @@
     else ang = Math.atan2(tan.y, mirror ? -tan.x : tan.x) - (w.mode === 'kick' ? 0.25 : 0);
     if (phase === 'hold') {
       const k = Math.sin(((w.t - w.tin) / w.hold) * Math.PI);
-      pos.x -= w.side * 10 * view.s * k;
+      if (w.mode === 'ceviz') pos.y -= 12 * view.s * k;
+      else pos.x -= w.side * 10 * view.s * k;
     }
     return { pos, ang, mirror };
   }
@@ -783,8 +863,9 @@
     const t = now();
     if (t - state.lastTap < 0.07) return;
     state.lastTap = t;
-    const MB = bodyMatrix(), MH = headMatrix(MB);
-    const pb = MB.inverse().transformPoint(new DOMPoint(x, y));
+    const { MB, MT, MH } = mats();
+    let pb = MB.inverse().transformPoint(new DOMPoint(x, y));
+    if (MT !== MB && pb.y < P.bendY) pb = MT.inverse().transformPoint(new DOMPoint(x, y));   // folded upper body
     const ph = MH.inverse().transformPoint(new DOMPoint(x, y));
     let zone = zoneAt(pb, ph);
     if (!zone) {
@@ -795,6 +876,14 @@
     }
     const mode = state.mode;
 
+    if (mode === 'ceviz') {                 // anywhere on him: the boot always goes for the walnuts
+      const near = zone || (pb.x > 380 && pb.x < 910 && pb.y > 520 && pb.y < 1600);
+      const target = pt(MB, P.groin.x, P.groin.y);
+      const side = x < target.x ? -1 : 1;
+      if (!near) { swing('ceviz', { x, y }, side, null); return miss(); }
+      swing('ceviz', target, side, () => cevizHit(side, target));
+      return;
+    }
     if (mode === 'kick') {
       const near = zone || (pb.x > 380 && pb.x < 910 && pb.y > 520 && pb.y < 1600);
       const centre = pt(MB, P.cx, P.hipY).x;
@@ -805,7 +894,7 @@
       swing('kick', { x: target.x, y: target.y }, side, () => kickHit(side, target));
       return;
     }
-    const cx = zone === 'head' ? pt(MH, P.head.x, P.head.y).x : pt(MB, P.cx, P.chestY).x;
+    const cx = zone === 'head' ? pt(MH, P.head.x, P.head.y).x : pt(MT, P.cx, P.chestY).x;
     const side = x < cx ? -1 : 1;
     if (!zone) { swing(mode, { x, y }, side, null); return miss(); }
     const local = zone === 'head' ? { x: ph.x, y: ph.y } : { x: pb.x, y: pb.y };
@@ -823,12 +912,13 @@
   function miss() {
     state.combo = 0; updateCombo();
     const t = now();
-    if (t - state.lastMissSay > 2.2) { state.lastMissSay = t; react('iska', false, true); }
+    const kind = state.mode === 'ceviz' && SOZ.cevizIska ? 'cevizIska' : 'iska';
+    if (t - state.lastMissSay > 2.2) { state.lastMissSay = t; react(kind, false, true); }
   }
   function hit(mode, zone, side, local, p) {
     const dir = -side;
     const pow = 1 + Math.min(state.combo, 20) * 0.03;
-    const MH = headMatrix(bodyMatrix());
+    const { MH } = mats();
     if (mode === 'punch') {
       state.hitstop = 0.06;
       if (zone === 'head') {
@@ -886,6 +976,26 @@
     react('tekme');
     scored(p, 'kick', 'hips');
   }
+  function cevizHit(side, p) {
+    state.hitstop = 0.09;
+    const room = Math.max(0, view.capP + ch.y);
+    const want = Math.min(room, rand(0.16, 0.24) * view.capP);           // the kick lifts him off his feet a little
+    if (want > 4) { ch.air = true; ch.vy = Math.min(ch.vy, -Math.sqrt(2 * PH.g * want)); }
+    ch.vq -= 0.6; ch.vr += rand(-0.25, 0.25);
+    ch.vhy += 120; ch.vhr += rand(-2.5, 2.5);
+    state.hunch = Math.min(1.7, state.hunch + 1.5);                       // ...then he doubles over
+    state.sick = 1;
+    state.tearT = 0.2;
+    L.head.dirty = true;
+    burst(p, pick(WORDS.ceviz), true, -side);         // on the far side from the boot
+    shells(p, 7);
+    stars(p, 6, 0.9);
+    sfx.ceviz();
+    addShake(11);
+    state.flash = reduceMotion ? 0 : 0.12;
+    react('ceviz', false, true, true);
+    scored(p, 'ceviz', 'groin');
+  }
   function land() {
     const v = ch.vy;
     ch.y = 0;
@@ -909,12 +1019,12 @@
     stats.totalHits++;
     if (state.combo > stats.bestCombo) stats.bestCombo = state.combo;
     if (state.hits % 10 === 0) saveStats();
-    state.dizzy = Math.min(2.2, state.dizzy + (mode === 'kick' ? 0.2 : 0.13));
+    state.dizzy = Math.min(2.2, state.dizzy + (mode === 'kick' || mode === 'ceviz' ? 0.2 : 0.13));
     if (state.dizzy > 1 && t - state.dizzySaid > 7) { state.dizzySaid = t; setTimeout(() => react('sersem', true), 700); }
     if (state.combo >= 10 && state.combo % 10 === 0) { react('kombo', true); sfx.combo(state.combo); }
     updateCombo(true);
 
-    const base = { punch: 90, slap: 60, kick: 160 }[mode] * (zone === 'head' ? 1.2 : 1);
+    const base = { punch: 90, slap: 60, kick: 160, ceviz: 150 }[mode] * (zone === 'head' ? 1.2 : 1);
     const amt = Math.max(10, Math.round((base * rand(0.8, 1.25) * (1 + Math.min(state.combo, 25) * 0.04)) / 10) * 10);
     const before = state.paid;
     state.paid = Math.min(state.total, state.paid + amt);
@@ -943,6 +1053,8 @@
     if (!TOOLS[m]) return;
     state.mode = m;
     modeBtns.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === m)));
+    view.visT = visTarget();                // update() glides the camera there
+    if (reduceMotion) { view.visB = view.visT; frameView(); }
     sfx.click();
   }
   function win() {
@@ -995,10 +1107,14 @@
     } else {
       ch.vy += (-PH.ky * ch.y - PH.cy * ch.vy) * h; ch.y += ch.vy * h;
     }
+    // doubled over after a walnut hit: folds fast, unfolds slowly as state.hunch runs out
+    ch.vb += (-140 * (ch.b - clamp(state.hunch, 0, 1)) - 15 * ch.vb) * h; ch.b += ch.vb * h;
+    if (ch.b < 0) { ch.b = 0; if (ch.vb < 0) ch.vb = 0; }
+    if (ch.b > 1.2) { ch.b = 1.2; if (ch.vb > 0) ch.vb = 0; }
     const dz = state.dizzy > 1 ? Math.sin(t * 5) * 0.1 : 0;
     ch.vhr += (-PH.khr * (ch.hr - dz) - PH.chr * ch.vhr) * h; ch.hr += ch.vhr * h;
     ch.vhx += (-PH.kh * ch.hx - PH.ch * ch.vhx) * h; ch.hx += ch.vhx * h;
-    ch.vhy += (-PH.kh * (ch.hy - bob) - PH.ch * ch.vhy) * h; ch.hy += ch.vhy * h;
+    ch.vhy += (-PH.kh * (ch.hy - bob - 6 * ch.b) - PH.ch * ch.vhy) * h; ch.hy += ch.vhy * h;
     const rLim = ch.air ? 0.22 : 0.3;
     if (Math.abs(ch.r) > rLim) { ch.r = Math.sign(ch.r) * rLim; ch.vr *= -0.3; }
     if (Math.abs(ch.hr) > 0.3) { ch.hr = Math.sign(ch.hr) * 0.3; ch.vhr *= -0.35; }
@@ -1021,6 +1137,16 @@
     view.sy = state.shake ? rand(-1, 1) * state.shake : 0;
     state.flash = Math.max(0, state.flash - dt * 1.6);
     state.dizzy = Math.max(0, state.dizzy - dt * 0.22);
+    if (view.visB !== view.visT) {          // camera glide between the normal and the walnut framing
+      view.visB = Math.abs(view.visT - view.visB) < 0.5 ? view.visT : lerp(view.visB, view.visT, 1 - Math.exp(-dt * 7));
+      frameView();
+    }
+    state.hunch = Math.max(0, state.hunch - dt * 0.55);
+    if (state.sick > 0) {
+      state.sick = Math.max(0, state.sick - dt * 0.33);
+      L.head.dirty = true;
+      if (state.sick > 0.3 && lastMH && (state.tearT -= dt) <= 0) { state.tearT = rand(0.09, 0.15); tear(lastMH); }
+    }
     if (state.combo && t - state.lastHit > 1.2) { state.combo = 0; updateCombo(); }
     state.fidget -= dt;
     if (state.fidget <= 0) { state.fidget = rand(5, 9); ch.vhr += rand(-0.9, 0.9); }
@@ -1028,16 +1154,29 @@
     composeLayer(L.head, t);
     composeLayer(L.body, t);
   }
+  // the legs stay put; when he doubles over, the part above P.bendY is drawn folded (the two pieces overlap a little so no seam shows)
+  function drawBody(MB, MT) {
+    const Ly = L.body;
+    if (MT === MB) { setT(MB); ctx.drawImage(Ly.cv, Ly.x, Ly.y); return; }
+    const y = P.bendY;
+    setT(MB);
+    ctx.save(); ctx.beginPath(); ctx.rect(Ly.x - 2, y - 3, Ly.w + 4, Ly.y + Ly.h - y + 5); ctx.clip();
+    ctx.drawImage(Ly.cv, Ly.x, Ly.y); ctx.restore();
+    setT(MT);
+    ctx.save(); ctx.beginPath(); ctx.rect(Ly.x - 2, Ly.y - 2, Ly.w + 4, y - Ly.y + 2); ctx.clip();
+    ctx.drawImage(Ly.cv, Ly.x, Ly.y); ctx.restore();
+  }
   function render(t) {
     const d = view.dpr, M = view.bgM;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bgCanvas, Math.round((-M + view.sx * 0.5) * d), Math.round((-M + view.sy * 0.5) * d));
-    const MB = bodyMatrix(), MH = headMatrix(MB);
-    setT(MB); ctx.drawImage(L.neck.img, L.neck.x, L.neck.y);
+    const { MB, MT, MH } = mats();
+    lastMH = MH;
+    setT(MT); ctx.drawImage(L.neck.img, L.neck.x, L.neck.y);
     setT(MH); ctx.drawImage(L.head.cv, L.head.x, L.head.y);
-    setT(MB); ctx.drawImage(L.body.cv, L.body.x, L.body.y);
+    drawBody(MB, MT);
     drawDizzy(MH, t);
     setT(null);
     drawFx();
@@ -1045,7 +1184,8 @@
     if (state.mouse.show && state.started && !state.paused && !swings.length) {
       setT(null);
       const m = state.mouse, mirror = m.x > view.cx;
-      drawTool(state.mode, m.x, m.y, state.mode === 'slap' ? 0.5 : state.mode === 'kick' ? -0.35 : 0, mirror, 0.62, 0.95);
+      const aim = { slap: 0.5, kick: -0.35, ceviz: -1.2 }[state.mode] || 0;
+      drawTool(state.mode, m.x, m.y, aim, mirror, 0.62, 0.95);
     }
     if (state.flash > 0) {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1073,9 +1213,10 @@
     show(nextIdle());                     // first words are spoken inside the tap, which unlocks speech on iOS
   }
   function autoHit() {
-    const MB = bodyMatrix(), MH = headMatrix(MB);
+    const { MB, MT, MH } = mats();
     let p;
-    if (state.mode === 'kick' || Math.random() < 0.3) p = pt(MB, P.cx + rand(-80, 80), P.chestY + rand(-60, 120));
+    if (state.mode === 'ceviz') p = pt(MB, P.groin.x + rand(-40, 40), P.groin.y + rand(-50, 20));
+    else if (state.mode === 'kick' || Math.random() < 0.3) p = pt(MT, P.cx + rand(-80, 80), P.chestY + rand(-60, 120));
     else p = pt(MH, P.head.x + rand(-42, 42), P.head.y + rand(-30, 50));
     tap(p.x, p.y);
   }
@@ -1124,6 +1265,7 @@
     if (e.key === '1') setMode('kick');
     else if (e.key === '2') setMode('slap');
     else if (e.key === '3') setMode('punch');
+    else if (e.key === '4') setMode('ceviz');
     else if (e.key === 'm' || e.key === 'M') toggle(btnSfx, 'sfx');
     else if (e.key === 'v' || e.key === 'V') toggle(btnVoice, 'voice');
     else if (e.key === ' ' && document.activeElement === document.body) { e.preventDefault(); autoHit(); }

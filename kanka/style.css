@@ -59,7 +59,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .hud-row { display: flex; align-items: center; gap: 8px; }
 .brand {
-  font-family: var(--comic); font-size: clamp(24px, 6.4vw, 36px); line-height: 1; letter-spacing: .5px;
+  font-family: var(--comic); font-size: clamp(20px, 5.6vw, 34px); line-height: 1; letter-spacing: .5px;
   color: var(--yellow); -webkit-text-stroke: 1.5px var(--ink);
   text-shadow: 2px 2px 0 var(--red), 4px 4px 0 var(--ink);
   transform: rotate(-2deg); white-space: nowrap;
@@ -143,6 +143,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .bubble.pop .bubble-in { animation: pop .28s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes pop { from { transform: scale(.55); } to { transform: scale(1); } }
+/* hit in the walnuts: thin, shaky voice */
+.bubble.squeak .bubble-in { color: #b0129a; }
+.bubble.squeak.pop .bubble-in { animation: pop .28s cubic-bezier(.3, 1.6, .5, 1), shiver .07s linear 12 alternate; }
+@keyframes shiver { from { translate: -2px 1px; } to { translate: 2px -1px; } }
 
 /* ---------- combo ---------- */
 .combo {
@@ -160,8 +164,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---------- mode buttons ---------- */
 .modes {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
-  padding: 12px 12px calc(var(--safe-b) + 12px);
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding: 12px 10px calc(var(--safe-b) + 12px);
   background: linear-gradient(to top, rgba(8, 6, 16, .97) 55%, rgba(8, 6, 16, .82));
   border-top: 3px solid #000;
   box-shadow: 0 -6px 18px rgba(0, 0, 0, .35);
@@ -169,14 +173,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mode {
   position: relative;
   display: grid; justify-items: center; align-content: center; gap: 2px;
-  min-height: 74px; padding: 6px 4px 8px;
+  min-height: 72px; padding: 6px 2px 8px;
   background: rgba(255, 255, 255, .07); color: #fff;
   border: 3px solid rgba(255, 255, 255, .16); border-radius: 16px;
-  font-family: var(--comic); font-size: clamp(17px, 4.6vw, 22px); letter-spacing: .6px;
+  font-family: var(--comic); font-size: clamp(15px, 4.1vw, 22px); letter-spacing: .4px;
   transition: transform .12s, background .12s, box-shadow .12s;
 }
-.mode img { width: auto; height: 40px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
-.mode[data-mode="kick"] img { height: 42px; }
+.mode img { width: auto; height: 36px; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .5)); }
+.mode[data-mode="kick"] img { height: 38px; }
 .mode .lbl { line-height: 1; white-space: nowrap; }
 .mode kbd {
   position: absolute; top: 5px; right: 7px; font-family: var(--comic); font-size: 13px;
@@ -190,7 +194,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .mode:active { transform: translateY(0) scale(.97); }
 @media (min-width: 760px) {
-  .modes { left: 50%; right: auto; width: min(620px, 100%); transform: translateX(-50%); border: 3px solid #000; border-bottom: 0; border-radius: 20px 20px 0 0; }
+  .modes { left: 50%; right: auto; width: min(780px, 100%); transform: translateX(-50%); border: 3px solid #000; border-bottom: 0; border-radius: 20px 20px 0 0; }
 }
 
 /* ---------- overlays ---------- */
@@ -220,13 +224,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .title span { color: var(--yellow); display: inline-block; transform: rotate(-4deg); }
 .lead { margin: 12px 0 10px; font-size: 22px; line-height: 1.15; }
-.howto { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 10px; }
+.howto { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: 8px; }
 .howto li {
-  flex: 1; display: grid; justify-items: center; gap: 4px; padding: 8px 4px;
+  flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 2px;
   background: rgba(255, 255, 255, .55); border: 2.5px solid var(--ink); border-radius: 14px;
-  font-family: var(--comic); font-size: 18px; letter-spacing: .5px;
+  font-family: var(--comic); font-size: clamp(14px, 4.1vw, 16px); line-height: 1; letter-spacing: .4px;
 }
-.howto img { height: 40px; }
+.howto img { height: 36px; }
 .hint { margin: 10px 0 14px; font-size: 19px; line-height: 1.15; }
 .big-btn {
   min-width: 70%; padding: 10px 22px 12px;
@@ -249,7 +253,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-height: 520px) and (orientation: landscape) {
   .hud { padding-top: calc(var(--safe-t) + 6px); }
   .modes { padding-top: 6px; padding-bottom: calc(var(--safe-b) + 6px); }
-  .mode { min-height: 52px; grid-auto-flow: column; gap: 8px; }
+  .mode { min-height: 52px; grid-auto-flow: column; align-items: center; gap: 8px; }
   .mode img { height: 30px; }
   .mode kbd { display: none; }
   .card { transform: none; padding: 12px 16px; }
@@ -259,5 +263,5 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .howto img { height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card, .bubble.pop .bubble-in, .combo.bump b { animation: none; }
+  .card, .bubble.pop .bubble-in, .bubble.squeak.pop .bubble-in, .combo.bump b { animation: none; }
 }

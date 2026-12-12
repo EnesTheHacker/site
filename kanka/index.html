@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Kankayı Döv!</title>
-<meta name="description" content="“Kanka loldeyim” diyen kankaya kıça tekme, şaplak ve yumruk at, 5k borcu tahsil et.">
+<title>Erdal'ı Dövmece</title>
+<meta name="description" content="“Kanka loldeyim” diyen Erdal'a kıça tekme, şaplak ve yumruk at, cevizlerine vur, 5k borcu tahsil et.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#120f22">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Kankayı Döv!">
-<meta property="og:description" content="“Kanka loldeyim” diyen kankaya kıça tekme, şaplak ve yumruk at. 5k borcu tahsil et!">
+<meta property="og:title" content="Erdal'ı Dövmece">
+<meta property="og:description" content="“Kanka loldeyim” diyen Erdal'a kıça tekme, şaplak ve yumruk at, cevizlerine vur. 5k borcu tahsil et!">
 <meta property="og:image" content="https://enesthehacker.github.io/site/kanka/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,7 +22,7 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="stage" role="img" aria-label="Kanka, gece Boğaz manzarası önünde duruyor. Ona dokununca seçili modla vuruyorsun."></canvas>
+  <canvas id="stage" role="img" aria-label="Erdal, gece Boğaz manzarası önünde duruyor. Ona dokununca seçili modla vuruyorsun."></canvas>
 
   <div id="bubble" class="bubble top" aria-live="polite">
     <div class="bubble-in"><span id="said"></span><span id="unsaid" aria-hidden="true"></span><i class="tail"></i></div>
@@ -32,12 +32,12 @@
 
   <header id="hud" class="hud">
     <div class="hud-row">
-      <div class="brand">KANKAYI DÖV!</div>
+      <div class="brand">ERDAL'I DÖVMECE</div>
       <div class="hits"><b id="hits">0</b> darbe</div>
       <button id="btnSfx" class="tog" type="button" aria-pressed="true" aria-label="Efekt sesleri" title="Efekt sesleri (M)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg>
       </button>
-      <button id="btnVoice" class="tog" type="button" aria-pressed="true" aria-label="Kankanın sesi" title="Kankanın sesi (V)">
+      <button id="btnVoice" class="tog" type="button" aria-pressed="true" aria-label="Erdal'ın sesi" title="Erdal'ın sesi (V)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path class="on" d="M8 9.5h8M8 12h5"/><path class="off" d="M3 3l18 18"/></svg>
       </button>
     </div>
@@ -60,18 +60,22 @@
     <button class="mode" type="button" role="radio" aria-checked="true" data-mode="punch">
       <img src="img/glove.svg" alt=""><span class="lbl">Yumruk</span><kbd>3</kbd>
     </button>
+    <button class="mode" type="button" role="radio" aria-checked="false" data-mode="ceviz">
+      <img src="img/ceviz.svg" alt=""><span class="lbl">Cevizlere</span><kbd>4</kbd>
+    </button>
   </nav>
 
   <div id="intro" class="overlay">
     <div class="card">
-      <h1 class="title">KANKAYI <span>DÖV!</span></h1>
-      <p class="lead">“Kanka loldeyim” diyor, 5k borcu var. Tahsilat zamanı!</p>
+      <h1 class="title">ERDAL'I <span>DÖVMECE</span></h1>
+      <p class="lead">Erdal “kanka loldeyim” diyor, 5k borcu var. Tahsilat zamanı!</p>
       <ul class="howto">
         <li><img src="img/boot.svg" alt=""><span>Kıça Tekme</span></li>
         <li><img src="img/hand.svg" alt=""><span>Şaplak</span></li>
         <li><img src="img/glove.svg" alt=""><span>Yumruk</span></li>
+        <li><img src="img/ceviz.svg" alt=""><span>Cevizlere</span></li>
       </ul>
-      <p class="hint">Aşağıdan modu seç, kankaya tıkla ya da dokun.<br>Sesi aç, kanka konuşuyor!</p>
+      <p class="hint">Aşağıdan modu seç, Erdal'a tıkla ya da dokun.<br>Sesi aç, Erdal konuşuyor!</p>
       <button id="start" class="big-btn" type="button" disabled>Yükleniyor…</button>
       <p id="best" class="best"></p>
     </div>

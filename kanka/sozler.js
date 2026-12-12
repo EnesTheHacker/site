@@ -1,5 +1,5 @@
 /*
-  Kankanın lafları. İstediğin gibi değiştir, ekle, çıkar.
+  Erdal'ın lafları. İstediğin gibi değiştir, ekle, çıkar.
   t: konuşma balonunda yazan
   s: sesli okunan hali (yazmazsan t okunur)
 */
@@ -44,6 +44,17 @@ window.SOZLER = {
     { t: 'Tamam ödicem!' },
     { t: 'AAAH!' },
   ],
+  // Cevizlere vurunca (ince sesle bağırır)
+  ceviz: [
+    { t: 'CEVİZLERİM!' },
+    { t: 'Kanka orası olmaz!' },
+    { t: 'Belden aşağı vurmak yok!' },
+    { t: 'Faul kanka, faul!' },
+    { t: 'Sesim inceldi kanka' },
+    { t: 'Hakem! Penaltı!' },
+    { t: 'Bunu borçtan düş kanka!' },
+    { t: 'Soyumu kuruttun kanka!' },
+  ],
   karin: [
     { t: 'Midem kanka!' },
     { t: 'UFFF!' },
@@ -58,6 +69,11 @@ window.SOZLER = {
     { t: 'Iska geçtin kanka!' },
     { t: 'Değmedi bile kanka' },
     { t: 'Kanka loldeyim, rahatsız etme' },
+  ],
+  cevizIska: [
+    { t: 'Iska! Cevizler sağlam kanka' },
+    { t: 'Kıl payı kanka!' },
+    { t: 'Kanka oraya yaklaşma!' },
   ],
 
   // Vurulunca bazen inatla ana laflarını tekrarlar
