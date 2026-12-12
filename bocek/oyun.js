@@ -47,7 +47,7 @@
   const FOODS = [
     { id: 'cay', name: 'Çay', price: 3, tok: 8, keyif: 6, diva: true },
     { id: 'makaron', name: 'Makaron', price: 8, tok: 14, keyif: 5, diva: true },
-    { id: 'susi', name: 'Suşi', price: 12, tok: 22, keyif: 4, diva: true },
+    { id: 'kebap', name: 'Kebap', price: 12, tok: 24, keyif: 5, diva: true },
     { id: 'cilek', name: 'Çilek', price: 5, tok: 10, keyif: 3, diva: true },
     { id: 'smoothie', name: 'Smoothie', price: 9, tok: 14, keyif: 4, diva: true, cirkin: false },
     { id: 'latte', name: 'Latte', price: 7, tok: 8, keyif: 8, diva: true },

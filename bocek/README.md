@@ -45,7 +45,7 @@ En alttaki ortak bölümler: `bulusma` her hamle için üç satırlık sahneler 
 - Çizimler `cizim.js` içinde: böcekler `bug`, kafalar `head`, gözler `divaEye` ve `cirkinEye`, ağızlar `divaMouth` ve `cirkinMouth`, kol duruşları `POSES`, odalar `ROOMS`, yiyecekler `FOOD_ART`.
 - Mini oyunlar `oyunlar.js` içinde.
 - Kayıt anahtarı `diva-cirkin-v1`; değiştirirsen herkesin kaydı silinir.
-- Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=1` yazılarını bir artır (`?v=2` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
+- Bir dosyayı değiştirdikten sonra `index.html` içindeki bütün `?v=2` yazılarını bir artır (`?v=3` gibi). Böylece oyunu daha önce açmış telefonlar eski dosyaları kullanmaz, yeni hâlini indirir. Önizleme resmini (`img/og.jpg`) değiştirdiysen de bu sayıyı artır.
 
 ## Dosyalar
 
@@ -62,4 +62,4 @@ En alttaki ortak bölümler: `bulusma` her hamle için üç satırlık sahneler 
 
 ## Adres değişirse
 
-Depo `enesarslan` adına taşınırsa `index.html` içindeki `og:image` adresini `https://enesthehacker.github.io/enesarslan/bocek/img/og.jpg?v=1` yap. Yoksa WhatsApp gibi yerlerde link paylaşılınca önizleme resmi çıkmaz.
+Depo `enesarslan` adına taşınırsa `index.html` içindeki `og:image` adresini `https://enesthehacker.github.io/enesarslan/bocek/img/og.jpg?v=2` yap. Yoksa WhatsApp gibi yerlerde link paylaşılınca önizleme resmi çıkmaz.

@@ -624,7 +624,26 @@
       const mac = (y, c1, c2, cr) => '<path d="M12,' + y + ' C12,' + (y - 13) + ' 52,' + (y - 13) + ' 52,' + y + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2"/><rect x="11" y="' + y + '" width="42" height="6" rx="3" fill="' + cr + '"/><path d="M12,' + (y + 6) + ' C12,' + (y + 16) + ' 52,' + (y + 16) + ' 52,' + (y + 6) + 'Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="2"/><path d="M12,' + (y + 1) + ' L52,' + (y + 1) + '" stroke="' + c2 + '" stroke-width="2" stroke-dasharray="2 2"/><path d="M20,' + (y - 6) + ' C24,' + (y - 9) + ' 30,' + (y - 10) + ' 34,' + (y - 9) + '" stroke="#fff" stroke-width="2.5" opacity=".6" fill="none"/>';
       return mac(44, '#9fe3c9', '#4fa88a', '#fff6e8') + mac(22, '#ff9cc2', '#d4588a', '#fff6e8');
     },
-    susi: () => '<ellipse cx="32" cy="46" rx="22" ry="8" fill="#1f3b2b"/><rect x="10" y="30" width="44" height="16" fill="#1f3b2b"/><ellipse cx="32" cy="30" rx="22" ry="8" fill="#27503a"/><ellipse cx="32" cy="30" rx="18" ry="6.4" fill="#fffdf7"/><ellipse cx="32" cy="30" rx="8" ry="3" fill="#ff8a5c"/><ellipse cx="30" cy="29" rx="3" ry="1" fill="#ffd0b8"/><circle cx="22" cy="31" r="1.2" fill="#e9e3d5"/><circle cx="41" cy="29" r="1.2" fill="#e9e3d5"/><path d="M14,38 L14,44" stroke="#fff" stroke-width="2" opacity=".25"/>',
+    kebap: () => {
+      const meat = (x) => '<g transform="translate(' + x + ',0)"><rect x="-5.2" y="-6.4" width="10.4" height="12.8" rx="3.4" fill="#8f4b22" stroke="#4f240c" stroke-width="1.3"/><path d="M-3,-4.6 l2.6,9 M1.4,-5.4 l2.6,9" stroke="#3d1a07" stroke-width="1.4" opacity=".65"/><path d="M-3.4,-4.4 q2,-1.6 4.6,-1.2" stroke="#d08a55" stroke-width="1.3" fill="none"/></g>';
+      const tomato = (x) => '<g transform="translate(' + x + ',0)"><circle r="5.8" fill="#e8402f" stroke="#a11d12" stroke-width="1.3"/><path d="M-3.4,-1 a3.4,3.4 0 0 1 3.4,-3.4" stroke="#ff9d8c" stroke-width="1.6" fill="none"/><circle cx="2" cy="2.2" r="1.1" fill="#7a1a0e" opacity=".5"/></g>';
+      const pepper = (x) => '<g transform="translate(' + x + ',0)"><path d="M-4.4,-5.6 C-1.4,-7.4 2.6,-6.8 4.4,-4 L4.4,4.2 C2.4,7.2 -2.6,7.2 -4.4,4.4Z" fill="#4fb043" stroke="#2a7424" stroke-width="1.3"/><path d="M-2.6,-3.6 L-2.6,3" stroke="#a8e39b" stroke-width="1.4"/></g>';
+      return '<ellipse cx="32" cy="50" rx="29" ry="9.5" fill="#fffaf2" stroke="#b9a48f" stroke-width="2"/>'
+        + '<ellipse cx="32" cy="49.2" rx="21" ry="5.6" fill="none" stroke="#e8dccb" stroke-width="1.6"/>'
+        // lavaş
+        + '<path d="M9,47 C13,41 22,43 29,40 C37,37 45,41 53,39 C57,42 57,48 53,51 C43,55 21,55 12,52 C9,51 8,49 9,47Z" fill="#f3d6a0" stroke="#c4934a" stroke-width="1.6"/>'
+        + '<g fill="#b9772f" opacity=".55"><circle cx="18" cy="48" r="1.4"/><circle cx="27" cy="46" r="1.1"/><circle cx="44" cy="45" r="1.3"/><circle cx="50" cy="48" r="1"/></g>'
+        // sumaklı soğan, maydanoz
+        + '<g fill="none" stroke="#d9a0c4" stroke-width="1.6"><ellipse cx="15" cy="51.5" rx="4.2" ry="2.4"/><ellipse cx="20" cy="53" rx="3.6" ry="2"/></g>'
+        + '<g fill="#b8263a"><circle cx="14" cy="51" r=".8"/><circle cx="19" cy="52.6" r=".8"/><circle cx="17" cy="50" r=".7"/></g>'
+        + '<path d="M46,52 c-2,-3 1,-5 3,-3 c1,-3 4,-2 4,0 c3,0 3,3 1,4 c-2,2 -6,2 -8,-1Z" fill="#3f9a3a" stroke="#2a7424" stroke-width=".8"/>'
+        // şiş: et, domates, et, biber, et
+        + '<g transform="translate(30,31) rotate(-24)">'
+        + '<path d="M-29,0 H26" stroke="#7d8790" stroke-width="3.4" stroke-linecap="round"/><path d="M-29,-.6 H26" stroke="#d4dbe1" stroke-width="1.2" stroke-linecap="round"/>'
+        + '<circle cx="30" cy="0" r="4" fill="none" stroke="#7d8790" stroke-width="2.4"/>'
+        + meat(-21) + tomato(-10.5) + meat(0) + pepper(10) + meat(20.5)
+        + '</g>';
+    },
     cilek: () => '<path d="M32,58 C14,48 10,30 16,22 C22,16 42,16 48,22 C54,30 50,48 32,58Z" fill="#ff4058" stroke="#b81d33" stroke-width="2"/><path d="M18,20 L24,12 L28,18 L32,8 L36,18 L40,12 L46,20 C38,24 26,24 18,20Z" fill="#4fb04a" stroke="#2c7a2a" stroke-width="1.8" stroke-linejoin="round"/><g fill="#ffe08a"><ellipse cx="24" cy="30" rx="1.3" ry="2"/><ellipse cx="34" cy="28" rx="1.3" ry="2"/><ellipse cx="42" cy="32" rx="1.3" ry="2"/><ellipse cx="28" cy="40" rx="1.3" ry="2"/><ellipse cx="38" cy="42" rx="1.3" ry="2"/><ellipse cx="32" cy="50" rx="1.3" ry="2"/><ellipse cx="22" cy="38" rx="1.3" ry="2"/></g><path d="M21,28 C22,34 24,38 26,40" stroke="#fff" stroke-width="2.4" opacity=".5" fill="none"/>',
     smoothie: () => '<path d="M38,4 L32,24" stroke="#ff5d9e" stroke-width="4"/><path d="M16,22 L48,22 L44,58 L20,58Z" fill="#7ed957" stroke="#3a8a2a" stroke-width="2" stroke-linejoin="round"/><path d="M14,18 C14,12 50,12 50,18 L50,22 L14,22Z" fill="#e8fbff" stroke="#8fb9c4" stroke-width="2"/><path d="M20,30 L23,54" stroke="#fff" stroke-width="3" opacity=".45"/><circle cx="34" cy="36" r="2" fill="#b6f09a"/><circle cx="28" cy="46" r="1.6" fill="#b6f09a"/><circle cx="38" cy="50" r="1.8" fill="#b6f09a"/>',
     latte: () => '<ellipse cx="30" cy="54" rx="24" ry="6" fill="#fff" stroke="#c9b9a6" stroke-width="2"/><path d="M12,28 L48,28 C48,44 42,54 30,54 C18,54 12,44 12,28Z" fill="#fff" stroke="#c9b9a6" stroke-width="2"/><path d="M48,32 C58,32 58,44 46,44" stroke="#c9b9a6" stroke-width="3.5" fill="none"/><ellipse cx="30" cy="28" rx="18" ry="5" fill="#a86a3c"/>' + heart(30, 28.5, 3.6, '#fff3e2') + '<path d="M26,16 q-3,-4 0,-8 M33,18 q-3,-4 0,-8" stroke="#c9b9a6" stroke-width="2" fill="none"/>',

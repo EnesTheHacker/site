@@ -59,7 +59,7 @@ window.SOZ = {
     ye: {
       cay: 'Ohh, ince belli bardakta demli çay. Buna layığım.',
       makaron: 'Pembe makaron! Tam benim rengim.',
-      susi: 'Suşi... Çok sofistike. Tıpkı benim gibi.',
+      kebap: 'Ben divayım ama kebaba hayır demem. Acısız olsun, rujum bozulmasın.',
       cilek: 'Çilek. Kalorisi düşük, divalığı yüksek.',
       smoothie: 'Detoks smoothie! Cildim ışıl ışıl olacak.',
       latte: 'Yulaf sütlü latte. Divaların resmî içeceği.'
@@ -225,7 +225,7 @@ window.SOZ = {
       muz: 'Muz kabuğu! Bedava. En sevdiğim fiyat.',
       cay: 'Çay! Yanında bir simit olsa tam olurdu.',
       makaron: 'Renkli köfte mi bu? Tek lokmada bitti.',
-      susi: 'Çiğ balık mı? Neyse, ben her şeyi yerim.',
+      kebap: 'Kebap! Bol soğanlı. Nefesimi Diva\'ya üflerim, aşktan bayılır.',
       cilek: 'Çilek! Diva\'nın ruju gibi. Hihi.',
       latte: 'Köpüklü çay mı bu? Bıyığım oldu.'
     },
