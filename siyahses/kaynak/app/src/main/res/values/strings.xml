@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Siyah Ses</string>
+    <string name="service_desc">Siyah Ses yalnızca ses açma ve kısma tuşlarını dinler, ses seviyesini değiştirir ve kendi siyah ses barını gösterir. Ekrandaki yazıları okumaz, hiçbir veri toplamaz ve internete bağlanmaz.</string>
+</resources>
