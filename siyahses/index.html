@@ -9,9 +9,7 @@
   main { max-width: 520px; margin: 0 auto; padding: 32px 20px 60px; }
   h1 { font-size: 30px; margin: 0 0 4px; }
   p, li { color: #a1a1a6; }
-  .bar { width: 10px; height: 160px; margin: 28px auto; border-radius: 5px; background: #000;
-         border: 1px solid #2e2e2e; overflow: hidden; position: relative; }
-  .bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: #fff; }
+  .themes { display: block; width: 100%; margin: 24px 0 0; border-radius: 14px; }
   a.btn { display: block; text-align: center; background: #fff; color: #000; font-weight: 700;
           padding: 16px; border-radius: 16px; text-decoration: none; margin: 24px 0; }
   ol { padding-left: 20px; }
@@ -22,15 +20,15 @@
 <body>
 <main>
   <h1>Siyah Ses</h1>
-  <p>HyperOS için iOS tarzı ince, siyah ses barı. Ses tuşlarına basınca sistemin barı yerine bu çıkar. Dokununca genişler, parmağınla kaydırıp sesi ayarlarsın.</p>
-  <div class="bar"></div>
-  <a class="btn" href="SiyahSes.apk" download>APK'yı indir (25 KB)</a>
+  <p>HyperOS için sade, siyah ses barı. Ses tuşlarına basınca sistemin barı yerine bu çıkar. Dört tema var: iOS, Ada, Halka ve Noktalar. Ses en yükseğe ya da en kısığa gelince telefon titrer, tuşu basılı tutunca ses sürekli değişir.</p>
+  <img class="themes" src="temalar.png" alt="Siyah Ses temaları: iOS, Ada, Halka ve Noktalar">
+  <a class="btn" href="SiyahSes.apk" download>APK'yı indir (30 KB)</a>
   <ol>
-    <li>APK'yı aç, <b>bilinmeyen kaynaklardan yüklemeye</b> izin ver ve kur.</li>
+    <li>APK'yı aç, <b>bilinmeyen kaynaklardan yüklemeye</b> izin ver ve kur. Play Protect engellerse Play Store → profil → Play Protect → ⚙ menüsünden taramayı kısa süre kapat, kurduktan sonra tekrar aç.</li>
     <li>Uygulamayı aç, <b>1. Kısıtlı ayarlara izin ver</b>'e bas. Açılan sayfada sağ üstteki <b>⋮</b> menüsünden <b>Kısıtlı ayarlara izin ver</b>'i seç.</li>
     <li><b>2. Erişilebilirlik iznini aç</b> → Yüklü uygulamalar → Siyah Ses → Aç.</li>
     <li><b>3. Pil</b> ve <b>4. Otomatik başlat</b> adımlarını yap ki HyperOS uygulamayı kapatmasın.</li>
-    <li>Renkleri uygulamanın içinden seç.</li>
+    <li>Temayı ve renkleri uygulamanın içinden seç.</li>
   </ol>
   <p>Uygulama internete bağlanmaz ve hiçbir veri toplamaz.</p>
 </main>

@@ -23,6 +23,9 @@ final class Prefs {
     int fill() { return sp.getInt("fill", FILL_COLORS[0]); }
     boolean left() { return sp.getBoolean("left", false); }
     int timeout() { return sp.getInt("timeout", TIMEOUTS[0]); }
+    int theme() { return sp.getInt("theme", PanelView.THEME_IOS); }
+    /** En yüksek ve en kısık seste titreşim. */
+    boolean haptics() { return sp.getBoolean("haptics", true); }
     /** Bar ses tuşlarının hizasında (üstte) mı, ortada mı. */
     boolean top() { return sp.getBoolean("top", true); }
 
@@ -32,4 +35,6 @@ final class Prefs {
     void setLeft(boolean v) { sp.edit().putBoolean("left", v).apply(); }
     void setTimeout(int v) { sp.edit().putInt("timeout", v).apply(); }
     void setTop(boolean v) { sp.edit().putBoolean("top", v).apply(); }
+    void setTheme(int v) { sp.edit().putInt("theme", v).apply(); }
+    void setHaptics(boolean v) { sp.edit().putBoolean("haptics", v).apply(); }
 }

@@ -60,21 +60,37 @@ public class MainActivity extends Activity {
         TextView title = text("Siyah Ses", 28, Color.WHITE);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         root.addView(title);
-        root.addView(text("Ses tuşlarına basınca sistemin barı yerine ince, sade bir bar çıkar.", 15, 0xFF8E8E93));
+        root.addView(text("Ses tuşlarına basınca sistemin barı yerine sade bir ses barı çıkar.", 15, 0xFF8E8E93));
 
         // Önizleme
         FrameLayout box = new FrameLayout(this);
         box.setPadding(0, px(20), 0, px(8));
+        int theme = prefs.theme();
+        boolean island = theme == PanelView.THEME_ISLAND;
         preview = new PanelView(this);
+        preview.setTheme(theme);
         preview.setAlign(PanelView.ALIGN_CENTER);
+        preview.setPreview(true);
         preview.setLevel(0.6f);
         box.addView(preview, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         root.addView(box);
         refreshPreview();
-        TextView hint = text("Önizlemeye dokunup yukarı aşağı kaydır", 13, 0xFF636366);
+        TextView hint = text(island ? "Önizlemeye dokunup sağa sola kaydır" : "Önizlemeye dokunup yukarı aşağı kaydır",
+                13, 0xFF636366);
         hint.setGravity(Gravity.CENTER);
         root.addView(hint);
+
+        section("Tema");
+        HorizontalScrollView themeScroll = new HorizontalScrollView(this);
+        themeScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout themes = row();
+        for (int i = 0; i < PanelView.THEME_NAMES.length; i++) {
+            final int t = i;
+            choice(themes, PanelView.THEME_NAMES[i], theme == t, v -> { prefs.setTheme(t); recreate(); });
+        }
+        themeScroll.addView(themes);
+        root.addView(themeScroll);
 
         status = text("", 15, Color.WHITE);
         status.setGravity(Gravity.CENTER);
@@ -89,6 +105,15 @@ public class MainActivity extends Activity {
         on.setOnCheckedChangeListener((v, c) -> prefs.setEnabled(c));
         on.setPadding(0, px(8), 0, px(8));
         root.addView(on);
+
+        Switch buzz = new Switch(this);
+        buzz.setText("En yüksek ve en kısık seste titret");
+        buzz.setTextColor(Color.WHITE);
+        buzz.setTextSize(16);
+        buzz.setChecked(prefs.haptics());
+        buzz.setOnCheckedChangeListener((v, c) -> prefs.setHaptics(c));
+        buzz.setPadding(0, px(8), 0, px(8));
+        root.addView(buzz);
 
         section("Kurulum (bir kere)");
         root.addView(text("HyperOS'ta APK ile kurulan uygulamalarda erişilebilirlik izni ilk başta gri olur. "
@@ -114,15 +139,11 @@ public class MainActivity extends Activity {
         swatches(Prefs.FILL_COLORS, Prefs.FILL_NAMES, false);
 
         section("Konum");
-        LinearLayout pos = row();
-        choice(pos, "Sağda", !prefs.left(), v -> { prefs.setLeft(false); recreate(); });
-        choice(pos, "Solda", prefs.left(), v -> { prefs.setLeft(true); recreate(); });
-        root.addView(pos);
-        LinearLayout height = row();
-        height.setPadding(0, px(10), 0, 0);
-        choice(height, "Tuşların yanında", prefs.top(), v -> { prefs.setTop(true); recreate(); });
-        choice(height, "Ortada", !prefs.top(), v -> { prefs.setTop(false); recreate(); });
-        root.addView(height);
+        if (island) {
+            root.addView(text("Ada teması her zaman ekranın üstünde, ön kameranın etrafında açılır.", 14, 0xFF8E8E93));
+        } else {
+            addPositionChoices();
+        }
 
         section("Kaybolma süresi");
         LinearLayout t = row();
@@ -134,10 +155,23 @@ public class MainActivity extends Activity {
 
         section("Bilinmesi gerekenler");
         root.addView(text("• Ekran kapalıyken ve telefon çalarken ses tuşlarını sistem yönetir.\n"
+                + "• Tuşu basılı tutunca ses sürekli değişir.\n"
                 + "• Görüşme sırasında görüşme sesini, diğer zamanlarda medya sesini değiştirir.\n"
                 + "• Uygulama internete bağlanmaz, hiçbir şey toplamaz.\n"
                 + "• Bar kaybolmayı bırakırsa: 3. ve 4. adımları kontrol et, son uygulamalar ekranında "
                 + "Siyah Ses'i aşağı kaydırıp kilitle.", 14, 0xFF8E8E93));
+    }
+
+    private void addPositionChoices() {
+        LinearLayout pos = row();
+        choice(pos, "Sağda", !prefs.left(), v -> { prefs.setLeft(false); recreate(); });
+        choice(pos, "Solda", prefs.left(), v -> { prefs.setLeft(true); recreate(); });
+        root.addView(pos);
+        LinearLayout height = row();
+        height.setPadding(0, px(10), 0, 0);
+        choice(height, "Tuşların yanında", prefs.top(), v -> { prefs.setTop(true); recreate(); });
+        choice(height, "Ortada", !prefs.top(), v -> { prefs.setTop(false); recreate(); });
+        root.addView(height);
     }
 
     private void updateStatus() {

@@ -1,8 +1,8 @@
 pluginManagement {
-    repositories { google(); maven { url 'https://repo1.maven.org/maven2' }; gradlePluginPortal() }
+    repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }; gradlePluginPortal() }
 }
 dependencyResolutionManagement {
-    repositories { google(); maven { url 'https://repo1.maven.org/maven2' } }
+    repositories { google(); maven { url 'https://maven-central.storage-download.googleapis.com/maven2' } }
 }
 rootProject.name = "SiyahSes"
 include ':app'
