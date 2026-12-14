@@ -60,17 +60,21 @@ public class MainActivity extends Activity {
         TextView title = text("Siyah Ses", 28, Color.WHITE);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         root.addView(title);
-        root.addView(text("Ses tuşlarına basınca sistemin barı yerine siyah ses barı çıkar.", 15, 0xFF8E8E93));
+        root.addView(text("Ses tuşlarına basınca sistemin barı yerine ince, sade bir bar çıkar.", 15, 0xFF8E8E93));
 
         // Önizleme
         FrameLayout box = new FrameLayout(this);
         box.setPadding(0, px(20), 0, px(8));
         preview = new PanelView(this);
+        preview.setAlign(PanelView.ALIGN_CENTER);
         preview.setLevel(0.6f);
         box.addView(preview, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         root.addView(box);
         refreshPreview();
+        TextView hint = text("Önizlemeye dokunup yukarı aşağı kaydır", 13, 0xFF636366);
+        hint.setGravity(Gravity.CENTER);
+        root.addView(hint);
 
         status = text("", 15, Color.WHITE);
         status.setGravity(Gravity.CENTER);
@@ -114,6 +118,11 @@ public class MainActivity extends Activity {
         choice(pos, "Sağda", !prefs.left(), v -> { prefs.setLeft(false); recreate(); });
         choice(pos, "Solda", prefs.left(), v -> { prefs.setLeft(true); recreate(); });
         root.addView(pos);
+        LinearLayout height = row();
+        height.setPadding(0, px(10), 0, 0);
+        choice(height, "Tuşların yanında", prefs.top(), v -> { prefs.setTop(true); recreate(); });
+        choice(height, "Ortada", !prefs.top(), v -> { prefs.setTop(false); recreate(); });
+        root.addView(height);
 
         section("Kaybolma süresi");
         LinearLayout t = row();
