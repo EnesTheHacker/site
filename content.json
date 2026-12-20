@@ -1,8 +1,13 @@
 {
   "name": "Enes Arslan",
-  "domain": "enesthehacker.github.io/enesarslan",
+  "domain": "enesarslan.netlify.app",
   "intro": "Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.",
-  "photoVersion": "1796889720246",
+  "photoVersion": "1797799404225",
+  "photoCut": {
+    "v": "1797799404225",
+    "w": 720,
+    "h": 822
+  },
   "location": "Düzce, Türkiye",
   "about": [
     "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı ve Uluslararası Ticaret ve Lojistik bölümü mezunuyum",

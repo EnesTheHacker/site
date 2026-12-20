@@ -1,0 +1,10 @@
+# Netlify ayarları: derleme gerekmez, site dosyaları deponun kök klasöründe.
+# Admin panelinden yapılan her kayıt GitHub'a gider; Netlify siteyi kendiliğinden yeniden yayınlar.
+[build]
+  publish = "."
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
