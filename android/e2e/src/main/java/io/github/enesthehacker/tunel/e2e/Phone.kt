@@ -109,6 +109,10 @@ object Phone {
         }
     }
 
+    /** Android'in bildiği bütün ağlar; bir şey ters gidince mesaja eklenir. */
+    fun networks(): String = shell("dumpsys connectivity").lines()
+        .filter { "NetworkAgentInfo" in it || "Active default network" in it }.joinToString("\n") { it.trim().take(700) }
+
     fun internet(wifi: Boolean, mobile: Boolean) {
         shell("svc wifi ${if (wifi) "enable" else "disable"}")
         shell("svc data ${if (mobile) "enable" else "disable"}")
@@ -117,6 +121,9 @@ object Phone {
     fun pid(): String = shell("pidof $APP")
 
     fun openApp() {
+        // Uygulama az önce durdurulduysa Android 14, kapanan pencereyi bir saniye sonra "hâlâ
+        // açık" sanıp yeni süreci öldürebiliyor; açılış dakikalarca takılıyor.
+        if (api == 34) Thread.sleep(1_500)
         shell("am start -W -n $APP/.activities.MainActivity")
     }
 

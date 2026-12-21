@@ -57,7 +57,8 @@ class TunnelTest {
         // Önceki deneme yarıda kalmış olabilir: interneti kapalı, bildirim perdesi açık bırakmıştır.
         internet(wifi = true, mobile = true)
         val usual = if (api > 24) "wifi" else "mobil" // Android 7.0 emülatöründe Wi-Fi yok
-        eventually("internetin gelmesi", 60) { network() == usual && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
+        val problem = { "ağ ${network()}, sahte sunucu ${runCatching { fake("/durum") }}, görünen ${seenAs()}\n${Phone.networks()}" }
+        eventually("internetin gelmesi", 60, problem) { network() == usual && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
         shell("cmd statusbar collapse")
         device.setOrientationNatural()
         shell("pm clear $APP")
@@ -347,7 +348,7 @@ class TunnelTest {
         shell("appops set ${Phone.context.packageName} ACTIVATE_VPN allow")
         assertNull("deneme uygulaması VPN iznini alamadı", VpnService.prepare(Phone.context))
         see("Bağlantı kesildi")
-        assertFalse(vpnIsUp())
+        eventually("VPN'in kapanması") { !vpnIsUp() }
         shell("appops set ${Phone.context.packageName} ACTIVATE_VPN ignore")
         tap("Tekrar dene")
         see("Bağlı")
