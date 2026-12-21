@@ -219,15 +219,12 @@ type account struct {
 		Peers    []struct {
 			PublicKey string `json:"public_key"`
 			Endpoint  struct {
-				V4    string   `json:"v4"`
-				Host  string   `json:"host"`
-				Ports []uint16 `json:"ports"`
+				V4 string `json:"v4"`
 			} `json:"endpoint"`
 		} `json:"peers"`
 		Interface struct {
 			Addresses struct {
 				V4 string `json:"v4"`
-				V6 string `json:"v6"`
 			} `json:"addresses"`
 		} `json:"interface"`
 	} `json:"config"`
