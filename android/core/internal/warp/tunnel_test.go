@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/netip"
+	"os"
 	"runtime"
 	"slices"
 	"strings"
@@ -59,6 +60,7 @@ func newRig(t *testing.T, s *Store, paths []Path, tweak func(*Config)) *rig {
 			r.opened++
 			return r.phone, nil
 		},
+		OnlineWait:  300 * time.Millisecond,
 		Stagger:     300 * time.Millisecond,
 		PathTimeout: 4 * time.Second,
 		SilentAfter: time.Second,
@@ -492,6 +494,51 @@ func TestFailuresExplainThemselves(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Telefon bir an meşgul olsa da bekleyen paketler atılmamalı: atılınca indirme hızı
+// çöküyor. Kütüphanenin kendi sınırı 32 paket; scripts/patch-quic.sh büyütür.
+func TestBusyPhoneLosesNothing(t *testing.T) {
+	if _, err := os.Stat("../../go.work"); err != nil {
+		t.Skip("önce scripts/patch-quic.sh çalıştırılmalı")
+	}
+	f := newFake(t)
+	busy := make(chan struct{})
+	var got atomic.Int32
+	l, addr, err := f.quicPath(f.store(t.TempDir())).dial(t.Context(), func([]byte) {
+		<-busy
+		got.Add(1)
+	})
+	check(t, err)
+	defer l.Close()
+	const n = 900
+	for i := range n {
+		q, err := dnsQuestion(uint16(i), "cloudflare.com")
+		check(t, err)
+		pkt := udpPacket(netip.AddrPortFrom(addr, 61000), probeServers[0], q)
+		check(t, l.Send(append(make([]byte, headroom), pkt...), headroom))
+	}
+	time.Sleep(500 * time.Millisecond)
+	close(busy)
+	for end := time.Now().Add(3 * time.Second); got.Load() < n; time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(end) {
+			t.Fatalf("%d cevaptan yalnız %d tanesi geldi", n, got.Load())
+		}
+	}
+}
+
+// Uçak kipinden yeni çıkılmış: internet bir an sonra geliyorsa hata gösterilmez.
+func TestInternetArrivesJustAfterConnect(t *testing.T) {
+	f := newFake(t)
+	s := f.store(t.TempDir())
+	r := newRig(t, s, []Path{f.quicPath(s)}, func(c *Config) { c.OnlineWait = 3 * time.Second })
+	r.tunnel.SetNetwork(false, "")
+	r.start()
+	r.expect("bağlanıyor")
+	r.quiet(500 * time.Millisecond)
+	r.tunnel.SetNetwork(true, "wifi")
+	r.expect("bağlı")
+	r.resolve()
 }
 
 // Telefon açılırken internet daha gelmemiş olabilir: sabırlı kip bekler.

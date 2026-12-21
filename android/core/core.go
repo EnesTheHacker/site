@@ -128,13 +128,14 @@ func (e *Engine) running() bool {
 // Listener'ın içinden çağrılmamalı.
 func (e *Engine) Stop() {
 	e.mu.Lock()
-	defer e.mu.Unlock()
-	if !e.running() {
+	running, cancel, done := e.running(), e.cancel, e.done
+	e.mu.Unlock() // beklerken SetNetwork takılmasın: o ana iş parçacığından gelir
+	if !running {
 		return
 	}
-	e.cancel()
+	cancel()
 	select {
-	case <-e.done:
+	case <-done:
 	case <-time.After(3 * time.Second):
 		e.logf("Motor 3 saniyede durmadı")
 	}

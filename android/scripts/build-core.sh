@@ -24,6 +24,8 @@ bin=$(go env GOPATH)/bin
 export PATH=$bin:$PATH
 go install golang.org/x/mobile/cmd/gomobile@$mobile golang.org/x/mobile/cmd/gobind@$mobile
 
+../scripts/patch-quic.sh
+
 mkdir -p ../app/libs
 # -s -w: hata ayıklama tablolarını atar (APK küçülür); çökme dökümleri yine okunur.
 gomobile bind -target="$targets" -androidapi 24 -javapkg io.github.enesthehacker.tunel \

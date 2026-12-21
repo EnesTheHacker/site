@@ -74,7 +74,7 @@ instrument TunnelTest
 
 # "Her zaman açık VPN": telefon yeniden açılınca kimse dokunmadan bağlanmalı.
 "$adb" shell "svc wifi enable; svc data enable; appops set $app ACTIVATE_VPN allow; settings put secure always_on_vpn_app $app; settings put secure always_on_vpn_lockdown 0"
-"$adb" shell cat /data/data/$app/files/gunluk.txt > "$out/uygulama-gunlugu.txt" || true
+sleep 4; "$adb" shell sync # Android ayarları dosyaya iki saniye kadar sonra yazıyor
 "$adb" reboot
 sleep 5
 boot
@@ -95,7 +95,10 @@ if grep -E "Process: $app(,|$)|>>> $app <<<|ANR in $app( |$)" "$out/logcat.txt";
   failed=1
 fi
 if [ $failed = 1 ]; then
-  echo "::group::Denemenin günlüğü"; grep -E "TunelDeneme|GoLog" "$out/logcat.txt" | tail -300; echo "::endgroup::"
+  echo "::group::Denemenin günlüğü"; grep -E "TunelDeneme|GoLog" "$out/logcat.txt" | tail -400; echo "::endgroup::"
+  echo "::group::Android'in uygulama hakkında yazdıkları"
+  grep -E "/(ActivityManager|ActivityTaskManager|ConnectivityService|Vpn|VpnManagerService|lowmemorykiller|Zygote) *\(" "$out/logcat.txt" | grep -F "$app" | grep -vF "$e2e" | cut -c1-300 | tail -150 || true
+  echo "::endgroup::"
   echo "::group::Sahte Cloudflare'in günlüğü"; tail -60 "$out/fakewarp.txt"; echo "::endgroup::"
 fi
 exit $failed

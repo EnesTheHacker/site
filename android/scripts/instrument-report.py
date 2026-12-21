@@ -19,7 +19,8 @@ for raw in sys.stdin:
             results.append(result)
             print(f"{result:>8}  {status.get('test')}  ({time.time() - started:.0f} sn)", flush=True)
             if result in ("HATA", "OLMADI"):
-                print("          " + "\n          ".join(status.get("stack", "").splitlines()[:14]), flush=True)
+                stack = [l for l in status.get("stack", "").splitlines() if not l.startswith("\tat ") or "enesthehacker" in l]
+                print("          " + "\n          ".join(stack[:80]), flush=True)
         status, key = {}, None
     elif key and not line.startswith("INSTRUMENTATION_"):
         status[key] += "\n" + line  # çok satırlı değer (yığın dökümü)

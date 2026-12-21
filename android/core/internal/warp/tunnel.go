@@ -58,6 +58,7 @@ type Config struct {
 	Patient bool
 
 	// Süreler; sıfırsa varsayılan.
+	OnlineWait  time.Duration // Bağlan'a basıldığında internet yoksa ne kadar beklensin
 	Stagger     time.Duration // bir yol cevap vermezse sıradaki ne zaman başlasın
 	PathTimeout time.Duration // bir yola tanınan süre
 	Rounds      int           // ilk bağlanmada bütün yollar kaç tur denensin
@@ -72,6 +73,7 @@ func (c *Config) defaults() {
 			*d = v
 		}
 	}
+	def(&c.OnlineWait, 3*time.Second)
 	def(&c.Stagger, 1500*time.Millisecond)
 	def(&c.PathTimeout, 10*time.Second)
 	def(&c.SilentAfter, 4*time.Second)
@@ -301,16 +303,20 @@ func (t *Tunnel) connect(parent context.Context) (*candidate, error) {
 	return c, nil
 }
 
-// waitOnline, internet yoksa gelmesini bekler. Kullanıcı yeni Bağlan dediyse beklemez.
+// waitOnline, internet yoksa gelmesini bekler. Bağlan'a yeni basıldıysa uzun beklemez:
+// Wi-Fi o an açılmışsa bir iki saniyede hazır olur, olmuyorsa kullanıcı bilsin.
 func (t *Tunnel) waitOnline(ctx context.Context) (network, error) {
+	var giveUp <-chan time.Time
+	if !t.committed() {
+		timer := time.NewTimer(t.cfg.OnlineWait)
+		defer timer.Stop()
+		giveUp = timer.C
+	}
 	said := false
 	for {
 		net := t.network()
 		if net.online {
 			return net, nil
-		}
-		if !t.committed() {
-			return net, errNoNetwork
 		}
 		if !said {
 			t.cfg.Logf("İnternet yok, gelmesi bekleniyor")
@@ -319,6 +325,8 @@ func (t *Tunnel) waitOnline(ctx context.Context) (network, error) {
 		select {
 		case <-ctx.Done():
 			return net, ctx.Err()
+		case <-giveUp:
+			return net, errNoNetwork
 		case <-t.netPing:
 		}
 	}

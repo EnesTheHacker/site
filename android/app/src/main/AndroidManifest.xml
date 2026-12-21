@@ -3,6 +3,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Wi-Fi ile mobil arasındaki geçişi izlemek (NetworkWatcher); Android 9-11 bu izni istiyor -->
+    <uses-permission
+        android:name="android.permission.CHANGE_NETWORK_STATE"
+        android:maxSdkVersion="30" />
     <!-- Bağlıyken görünen bildirim ve arkada çalışma -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />

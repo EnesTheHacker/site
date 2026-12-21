@@ -9,6 +9,7 @@ import io.github.enesthehacker.tunel.e2e.Phone.api
 import io.github.enesthehacker.tunel.e2e.Phone.appLog
 import io.github.enesthehacker.tunel.e2e.Phone.device
 import io.github.enesthehacker.tunel.e2e.Phone.eventually
+import io.github.enesthehacker.tunel.e2e.Phone.eventuallyTunnelled
 import io.github.enesthehacker.tunel.e2e.Phone.fake
 import io.github.enesthehacker.tunel.e2e.Phone.find
 import io.github.enesthehacker.tunel.e2e.Phone.get
@@ -36,8 +37,6 @@ import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.TestWatcher
-import org.junit.runner.Description
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import java.util.concurrent.Callable
@@ -51,22 +50,14 @@ import kotlin.random.Random
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class TunnelTest {
     @get:Rule
-    val onFailure = object : TestWatcher() {
-        override fun starting(d: Description) {
-            Log.i("TunelDeneme", "=== ${d.methodName}")
-        }
-
-        override fun failed(e: Throwable, d: Description) {
-            runCatching { screenshot("HATA-${d.methodName}") }
-            Log.e("TunelDeneme", "${d.methodName} olmadı; uygulama günlüğü:\n${runCatching { appLog() }.getOrNull()}", e)
-        }
-    }
+    val onFailure = OnFailure()
 
     @Before
     fun freshInstall() {
         // Önceki deneme yarıda kalmış olabilir: interneti kapalı, bildirim perdesi açık bırakmıştır.
         internet(wifi = true, mobile = true)
-        eventually("internetin gelmesi", 60) { network() != "yok" && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
+        val usual = if (api > 24) "wifi" else "mobil" // Android 7.0 emülatöründe Wi-Fi yok
+        eventually("internetin gelmesi", 60) { network() == usual && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
         shell("cmd statusbar collapse")
         device.setOrientationNatural()
         shell("pm clear $APP")
@@ -81,13 +72,14 @@ class TunnelTest {
     private fun connect(seconds: Int = 20) {
         tap("Bağlan")
         see("Bağlı", seconds)
-        assertEquals(TUNNEL_IP, seenAs())
+        eventuallyTunnelled(5) // Android trafiği tünele birkaç yüz milisaniye sonra çevirebilir
+        assertStayedConnected()
     }
+
+    private fun assertStayedConnected() = assertFalse("boşuna koptu:\n${appLog()}", "koptu" in appLog())
 
     private fun notificationShown() =
         Regex("NotificationRecord\\(0x[0-9a-f]+: pkg=${Regex.escape(APP)} ").containsMatchIn(shell("dumpsys notification --noredact"))
-
-    private fun eventuallyTunnelled(seconds: Int = 20) = eventually("trafiğin tünelden geçmesi (görünen adres: ${seenAs()})", seconds) { seenAs() == TUNNEL_IP }
 
     /** İlk kullanım: Android'in izin pencereleri dahil, kullanıcının göreceği her adım. */
     @Test
@@ -96,6 +88,10 @@ class TunnelTest {
         if (api >= 33) {
             shell("pm revoke $APP android.permission.POST_NOTIFICATIONS")
             shell("pm clear-permission-flags $APP android.permission.POST_NOTIFICATIONS user-set user-fixed")
+            // İzni geri alınan uygulamayı Android bir an sonra kapatır.
+            Thread.sleep(1_000)
+            shell("am force-stop $APP")
+            eventually("uygulamanın kapanması") { pid().isEmpty() }
             openApp()
         }
         see("Bağlı değil")
@@ -118,7 +114,7 @@ class TunnelTest {
         }
         see("Bağlı")
         screenshot("5-bagli")
-        assertEquals(TUNNEL_IP, seenAs())
+        eventuallyTunnelled(5)
         assertTrue(vpnIsUp())
     }
 
@@ -141,12 +137,13 @@ class TunnelTest {
         val seconds = (System.nanoTime() - begin) / 1e9
         pool.shutdown()
         assertEquals("indirme bozuldu", setOf(hash), same.toSet())
-        Log.i("TunelDeneme", "hız: %.0f Mbit/sn".format(12 * 6 * 8.39 / seconds))
+        Log.i(TAG, "hız: %.0f Mbit/sn".format(12 * 6 * 8.39 / seconds))
 
         get("https://www.google.com/generate_204") // gerçek internet de açılıyor
         val memory = Regex("TOTAL(?: PSS:)?\\s+(\\d+)").find(shell("dumpsys meminfo $APP"))!!.groupValues[1].toInt() / 1024
-        Log.i("TunelDeneme", "bellek: $memory MB")
+        Log.i(TAG, "bellek: $memory MB")
         assertTrue("bellek çok: $memory MB", memory < 300)
+        assertStayedConnected()
     }
 
     @Test
@@ -166,12 +163,12 @@ class TunnelTest {
         connect()
         device.pressHome()
         device.openNotification()
-        val row = By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(By.text("Bağlı"))
+        val title = By.pkg("com.android.systemui").text("Bağlı")
         val action = By.text(Pattern.compile("Bağlantıyı kes|BAĞLANTIYI KES"))
-        assertNotNull("bildirim yok: ${Phone.onScreen()}", find(row))
+        assertNotNull("bildirim yok: ${Phone.onScreen()}", find(title))
         if (find(action, 3) == null) { // kapalı duran bildirim açılınca düğmesi görünür
-            val shown = find(row)!!
-            shown.findObject(By.res("android:id/expand_button"))?.click() ?: shown.swipe(Direction.DOWN, 1f)
+            val row = find(By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(title), 3)
+            row?.findObject(By.res("android:id/expand_button"))?.click() ?: find(title)!!.swipe(Direction.DOWN, 1f)
         }
         val button = find(action)
         screenshot("6-bildirim")
@@ -336,7 +333,8 @@ class TunnelTest {
         device.pressHome()
         val old = pid()
         shell("kill -9 $old")
-        eventually("sürecin yeniden doğması", 60) { pid().let { it.isNotEmpty() && it != old } }
+        eventually("sürecin ölmesi", 10, { "eski $old, şimdi ${pid()}" }) { pid() != old }
+        eventually("servisin geri gelmesi", 60, { shell("dumpsys activity services $APP") }) { pid().isNotEmpty() }
         eventuallyTunnelled(40)
         openApp()
         see("Bağlı")
@@ -366,7 +364,7 @@ class TunnelTest {
         val before = cpuTicks()
         Thread.sleep(20_000)
         val used = (cpuTicks() - before) * 10 // ms
-        Log.i("TunelDeneme", "uykuda 20 sn'de işlemci: $used ms")
+        Log.i(TAG, "uykuda 20 sn'de işlemci: $used ms")
         shell("dumpsys deviceidle unforce")
         shell("dumpsys battery reset")
         device.wakeUp()
@@ -386,6 +384,7 @@ class TunnelTest {
         device.setOrientationNatural()
         see("Bağlı")
         assertEquals(TUNNEL_IP, seenAs())
+        assertStayedConnected()
     }
 
     /** Düğmeye üst üste, rastgele anlarda basmak: çökme ya da takılı kalma olmamalı. */

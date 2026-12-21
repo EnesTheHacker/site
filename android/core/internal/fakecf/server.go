@@ -357,13 +357,13 @@ func (s *Server) handleH3(w http.ResponseWriter, r *http.Request) {
 	}
 	c.SetAllowAnyRoute(true)
 	defer s.track(func() { qc.CloseWithError(quic.ApplicationErrorCode(http3.ErrCodeNoError), "") })()
-	ses := &session{send: func(pkt []byte) {
+	ses := newSession(func(pkt []byte) {
 		if !s.mute.Load() {
 			c.WritePacket(pkt)
 		}
-	}}
+	})
 	s.inet.attach(ses)
-	defer ses.closed.Store(true)
+	defer ses.close()
 	for {
 		pkt, err := c.ReadPacketZeroCopy()
 		if err != nil {
@@ -415,11 +415,11 @@ func (s *Server) handleH2(w http.ResponseWriter, r *http.Request) {
 
 	var mu sync.Mutex
 	var sent int
-	ses := &session{}
-	ses.send = func(pkt []byte) {
+	over := false
+	ses := newSession(func(pkt []byte) {
 		mu.Lock()
 		defer mu.Unlock()
-		if s.mute.Load() || ses.closed.Load() {
+		if s.mute.Load() || over {
 			return
 		}
 		if sent++; sent%50 == 1 { // araya, istemcinin tanımadığı bir kapsül girsin
@@ -427,11 +427,12 @@ func (s *Server) handleH2(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Write(capsule(0, pkt))
 		w.(http.Flusher).Flush()
-	}
+	})
 	s.inet.attach(ses)
 	defer func() {
+		ses.close()
 		mu.Lock() // istek bittikten sonra yazılmasın
-		ses.closed.Store(true)
+		over = true
 		mu.Unlock()
 	}()
 	body := bufio.NewReader(r.Body)
@@ -466,10 +467,10 @@ func (s *Server) serveWireGuard() error {
 		return err
 	}
 	s.WG = addr
-	ses := &session{}
 	t := &memoryTun{out: make(chan []byte, 256), events: make(chan tun.Event), closed: make(chan struct{})}
+	ses := newSession(t.push)
+	s.closers = append(s.closers, ses.close)
 	t.deliver = func(pkt []byte) { s.inet.fromPhone(pkt, ses) }
-	ses.send = t.push
 	s.wgDev = wgdevice.NewDevice(t, &strictBind{sock: sock, first: s.WGPackets},
 		&wgdevice.Logger{Verbosef: wgdevice.DiscardLogf, Errorf: wgdevice.DiscardLogf})
 	s.closers = append(s.closers, s.wgDev.Close)

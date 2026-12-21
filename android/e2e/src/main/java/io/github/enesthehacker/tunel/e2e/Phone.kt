@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.VpnService
 import android.os.Build
+import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -14,6 +15,8 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import org.json.JSONObject
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -28,7 +31,22 @@ const val TUNNEL_IP = "172.16.0.2"
 /** Tünelin ucundaki deneme sitesi; tünelsiz de açılır ama o zaman başka bir adres görür. */
 const val SITE = "http://198.51.100.7"
 
+const val TAG = "TunelDeneme"
+
 class OtherVpn : VpnService()
+
+/** Deneme olmazsa ekran görüntüsünü alır, uygulamanın günlüğünü sistem günlüğüne yazar. */
+class OnFailure : TestWatcher() {
+    override fun starting(d: Description) {
+        Log.i(TAG, "=== ${d.methodName}")
+    }
+
+    override fun failed(e: Throwable, d: Description) {
+        runCatching { Phone.screenshot("HATA-${d.methodName}") }
+        Log.e(TAG, "${d.methodName} olmadı: $e")
+        Log.e(TAG, "uygulama günlüğü:\n${runCatching { Phone.appLog() }.getOrNull()}")
+    }
+}
 
 /** Emülatördeki telefon ve yanındaki sahte Cloudflare (android/core/cmd/fakewarp). */
 object Phone {
@@ -43,7 +61,13 @@ object Phone {
         Configurator.getInstance().waitForIdleTimeout = 0
     }
 
-    fun shell(command: String): String = device.executeShellCommand(command).trim()
+    fun shell(command: String): String {
+        val begin = System.nanoTime()
+        val answer = device.executeShellCommand(command).trim()
+        val seconds = (System.nanoTime() - begin) / 1_000_000_000
+        if (seconds >= 5) Log.w(TAG, "$seconds sn sürdü: $command")
+        return answer
+    }
 
     fun fake(path: String) = JSONObject(String(get("http://10.0.2.2:8089$path")))
 
@@ -74,10 +98,10 @@ object Phone {
         connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
     }
 
-    /** O anki internet: "wifi", "mobil" ya da "yok". */
+    /** O anki internet: "wifi", "mobil" ya da "yok". Bağlanmakta olan (doğrulanmamış) ağ sayılmaz. */
     fun network(): String {
         val caps = @Suppress("DEPRECATION") connectivity.allNetworks.mapNotNull(connectivity::getNetworkCapabilities)
-            .filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+            .filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) }
         return when {
             caps.any { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) } -> "wifi"
             caps.isNotEmpty() -> "mobil"
@@ -119,11 +143,19 @@ object Phone {
     fun onScreen(): String = device.findObjects(By.textContains("")).mapNotNull { runCatching { it.text }.getOrNull() }
         .filter { it.isNotBlank() }.distinct().joinToString(" / ") { it.take(80) }
 
-    fun eventually(what: String, seconds: Int = 15, condition: () -> Boolean) {
+    fun eventually(what: String, seconds: Int = 15, detail: () -> String = { "ekranda: ${onScreen()}" }, condition: () -> Boolean) {
         val end = System.nanoTime() + seconds * 1_000_000_000L
         while (!condition()) {
-            if (System.nanoTime() > end) throw AssertionError("$seconds saniyede olmadı: $what; ekranda: ${onScreen()}")
+            if (System.nanoTime() > end) throw AssertionError("$seconds saniyede olmadı: $what; ${detail()}")
             Thread.sleep(200)
+        }
+    }
+
+    fun eventuallyTunnelled(seconds: Int = 20) {
+        var seen = ""
+        eventually("trafiğin tünelden geçmesi", seconds, { "görünen adres: $seen" }) {
+            seen = seenAs()
+            seen == TUNNEL_IP
         }
     }
 

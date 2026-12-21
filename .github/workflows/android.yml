@@ -32,6 +32,7 @@ jobs:
         with:
           go-version-file: android/core/go.mod
           cache-dependency-path: android/core/go.sum
+      - run: ../scripts/patch-quic.sh
       - run: go vet ./...
       - run: go test ./...
       - name: Yarış denetimi

@@ -15,7 +15,6 @@ import io.github.enesthehacker.tunel.core.Listener
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -31,7 +30,7 @@ import java.util.concurrent.CountDownLatch
 
 /** Servisin kararları: gerçek motor yerine, olayları testin gönderdiği bir sahtesi çalışır. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [24, 33, 36])
+@Config(sdk = [24, 30, 33, 36]) // interneti izlemenin üç ayrı yolu da çalışsın (NetworkWatcher)
 class TunnelServiceTest {
     private class FakeEngine(val listener: Listener) : TunnelEngine {
         val calls = CopyOnWriteArrayList<String>()
@@ -262,8 +261,7 @@ class TunnelServiceTest {
     @Test
     fun reportsNetworkChangesToTheEngine() {
         val engine = connect()
-        val callbacks = shadowOf(app.getSystemService(ConnectivityManager::class.java)).networkCallbacks
-        val callback = callbacks.single()
+        val callback = shadowOf(app.getSystemService(ConnectivityManager::class.java)).networkCallbacks.single()
         val wifi = ShadowNetwork.newInstance(501)
         val mobile = ShadowNetwork.newInstance(502)
         engine.calls.clear()
@@ -276,7 +274,6 @@ class TunnelServiceTest {
 
         send(TunnelService.DISCONNECT)
         eventually("servisin durması") { stopped }
-        assertNotNull(callbacks)
         assertTrue(shadowOf(app.getSystemService(ConnectivityManager::class.java)).networkCallbacks.isEmpty())
     }
 }

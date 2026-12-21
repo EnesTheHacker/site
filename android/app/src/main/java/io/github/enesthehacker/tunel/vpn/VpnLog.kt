@@ -55,7 +55,7 @@ object VpnLog {
 
     private fun internet(context: Context): String {
         val cm = context.getSystemService(ConnectivityManager::class.java)
-        val kind = networkName(cm.getNetworkCapabilities(cm.activeNetwork))
+        val kind = cm.activeNetwork?.let { networkName(cm.getNetworkCapabilities(it)) } ?: "internet yok"
         val operator = runCatching { context.getSystemService(TelephonyManager::class.java)?.networkOperatorName }.getOrNull()
         return if (operator.isNullOrBlank()) kind else "$kind ($operator)"
     }

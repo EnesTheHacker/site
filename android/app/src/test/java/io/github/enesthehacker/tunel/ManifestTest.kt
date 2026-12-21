@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.net.VpnService
+import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
@@ -16,7 +17,7 @@ import org.robolectric.annotation.Config
 
 /** Birleşmiş manifest: eksik izin bağlanırken çökme, fazla izin de kullanıcıya boş yere korku demek. */
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [36])
+@Config(sdk = [30, 36])
 class ManifestTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val pm = context.packageManager
@@ -26,16 +27,15 @@ class ManifestTest {
     fun asksForExactlyTheNeededPermissions() {
         val asked = pm.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
         val own = asked.filterNot { it.startsWith(context.packageName) } // AndroidX'in uygulama içi izni
-        assertEquals(
-            setOf(
-                "android.permission.INTERNET",
-                "android.permission.ACCESS_NETWORK_STATE",
-                "android.permission.FOREGROUND_SERVICE",
-                "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-                "android.permission.POST_NOTIFICATIONS",
-            ),
-            own.toSet(),
+        val needed = setOf(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+            "android.permission.POST_NOTIFICATIONS",
         )
+        val old = if (Build.VERSION.SDK_INT <= 30) setOf("android.permission.CHANGE_NETWORK_STATE") else emptySet()
+        assertEquals(needed + old, own.toSet())
     }
 
     @Test

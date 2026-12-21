@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -52,9 +53,42 @@ type internet struct {
 
 // session, telefonun açık bir bağlantısı. Kapanınca akışları en son açılana geçer:
 // süren indirmeler yeni bağlantıdan devam eder.
+//
+// Her birinin kendi kuyruğu vardır: haber vermeden kapanmış bir telefona yazmak uzun
+// sürebilir, bu sırada ötekilerin cevapları beklemesin.
 type session struct {
-	send   func([]byte)
+	queue  chan []byte
 	closed atomic.Bool
+	done   chan struct{}
+}
+
+// newSession; send, paketi telefona yollar. Aynı anda iki kez çağrılmaz.
+func newSession(send func([]byte)) *session {
+	s := &session{queue: make(chan []byte, 4096), done: make(chan struct{})}
+	go func() {
+		for {
+			select {
+			case pkt := <-s.queue:
+				send(pkt)
+			case <-s.done:
+				return
+			}
+		}
+	}()
+	return s
+}
+
+// push, paketi sıraya koyar; sıra doluysa gerçek ağ gibi atar.
+func (s *session) push(pkt []byte) {
+	select {
+	case s.queue <- pkt:
+	default:
+	}
+}
+
+func (s *session) close() {
+	s.closed.Store(true)
+	close(s.done)
 }
 
 func newInternet(dev tun.Device) *internet {
@@ -99,7 +133,7 @@ func (n *internet) toPhone() {
 			}
 			n.mu.Unlock()
 			if s != nil && !s.closed.Load() {
-				s.send(pkt)
+				s.push(slices.Clone(pkt))
 			}
 		}
 		if err != nil {
