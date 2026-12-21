@@ -47,6 +47,8 @@ const (
 	// tunnelName, yalnızca tünelin içindeki DNS'te var: çözülüyorsa DNS tünelden geçiyordur.
 	tunnelName = "yalniz-tunel.test"
 	card       = "warp0"
+	hostsFile  = "/etc/hosts"
+	hostsMark  = "# TUNEL_DENEME" // eklenen satır sonra bununla bulunup silinir
 )
 
 // Sahte sunucunun kapıları.
@@ -164,6 +166,11 @@ func setupNetwork(owner string) error {
 		"iptables -t nat -N TUNEL_CIKIS",
 		"iptables -t nat -N TUNEL_GIRIS",
 		"iptables -N TUNEL_ENGEL",
+		// Yönlendirme atlanırsa (ör. telefon gerçek adresi başka yoldan öğrenirse) bağlantı
+		// gerçek Cloudflare'e gitmesin. Çevrilen paketler buraya yerel adresle gelir, geçer.
+		"iptables -N TUNEL_DUR",
+		"iptables -A TUNEL_DUR -d 162.158.0.0/15,188.114.96.0/20 -j REJECT",
+		"iptables -I OUTPUT -m owner --uid-owner " + owner + " -j TUNEL_DUR",
 	}
 	for _, r := range redirects {
 		rule := "iptables -t nat -A TUNEL_CIKIS -p " + r.proto
@@ -189,12 +196,22 @@ func setupNetwork(owner string) error {
 			return err
 		}
 	}
-	return nil
+	// Telefonun DNS sorusu, bilgisayardaki başka bir programın az önce kullandığı kapıdan
+	// çıkarsa çekirdek onu eski bağlantının devamı sayıp çevirmez; soru bilgisayarın kendi
+	// DNS'ine düşer. Orası da aynı cevabı versin.
+	hosts, err := os.OpenFile(hostsFile, os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		return err
+	}
+	defer hosts.Close()
+	_, err = fmt.Fprintf(hosts, "%s %s %s\n", apiAddr, apiName, hostsMark)
+	return err
 }
 
 // cleanNetwork, setupNetwork'ün (varsa önceki bir çalışmanın) kurallarını kaldırır.
 func cleanNetwork() {
 	exec.Command("sh", "-c", "iptables-save | grep -v -e TUNEL_ -e "+card+" | iptables-restore").Run()
+	exec.Command("sed", "-i", "/"+hostsMark+"$/d", hostsFile).Run()
 }
 
 func block(what string) error {
@@ -221,8 +238,9 @@ func control(srv *fakecf.Server) http.Handler {
 				http.Error(w, err.Error(), http.StatusBadRequest)
 				return
 			}
-			log.Print(r.URL)
-			json.NewEncoder(w).Encode(srv.Stats())
+			now := srv.Stats()
+			log.Printf("%s (kayıt %d, MASQUE'a geçiş %d, açık %d)", r.URL, now.Registrations, now.Enrolls, now.Open)
+			json.NewEncoder(w).Encode(now)
 		})
 	}
 	reply := func(code int) {

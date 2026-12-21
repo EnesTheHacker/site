@@ -149,7 +149,16 @@ object Phone {
     /** Uygulamanın ekranında bu yazı çıkana kadar bekler. */
     fun see(text: String, seconds: Int = 15): UiObject2 = need("\"$text\"", By.pkg(APP).text(text), seconds)
 
-    fun tap(text: String, seconds: Int = 15) = see(text, seconds).click()
+    /** Yazı yerinde durunca dokunur: sayfa kayarken dokunmak yalnızca kaymayı durdurur. */
+    fun tap(text: String, seconds: Int = 15) {
+        fun place() = runCatching { see(text, seconds).visibleBounds }.getOrElse { if (it is AssertionError) throw it else null }
+        eventually("\"$text\" yazısının yerinde durması") {
+            val before = place()
+            Thread.sleep(250)
+            before != null && before == place()
+        }
+        see(text, seconds).click()
+    }
 
     fun onScreen(): String = device.findObjects(By.textContains("")).mapNotNull { runCatching { it.text }.getOrNull() }
         .filter { it.isNotBlank() }.distinct().joinToString(" / ") { it.take(80) }
