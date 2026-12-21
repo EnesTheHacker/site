@@ -142,9 +142,12 @@ object Phone {
 
     fun find(selector: BySelector, seconds: Int = 15): UiObject2? = device.wait(Until.findObject(selector), seconds * 1000L)
 
+    /** Ekranda çıkana kadar bekler; çıkmazsa o anda ekranda ne olduğunu söyler. */
+    fun need(what: String, selector: BySelector, seconds: Int = 15): UiObject2 =
+        find(selector, seconds) ?: throw AssertionError("$seconds saniyede ekranda çıkmadı: $what; ekranda: ${onScreen()}")
+
     /** Uygulamanın ekranında bu yazı çıkana kadar bekler. */
-    fun see(text: String, seconds: Int = 15): UiObject2 =
-        find(By.pkg(APP).text(text), seconds) ?: throw AssertionError("$seconds saniyede ekranda çıkmadı: \"$text\"; ekranda: ${onScreen()}")
+    fun see(text: String, seconds: Int = 15): UiObject2 = need("\"$text\"", By.pkg(APP).text(text), seconds)
 
     fun tap(text: String, seconds: Int = 15) = see(text, seconds).click()
 

@@ -65,6 +65,9 @@ class TunnelTest {
         shell("cmd statusbar collapse")
         device.setOrientationNatural()
         shell("pm clear $APP")
+        // "Uygulama durduruldu" duyurusu Android 14'te saniyelerce gecikebiliyor; o sırada açılan
+        // bağlantının bildirimini de siler.
+        if (api >= 34) shell("timeout 30 am wait-for-broadcast-idle")
         eventually("VPN'in kapanması") { !vpnIsUp() }
         allowVpn(true)
         if (api >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
@@ -77,13 +80,16 @@ class TunnelTest {
         tap("Bağlan")
         see("Bağlı", seconds)
         eventuallyTunnelled(5) // Android trafiği tünele birkaç yüz milisaniye sonra çevirebilir
+        eventually("bildirim", 10, { "bildirimin başlığı: ${notificationTitle()}" }) { notificationTitle() == "Bağlı" }
         assertStayedConnected()
     }
 
     private fun assertStayedConnected() = assertFalse("boşuna koptu:\n${appLog()}", "koptu" in appLog())
 
-    private fun notificationShown() =
-        Regex("NotificationRecord\\(0x[0-9a-f]+: pkg=${Regex.escape(APP)} ").containsMatchIn(shell("dumpsys notification --noredact"))
+    /** Android'in elindeki bildirimimizin başlığı (perdede çizilmesinden bağımsız); yoksa null. */
+    private fun notificationTitle(): String? =
+        Regex("NotificationRecord\\(0x[0-9a-f]+: pkg=${Regex.escape(APP)} .*?android\\.title=\\w+ \\((.*?)\\)", RegexOption.DOT_MATCHES_ALL)
+            .find(shell("dumpsys notification --noredact"))?.groupValues?.get(1)
 
     /** İlk kullanım: Android'in izin pencereleri dahil, kullanıcının göreceği her adım. */
     @Test
@@ -153,12 +159,11 @@ class TunnelTest {
     @Test
     fun c_disconnectAndReconnect() {
         connect()
-        assertTrue("bildirim yok", notificationShown())
         tap("Bağlantıyı kes")
         see("Bağlı değil")
         eventually("VPN'in kapanması") { !vpnIsUp() && seenAs() != TUNNEL_IP }
         eventually("servisin durması") { "TunnelService" !in shell("dumpsys activity services $APP") }
-        eventually("bildirimin kalkması") { !notificationShown() }
+        eventually("bildirimin kalkması") { notificationTitle() == null }
         connect()
     }
 
@@ -169,15 +174,14 @@ class TunnelTest {
         device.openNotification()
         val title = By.pkg("com.android.systemui").text("Bağlı")
         val action = By.text(Pattern.compile("Bağlantıyı kes|BAĞLANTIYI KES"))
-        assertNotNull("bildirim yok: ${Phone.onScreen()}", find(title))
+        Phone.need("bildirim (${notificationTitle()})", title, 60) // emülatörün perdesi bazen çok geç çiziliyor
         if (find(action, 3) == null) { // kapalı duran bildirim açılınca düğmesi görünür
             val row = find(By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(title), 3)
             row?.findObject(By.res("android:id/expand_button"))?.click() ?: find(title)!!.swipe(Direction.DOWN, 1f)
         }
-        val button = find(action)
+        val button = Phone.need("bildirimin düğmesi", action)
         screenshot("6-bildirim")
-        assertNotNull("bildirimde düğme yok: ${Phone.onScreen()}", button)
-        button!!.click()
+        button.click()
         eventually("VPN'in kapanması") { !vpnIsUp() }
         shell("cmd statusbar collapse")
         openApp()
@@ -399,8 +403,8 @@ class TunnelTest {
         val random = Random(7)
         repeat(25) {
             val button = find(By.pkg(APP).clickable(true).hasDescendant(By.text(ANY_BUTTON)), 5) ?: find(By.pkg(APP).text(ANY_BUTTON), 5)
-            assertNotNull("düğme yok: ${Phone.onScreen()}", button)
-            runCatching { button!!.click() } // tam o anda ekran değişmiş olabilir
+                ?: throw AssertionError("düğme yok; ekranda: ${Phone.onScreen()}")
+            runCatching { button.click() } // tam o anda ekran değişmiş olabilir
             Thread.sleep(random.nextLong(20, 900))
         }
         eventually("ekranın oturması", 20) { find(By.pkg(APP).text("Bağlı"), 1) != null || find(By.pkg(APP).text("Bağlı değil"), 1) != null }
@@ -415,13 +419,14 @@ class TunnelTest {
     fun v_helpPageButtons() {
         connect()
         tap("Sorun mu var?")
-        assertNotNull("günlük boş: ${Phone.onScreen()}", find(By.pkg(APP).textContains("Bağlandı: ")))
+        Phone.need("dolu günlük", By.pkg(APP).textContains("Bağlandı: "))
         screenshot("10-yardim")
         for (button in listOf("Uygulama ayarları", "Paylaş")) {
             tap(button)
             eventually("\"$button\" düğmesinin başka bir pencere açması") { device.currentPackageName?.equals(APP) == false }
             device.pressBack()
             see(button)
+            Thread.sleep(1_500) // kapanan pencerenin canlandırması bitmeden dokunulursa dokunuş ona gider
         }
         val licenses = By.pkg(APP).text("Açık kaynak lisansları")
         for (i in 1..20) { // günlük uzunsa bağlantı ekranın altında kalır
@@ -429,7 +434,7 @@ class TunnelTest {
             device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 15)
         }
         tap("Açık kaynak lisansları")
-        assertNotNull("lisans yok: ${Phone.onScreen()}", find(By.pkg(APP).textContains("açık kaynak projelerle")))
+        Phone.need("lisans metni", By.pkg(APP).textContains("açık kaynak projelerle"))
         device.pressBack()
         tap("Kopyala")
         device.pressBack()

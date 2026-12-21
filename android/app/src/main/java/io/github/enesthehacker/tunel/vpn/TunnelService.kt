@@ -84,7 +84,8 @@ class TunnelService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
-        bindService(Intent(SERVICE_INTERFACE).setClass(this, TunnelService::class.java), selfBinding, 0)
+        val self = Intent(SERVICE_INTERFACE).setClass(this, TunnelService::class.java)
+        runCatching { bindService(self, selfBinding, 0) }.onFailure { VpnLog.note("Servis kendine bağlanamadı: $it") }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -145,7 +146,7 @@ class TunnelService : VpnService() {
             Tunnel.publish(TunnelState.Off)
         }
         worker.shutdown() // sıradaki işler yine biter
-        unbindService(selfBinding)
+        runCatching { unbindService(selfBinding) }
         super.onDestroy()
     }
 

@@ -97,9 +97,15 @@ if grep -E "Process: $app(,|$)|>>> $app <<<|ANR in $app( |$)" "$out/logcat.txt";
 fi
 if [ $failed = 1 ]; then
   echo "::group::Denemenin günlüğü"; grep -E "TunelDeneme|GoLog" "$out/logcat.txt" | tail -400; echo "::endgroup::"
-  echo "::group::Android'in uygulama hakkında yazdıkları"
-  grep -E "/(ActivityManager|ActivityTaskManager|ConnectivityService|Vpn|VpnManagerService|lowmemorykiller|Zygote) *\(" "$out/logcat.txt" | grep -F "$app" | grep -vF "$e2e" | cut -c1-300 | tail -150 || true
-  echo "::endgroup::"
+  # Olmayan her deneme sürerken Android'in yazdıkları.
+  awk '
+    /TunelDeneme.*=== / { name = $NF; n = 0 }
+    /\/(ActivityManager|ActivityTaskManager|WindowManager|NotificationService|ConnectivityService|NetworkMonitor[^ ]*|Vpn|VpnManagerService|InputDispatcher|SystemUI[^ ]*|lowmemorykiller|Zygote) *\(/ { line[n++] = substr($0, 1, 300) }
+    /TunelDeneme.* olmadı: / {
+      print "::group::Android, " name
+      for (i = (n > 250 ? n - 250 : 0); i < n; i++) print line[i]
+      print "::endgroup::"
+    }' "$out/logcat.txt"
   echo "::group::Sahte Cloudflare'in günlüğü"; tail -60 "$out/fakewarp.txt"; echo "::endgroup::"
 fi
 exit $failed

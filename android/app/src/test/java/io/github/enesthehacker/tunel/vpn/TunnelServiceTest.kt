@@ -270,6 +270,18 @@ class TunnelServiceTest {
         assertEquals(0, shadowOf(app).boundServiceConnections.size)
     }
 
+    /** Android'i değiştiren bir telefon bağlanmayı reddederse VPN yine çalışır. */
+    @Test
+    fun worksWhenItCannotBindToItself() {
+        shadowOf(app).setThrowInBindService(SecurityException("yasak"))
+        controller = Robolectric.buildService(TunnelService::class.java).create()
+        val engine = connect()
+        event(engine, Core.StateConnected)
+        assertTrue(Tunnel.state.value is TunnelState.On)
+        assertTrue("yasak" in VpnLog.text(app))
+        controller.destroy()
+    }
+
     @Test
     fun reportsNetworkChangesToTheEngine() {
         val engine = connect()

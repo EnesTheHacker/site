@@ -80,7 +80,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun open(intent: Intent) {
-        runCatching { startActivity(intent) }.onFailure { toast("Açılamadı") }
+        runCatching { startActivity(intent) }.onFailure {
+            VpnLog.note("Pencere açılamadı: $it")
+            toast("Açılamadı")
+        }
     }
 
     private fun copy(text: String) {
