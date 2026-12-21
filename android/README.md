@@ -21,7 +21,7 @@ Bağlan'a basınca motor (`core/`, Go) sırayla şunları yapar:
 - **Ülken değişmez.** WARP seni bulunduğun ülkenin Cloudflare adresiyle internete çıkarır. Engelli siteleri açmak ve operatörden gizlenmek için uygundur; başka ülkeye özel içerik için değildir.
 - **Trafiğini operatörün yerine Cloudflare taşır.** `https` sitelerin içeriğini o da göremez, hangi adreslere gittiğini görebilir.
 - **Bağlan'a basmak Cloudflare'in [koşullarını](https://www.cloudflare.com/application/terms/) kabul etmek demektir.** Ana ekranda da yazar.
-- Bazı telefonlar (Xiaomi, Huawei, Oppo) arkadaki uygulamaları kapatır: **Sorun mu var? → Uygulama ayarları → Pil tasarrufu → Kısıtlama yok.**
+- Bazı telefonlar (Xiaomi, Huawei, Oppo) arkadaki uygulamaları kapatır. **Sorun mu var? → Uygulama ayarları**'na girip pil kısıtlamasını kaldır; Xiaomi'de otomatik başlatmayı aç, pil tasarrufunda "Kısıtlama yok"u seç.
 
 ## Kurmak
 
@@ -79,6 +79,7 @@ Ya da ortam değişkenleriyle: `TUNEL_KEYSTORE`, `TUNEL_KEYSTORE_PASSWORD`, `TUN
 | `core/internal/warp/api.go`, `doh.go`, `split.go` | Kayıt ve engel aşma |
 | `core/internal/warp/masque.go`, `wireguard.go` | Bağlantı biçimleri |
 | `core/cmd/fakewarp/` | Emülatör denemesindeki sahte Cloudflare |
+| `scripts/patch-quic.sh` | QUIC kütüphanesinin paket kuyruklarını büyütür (telefon meşgulken hız çökmesin); `build-core.sh` kendisi çağırır |
 | `e2e/` | Emülatörde uygulamaya dokunan deneme uygulaması |
 
 Yeni sürüm için `app/build.gradle.kts` içinde `versionCode`'u bir artır, `versionName`'i değiştir.

@@ -3,8 +3,6 @@
 # Büyütülmüş kuyruklu QUIC kütüphanesi (scripts/patch-quic.sh)
 /core/go.work
 /core/go.work.sum
-# 1.x sürümlerinin indirdiği OpenVPN motoru
-/ics-openvpn/
 # Derleme çıktıları
 .gradle/
 build/

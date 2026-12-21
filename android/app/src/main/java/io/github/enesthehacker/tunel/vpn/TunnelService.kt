@@ -3,12 +3,15 @@ package io.github.enesthehacker.tunel.vpn
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.content.pm.ServiceInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import androidx.core.app.NotificationChannelCompat
@@ -68,6 +71,22 @@ class TunnelService : VpnService() {
     private var session: Session? = null // bağlı kalınmak isteniyorsa dolu
     private var lastStartId = 0
 
+    /**
+     * Servis kendine de bağlanır; yoksa Android arkada öldürdüğü uygulamanın VPN'ini geri
+     * açmıyor. Süreç ölünce sistem VPN bağını çözmek için servise seslenir, cevap alamayınca
+     * servisi yeniden başlatmadan unutur (ActiveServices.removeConnectionLocked). Aynı
+     * Intent ile bağlı biri daha varsa seslenmez, START_STICKY de işini yapar.
+     */
+    private val selfBinding = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
+        override fun onServiceDisconnected(name: ComponentName?) {}
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        bindService(Intent(SERVICE_INTERFACE).setClass(this, TunnelService::class.java), selfBinding, 0)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         lastStartId = startId
         when (intent?.action) {
@@ -126,6 +145,7 @@ class TunnelService : VpnService() {
             Tunnel.publish(TunnelState.Off)
         }
         worker.shutdown() // sıradaki işler yine biter
+        unbindService(selfBinding)
         super.onDestroy()
     }
 

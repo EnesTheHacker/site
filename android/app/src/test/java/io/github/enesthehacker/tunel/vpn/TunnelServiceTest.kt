@@ -258,6 +258,18 @@ class TunnelServiceTest {
         eventually("motorun durması") { engine.calls.last() == "stop" }
     }
 
+    /** Öldürülünce geri gelebilmesi buna bağlı (TunnelService.selfBinding); emülatörde de denenir. */
+    @Test
+    fun staysBoundToItselfTheWayAndroidBinds() {
+        // Sistem de tam bu Intent ile bağlanır (Vpn.establish); farklı olursa işe yaramaz.
+        val intent = Intent(VpnService.SERVICE_INTERFACE).setClassName(app.packageName, TunnelService::class.java.name)
+        val started = generateSequence { shadowOf(app).nextStartedService }.toList()
+        assertTrue("$started", started.any(intent::filterEquals))
+        assertEquals(1, shadowOf(app).boundServiceConnections.size)
+        controller.destroy()
+        assertEquals(0, shadowOf(app).boundServiceConnections.size)
+    }
+
     @Test
     fun reportsNetworkChangesToTheEngine() {
         val engine = connect()

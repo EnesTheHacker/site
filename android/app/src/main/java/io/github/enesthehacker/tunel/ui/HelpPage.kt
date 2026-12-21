@@ -69,7 +69,7 @@ fun HelpPage(state: TunnelState, actions: HelpActions, onBack: () -> Unit, onLic
             }
             Section(
                 "Arkada kendiliğinden kapanıyor",
-                "Bazı telefonlar arkadaki uygulamaları kapatır. Uygulama ayarlarında pil kısıtlamasını kaldır (Xiaomi'de: Pil tasarrufu → Kısıtlama yok).",
+                "Bazı telefonlar arkadaki uygulamaları kapatır. Uygulama ayarlarında pil kısıtlamasını kaldır. Xiaomi'de: otomatik başlatmayı aç, pil tasarrufunda \"Kısıtlama yok\"u seç.",
             ) {
                 Action("Uygulama ayarları", actions.openSettings)
             }

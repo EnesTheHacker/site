@@ -43,7 +43,8 @@ boot() {
     [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
     sleep 2
   done
-  "$adb" root > /dev/null; sleep 2; timeout 60 "$adb" wait-for-device
+  for _ in $(seq 10); do "$adb" root > /dev/null 2>&1 && break; sleep 2; done
+  sleep 2; timeout 60 "$adb" wait-for-device
   # Kullanıcının kilidi açılana kadar uygulamalar kurulamaz ve açılamaz.
   for _ in $(seq 60); do "$adb" shell pm path android > /dev/null 2>&1 && break; sleep 1; done
   "$adb" shell "settings put global hide_error_dialogs 1; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard"

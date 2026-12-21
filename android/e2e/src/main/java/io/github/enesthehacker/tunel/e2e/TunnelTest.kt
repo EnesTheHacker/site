@@ -317,7 +317,6 @@ class TunnelTest {
         connect()
         tap("Sorun mu var?")
         see("Siteler açılmıyor ya da yavaş")
-        screenshot("10-yardim")
         tap("Başka yoldan bağlan")
         eventually("yol değişimi", 30) { "başka yol istendi" in appLog() }
         eventuallyTunnelled()
@@ -334,8 +333,10 @@ class TunnelTest {
         val old = pid()
         shell("kill -9 $old")
         eventually("sürecin ölmesi", 10, { "eski $old, şimdi ${pid()}" }) { pid() != old }
-        eventually("servisin geri gelmesi", 60, { shell("dumpsys activity services $APP") }) { pid().isNotEmpty() }
+        val services = { shell("dumpsys activity services $APP") }
+        eventually("servisin geri gelmesi", 60, services) { pid().isNotEmpty() }
         eventuallyTunnelled(40)
+        assertTrue("bildirimsiz çalışıyor: ${services()}\n${appLog()}", "isForeground=true" in services())
         openApp()
         see("Bağlı")
     }
@@ -403,6 +404,33 @@ class TunnelTest {
         see("Bağlı", 30)
         eventuallyTunnelled()
         assertEquals("süreç yeniden başlamış (çökme)", process, pid())
+    }
+
+    /** Yardım sayfası: günlük dolu, her düğme bir şey açıyor, geri dönülüyor. */
+    @Test
+    fun v_helpPageButtons() {
+        connect()
+        tap("Sorun mu var?")
+        assertNotNull("günlük boş: ${Phone.onScreen()}", find(By.pkg(APP).textContains("Bağlandı: ")))
+        screenshot("10-yardim")
+        for (button in listOf("Uygulama ayarları", "Paylaş")) {
+            tap(button)
+            eventually("\"$button\" düğmesinin başka bir pencere açması") { device.currentPackageName?.equals(APP) == false }
+            device.pressBack()
+            see(button)
+        }
+        val licenses = By.pkg(APP).text("Açık kaynak lisansları")
+        for (i in 1..20) { // günlük uzunsa bağlantı ekranın altında kalır
+            if (find(licenses, 1) != null) break
+            device.swipe(device.displayWidth / 2, device.displayHeight * 3 / 4, device.displayWidth / 2, device.displayHeight / 4, 15)
+        }
+        tap("Açık kaynak lisansları")
+        assertNotNull("lisans yok: ${Phone.onScreen()}", find(By.pkg(APP).textContains("açık kaynak projelerle")))
+        device.pressBack()
+        tap("Kopyala")
+        device.pressBack()
+        see("Bağlı")
+        assertStayedConnected()
     }
 
     private companion object {
