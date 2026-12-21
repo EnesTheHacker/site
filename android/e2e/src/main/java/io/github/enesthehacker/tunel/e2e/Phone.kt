@@ -122,9 +122,10 @@ object Phone {
 
     fun openApp() {
         // Uygulama az önce durdurulduysa Android 14, kapanan pencereyi bir saniye sonra "hâlâ
-        // açık" sanıp yeni süreci öldürebiliyor; açılış dakikalarca takılıyor.
-        if (api == 34) Thread.sleep(1_500)
-        shell("am start -W -n $APP/.activities.MainActivity")
+        // açık" sanıp yeni süreci öldürebiliyor. Öyle olunca "am start -W" de dakikalarca takılıyor.
+        if (api >= 34) Thread.sleep(1_500)
+        shell("am start -n $APP/.activities.MainActivity")
+        checkNotNull(find(By.pkg(APP), 30)) { "uygulama açılmadı" }
     }
 
     fun sha256(data: ByteArray) = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }

@@ -37,6 +37,8 @@ import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.rules.Timeout
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
 import java.util.concurrent.Callable
@@ -49,8 +51,9 @@ import kotlin.random.Random
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class TunnelTest {
+    /** Takılan deneme sonsuza kadar beklemesin; nerede takıldığını da söyler. */
     @get:Rule
-    val onFailure = OnFailure()
+    val rules: RuleChain = RuleChain.outerRule(OnFailure()).around(Timeout.seconds(300))
 
     @Before
     fun freshInstall() {
