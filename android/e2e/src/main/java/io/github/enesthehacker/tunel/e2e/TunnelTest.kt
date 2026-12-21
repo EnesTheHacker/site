@@ -172,11 +172,12 @@ class TunnelTest {
         connect()
         device.pressHome()
         device.openNotification()
-        val title = By.pkg("com.android.systemui").text("Bağlı")
+        // Android 7'de bildirimin yazıları uygulamanın, sonrakilerde sistemin sayılıyor.
+        val title = By.text("Bağlı").hasAncestor(By.pkg("com.android.systemui"))
         val action = By.text(Pattern.compile("Bağlantıyı kes|BAĞLANTIYI KES"))
         Phone.need("bildirim (${notificationTitle()})", title, 60) // emülatörün perdesi bazen çok geç çiziliyor
         if (find(action, 3) == null) { // kapalı duran bildirim açılınca düğmesi görünür
-            val row = find(By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(title), 3)
+            val row = find(By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(By.text("Bağlı")), 3)
             row?.findObject(By.res("android:id/expand_button"))?.click() ?: find(title)!!.swipe(Direction.DOWN, 1f)
         }
         val button = Phone.need("bildirimin düğmesi", action)
