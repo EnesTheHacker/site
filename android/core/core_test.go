@@ -44,7 +44,7 @@ func TestEngineWithoutInternet(t *testing.T) {
 	e.SwitchPath()
 	e.SetNetwork(false, "")
 	for range 3 { // başarısız olduktan sonra yeniden başlatılabilmeli
-		e.Start()
+		e.Start(false)
 		deadline := time.Now().Add(3 * time.Second)
 		for {
 			if s, why := l.last(); s == StateFailed && why == ReasonNoNetwork && !e.busy() {

@@ -1,38 +1,59 @@
 package io.github.enesthehacker.tunel
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.net.VpnService
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/**
- * OpenVPN motorunun bağlanırken ihtiyaç duyduğu izinler birleşmiş manifest'te olmalı.
- * 1.0–1.2'de RECEIVE_BOOT_COMPLETED kaldırılmıştı: motor her bağlanmada kalıcı bir iş
- * planlıyor (keepVPNAlive, setPersisted) ve Android bu izin yoksa hata atıyor; :openvpn
- * süreci "sürekli duruyor"du. Robolectric bu kuralı uygulamadığı için burada denetleniyor.
- */
+/** Birleşmiş manifest: eksik izin bağlanırken çökme, fazla izin de kullanıcıya boş yere korku demek. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ManifestTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val pm = context.packageManager
+
     @Test
-    fun keepsPermissionsTheEngineNeeds() {
-        val ctx = ApplicationProvider.getApplicationContext<Context>()
-        @Suppress("DEPRECATION")
-        val info = ctx.packageManager.getPackageInfo(ctx.packageName, PackageManager.GET_PERMISSIONS)
-        val have = info.requestedPermissions.orEmpty().toSet()
-        val need = listOf(
-            "android.permission.INTERNET",
-            "android.permission.ACCESS_NETWORK_STATE",
-            "android.permission.RECEIVE_BOOT_COMPLETED",
-            "android.permission.FOREGROUND_SERVICE",
-            "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
-            "android.permission.POST_NOTIFICATIONS",
+    @Suppress("DEPRECATION")
+    fun asksForExactlyTheNeededPermissions() {
+        val asked = pm.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
+        val own = asked.filterNot { it.startsWith(context.packageName) } // AndroidX'in uygulama içi izni
+        assertEquals(
+            setOf(
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.FOREGROUND_SERVICE",
+                "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+                "android.permission.POST_NOTIFICATIONS",
+            ),
+            own.toSet(),
         )
-        val missing = need - have
-        assertTrue("eksik izinler: $missing", missing.isEmpty())
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun androidCanStartTheVpnService() {
+        val found = pm.queryIntentServices(Intent(VpnService.SERVICE_INTERFACE).setPackage(context.packageName), 0)
+        val service = found.single().serviceInfo
+        assertEquals("io.github.enesthehacker.tunel.vpn.TunnelService", service.name)
+        assertEquals("android.permission.BIND_VPN_SERVICE", service.permission)
+        assertFalse(service.exported)
+        val info = pm.getServiceInfo(ComponentName(context, service.name), 0)
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, info.foregroundServiceType)
+    }
+
+    /** Ad değişirse 1.x'ten güncelleyenlerin ana ekranındaki simge kaybolur. */
+    @Test
+    fun keepsTheLauncherActivityOfVersion1() {
+        val launcher = pm.getLaunchIntentForPackage(context.packageName)!!
+        assertEquals("io.github.enesthehacker.tunel.activities.MainActivity", launcher.component!!.className)
     }
 }

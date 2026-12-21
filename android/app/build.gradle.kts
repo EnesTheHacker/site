@@ -7,6 +7,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Bağlantı motoru (android/core, Go). Önce android/scripts/build-core.sh çalıştırılmalı.
+val core = file("libs/core.aar")
+require(core.exists()) { "Bağlantı motoru yok. Önce şunu çalıştır: android/scripts/build-core.sh" }
+
 // İmza anahtarı (isteğe bağlı): android/keystore.properties ya da ortam değişkenleri.
 // Yoksa sürüm APK'sı hata ayıklama anahtarıyla imzalanır (kurulur ama güncellemede
 // imza değişirse önce eskisini silmek gerekir). Ayrıntı: android/README.md
@@ -25,20 +29,18 @@ android {
     namespace = "io.github.enesthehacker.tunel"
     // SDK 37 "android-37.0" adıyla kurulur; Android eklentisi 8.x bu adı ancak böyle bulur.
     compileSdkVersion("android-37.0")
-    // Yerel kütüphanelerin hata ayıklama bilgisini silmek için motorla aynı NDK.
+    // Yerel kütüphanenin hata ayıklama bilgisini silmek için.
     ndkVersion = "30.0.14904198"
 
     defaultConfig {
         applicationId = "io.github.enesthehacker.tunel"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = 5
+        versionName = "2.0"
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += providers.gradleProperty("tunel.abis").get().split(",")
         }
-        // ics-openvpn'in arayüzsüz (skeleton) hâlini kullan.
-        missingDimensionStrategy("implementation", "skeleton")
     }
 
     signingConfigs {
@@ -70,15 +72,16 @@ android {
     }
 
     packaging {
-        // OpenVPN motoru libovpnexec.so'yu ayrı bir program olarak çalıştırır;
-        // bunun için yerel kütüphanelerin APK'dan çıkarılması gerekir.
+        // Yerel kütüphane APK içinde sıkıştırılsın: indirilecek dosya üçte bire iner.
         jniLibs {
             useLegacyPackaging = true
         }
     }
 
     lint {
-        abortOnError = false
+        abortOnError = true
+        // Uygulama yalnızca Türkçe.
+        disable += "MissingTranslation"
     }
 
     testOptions {
@@ -94,20 +97,16 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":openvpn"))
+    implementation(files(core))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
-    implementation(libs.compose.material.icons)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
-    // Android'in org.json'u birim testlerinde yok; gerçeğini kullan.
-    testImplementation(libs.jsonorg)
-    // Açılış testi (AppLaunchTest): uygulama ekranı JVM'de Robolectric ile açılır.
+    // Ekran ve servis testleri JVM'de Robolectric ile çalışır.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(platform(libs.compose.bom))

@@ -86,8 +86,8 @@ func NewEngine(dir string, l Listener) *Engine {
 func (e *Engine) logf(format string, args ...any) { e.listener.OnLog(fmt.Sprintf(format, args...)) }
 
 // Start bağlanmaya başlar ve hemen döner; sonuç OnState'e gelir. Zaten çalışıyorsa
-// bir şey yapmaz.
-func (e *Engine) Start() {
+// bir şey yapmaz. patient ise bağlanamayınca vazgeçmez, denemeyi sürdürür.
+func (e *Engine) Start(patient bool) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.running() {
@@ -99,6 +99,7 @@ func (e *Engine) Start() {
 		Logf:    e.logf,
 		OnState: func(s warp.State, r warp.Reason) { e.listener.OnState(int32(s), string(r)) },
 		OpenTun: e.openTun,
+		Patient: patient,
 	})
 	t.SetNetwork(e.online, e.netName)
 	ctx, cancel := context.WithCancel(context.Background())

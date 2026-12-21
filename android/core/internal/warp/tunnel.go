@@ -52,6 +52,9 @@ type Config struct {
 	// OpenTun, ilk yol çalışınca bir kez çağrılır ve telefonun tünelini açar. Bağlanana
 	// kadar açılmaz: denerken kullanıcının interneti kesilmez.
 	OpenTun func(address netip.Addr, mtu int) (io.ReadWriteCloser, error)
+	// Patient: ilk bağlantı kurulamasa da vazgeçme, denemeyi sürdür. Bağlanmayı o anda
+	// kullanıcı istemediyse (telefon yeniden açıldı gibi) gösterilecek bir hata yoktur.
+	Patient bool
 
 	// Süreler; sıfırsa varsayılan.
 	Stagger     time.Duration // bir yol cevap vermezse sıradaki ne zaman başlasın
@@ -175,10 +178,15 @@ func (t *Tunnel) run(ctx context.Context) Reason {
 		}
 		if err != nil {
 			fails++
-			if t.tun == nil && (fails >= t.cfg.Rounds || errors.Is(err, errNoNetwork) || errors.Is(err, ErrRateLimited)) {
+			limited := errors.Is(err, ErrRateLimited)
+			if !t.committed() && (fails >= t.cfg.Rounds || limited || errors.Is(err, errNoNetwork)) {
 				return reasonOf(err)
 			}
-			if !t.pause(ctx, fails) {
+			wait := min(500*time.Millisecond<<min(fails-1, 10), t.cfg.MaxBackoff)
+			if limited {
+				wait = rateLimitWait
+			}
+			if !t.pause(ctx, wait) {
 				return ""
 			}
 			continue
@@ -218,6 +226,12 @@ func (t *Tunnel) run(ctx context.Context) Reason {
 	}
 }
 
+// rateLimitWait: Cloudflare "çok istek" dediyse bu kadar beklemeden yeniden sorma.
+const rateLimitWait = 5 * time.Minute
+
+// committed, başarısızlıkta vazgeçilmeyecek durumda mıyız?
+func (t *Tunnel) committed() bool { return t.tun != nil || t.cfg.Patient }
+
 func reasonOf(err error) Reason {
 	var reg *registerError
 	switch {
@@ -232,9 +246,8 @@ func reasonOf(err error) Reason {
 	}
 }
 
-// pause, başarısız bir turdan sonra bekler; ağ değişirse beklemeyi keser.
-func (t *Tunnel) pause(ctx context.Context, fails int) bool {
-	d := min(500*time.Millisecond<<min(fails-1, 10), t.cfg.MaxBackoff)
+// pause, başarısız bir turdan sonra d kadar bekler; ağ değişirse beklemeyi keser.
+func (t *Tunnel) pause(ctx context.Context, d time.Duration) bool {
 	timer := time.NewTimer(d)
 	defer timer.Stop()
 	select {
@@ -287,7 +300,7 @@ func (t *Tunnel) connect(parent context.Context) (*candidate, error) {
 	return c, nil
 }
 
-// waitOnline, internet yoksa gelmesini bekler. İlk bağlanmada beklemez.
+// waitOnline, internet yoksa gelmesini bekler. Kullanıcı yeni Bağlan dediyse beklemez.
 func (t *Tunnel) waitOnline(ctx context.Context) (network, error) {
 	said := false
 	for {
@@ -295,7 +308,7 @@ func (t *Tunnel) waitOnline(ctx context.Context) (network, error) {
 		if net.online {
 			return net, nil
 		}
-		if t.tun == nil {
+		if !t.committed() {
 			return net, errNoNetwork
 		}
 		if !said {

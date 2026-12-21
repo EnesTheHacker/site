@@ -494,6 +494,28 @@ func TestFailuresExplainThemselves(t *testing.T) {
 	}
 }
 
+// Telefon açılırken internet daha gelmemiş olabilir: sabırlı kip bekler.
+func TestPatientWaitsForNetwork(t *testing.T) {
+	f := newFake(t)
+	s := f.store(t.TempDir())
+	var fixed atomic.Bool
+	good := f.quicPath(s)
+	r := newRig(t, s, []Path{{Name: "QUIC", NeedsMasque: true, dial: func(ctx context.Context, d func([]byte)) (link, netip.Addr, error) {
+		if !fixed.Load() {
+			return nil, netip.Addr{}, errors.New("connection reset by peer")
+		}
+		return good.dial(ctx, d)
+	}}}, func(c *Config) { c.Patient, c.MaxBackoff = true, 300*time.Millisecond })
+	r.tunnel.SetNetwork(false, "")
+	r.start()
+	r.expect("bağlanıyor")
+	r.quiet(500 * time.Millisecond)
+	r.tunnel.SetNetwork(true, "wifi")
+	r.quiet(1500 * time.Millisecond) // birkaç tur başarısız olur, yine de vazgeçmez
+	fixed.Store(true)
+	r.expect("bağlı")
+}
+
 // MASQUE kaydı bozuksa bile WireGuard yolu denenir.
 func TestWireGuardWhenMasqueEnrollFails(t *testing.T) {
 	f := newFake(t)

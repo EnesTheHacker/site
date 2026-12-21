@@ -1,4 +1,6 @@
-# İndirilen OpenVPN motoru (scripts/setup-openvpn.sh)
+# Derlenen bağlantı motoru (scripts/build-core.sh)
+/app/libs/
+# 1.x sürümlerinin indirdiği OpenVPN motoru
 /ics-openvpn/
 # Derleme çıktıları
 .gradle/
