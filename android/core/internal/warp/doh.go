@@ -3,9 +3,11 @@ package warp
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/netip"
 	"time"
@@ -30,8 +32,15 @@ func newDoHResolver() *dohResolver {
 	return &dohResolver{
 		servers: dohServers,
 		client: &http.Client{
-			Timeout:   6 * time.Second,
-			Transport: &http.Transport{ForceAttemptHTTP2: true, DisableKeepAlives: true},
+			Timeout: 6 * time.Second,
+			Transport: &http.Transport{
+				DialTLSContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+					d := tls.Dialer{Config: &tls.Config{RootCAs: trustedRoots(), NextProtos: []string{"h2", "http/1.1"}}}
+					return d.DialContext(ctx, network, addr)
+				},
+				ForceAttemptHTTP2: true,
+				DisableKeepAlives: true,
+			},
 		},
 	}
 }
@@ -59,7 +68,7 @@ func (r *dohResolver) Lookup(ctx context.Context, host string) ([]netip.Addr, er
 		}
 		errs = append(errs, a.err)
 	}
-	return nil, fmt.Errorf("şifreli DNS cevap vermedi: %w", errors.Join(errs...))
+	return nil, fmt.Errorf("şifreli DNS cevap vermedi: %w", joined(errs))
 }
 
 func (r *dohResolver) ask(ctx context.Context, server, host string) ([]netip.Addr, error) {

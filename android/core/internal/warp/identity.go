@@ -135,6 +135,13 @@ func (s *Store) WireGuard(ctx context.Context) (*WireGuardKeys, error) {
 	return obtain(ctx, s, s.wireGuardTurn, func(id *identity) **WireGuardKeys { return &id.WireGuard }, s.registerWireGuard)
 }
 
+// HasWireGuard, WireGuard kimliği zaten alınmış mı?
+func (s *Store) HasWireGuard() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.id.WireGuard != nil
+}
+
 func obtain[T any](ctx context.Context, s *Store, turn chan struct{}, field func(*identity) **T, register func(context.Context) (*T, error)) (*T, error) {
 	select {
 	case turn <- struct{}{}:

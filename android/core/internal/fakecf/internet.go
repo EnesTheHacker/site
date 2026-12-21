@@ -142,12 +142,17 @@ func newMemoryInternet() (tun.Device, error) {
 	if err != nil {
 		return nil, err
 	}
-	go http.Serve(l, website())
+	go http.Serve(l, Website())
 	return dev, nil
 }
 
-func website() http.Handler {
+// Website, tünelin ucundaki site: indirme, yükleme ve "adresim ne" (/ip) sayfaları.
+func Website() http.Handler {
 	mux := http.NewServeMux()
+	mux.HandleFunc("/ip", func(w http.ResponseWriter, r *http.Request) {
+		host, _, _ := net.SplitHostPort(r.RemoteAddr)
+		io.WriteString(w, host)
+	})
 	mux.HandleFunc("/dosya", func(w http.ResponseWriter, _ *http.Request) { w.Write(File) })
 	mux.HandleFunc("/yavas", func(w http.ResponseWriter, _ *http.Request) {
 		// Yaklaşık 3 saniye süren bir indirme: ortasında bağlantı değiştirilebilsin.

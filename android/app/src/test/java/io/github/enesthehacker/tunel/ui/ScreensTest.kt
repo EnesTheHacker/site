@@ -86,6 +86,10 @@ class ScreensTest {
         assertEquals(TunnelState.Connecting, Tunnel.state.value)
         compose.onNodeWithText("Bağlanıyor…").assertExists()
         shot("2-baglaniyor")
+        compose.onNodeWithText(SLOW).assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(7_000)
+        compose.onNodeWithText(SLOW).assertExists()
+        shot("2-baglaniyor-uzun")
         compose.onNodeWithText("Vazgeç").performClick()
         assertEquals(TunnelService.DISCONNECT, nextAction)
 

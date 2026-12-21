@@ -1,0 +1,403 @@
+package io.github.enesthehacker.tunel.e2e
+
+import android.net.VpnService
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.By
+import io.github.enesthehacker.tunel.e2e.Phone.api
+import io.github.enesthehacker.tunel.e2e.Phone.appLog
+import io.github.enesthehacker.tunel.e2e.Phone.device
+import io.github.enesthehacker.tunel.e2e.Phone.eventually
+import io.github.enesthehacker.tunel.e2e.Phone.fake
+import io.github.enesthehacker.tunel.e2e.Phone.find
+import io.github.enesthehacker.tunel.e2e.Phone.get
+import io.github.enesthehacker.tunel.e2e.Phone.internet
+import io.github.enesthehacker.tunel.e2e.Phone.lookup
+import io.github.enesthehacker.tunel.e2e.Phone.network
+import io.github.enesthehacker.tunel.e2e.Phone.openApp
+import io.github.enesthehacker.tunel.e2e.Phone.pid
+import io.github.enesthehacker.tunel.e2e.Phone.post
+import io.github.enesthehacker.tunel.e2e.Phone.screenshot
+import io.github.enesthehacker.tunel.e2e.Phone.see
+import io.github.enesthehacker.tunel.e2e.Phone.seenAs
+import io.github.enesthehacker.tunel.e2e.Phone.sha256
+import io.github.enesthehacker.tunel.e2e.Phone.shell
+import io.github.enesthehacker.tunel.e2e.Phone.tap
+import io.github.enesthehacker.tunel.e2e.Phone.vpnIsUp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import kotlin.random.Random
+
+/** Gerçek Android'de, uygulamanın sürüm APK'sıyla. Adlardaki harf çalışma sırasıdır. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class TunnelTest {
+    @get:Rule
+    val onFailure = object : TestWatcher() {
+        override fun starting(d: Description) {
+            Log.i("TunelDeneme", "=== ${d.methodName}")
+        }
+
+        override fun failed(e: Throwable, d: Description) {
+            runCatching { screenshot("HATA-${d.methodName}") }
+            Log.e("TunelDeneme", "${d.methodName} olmadı; uygulama günlüğü:\n${runCatching { appLog() }.getOrNull()}", e)
+        }
+    }
+
+    @Before
+    fun freshInstall() {
+        fake("/sifirla")
+        internet(wifi = true, mobile = true)
+        eventually("internetin gelmesi", 30) { network() != "yok" && seenAs().startsWith("1") }
+        device.setOrientationNatural()
+        shell("pm clear $APP")
+        eventually("VPN'in kapanması") { !vpnIsUp() }
+        allowVpn(true)
+        if (api >= 33) shell("pm grant $APP android.permission.POST_NOTIFICATIONS")
+        openApp()
+    }
+
+    private fun allowVpn(yes: Boolean) = shell("appops set $APP ACTIVATE_VPN ${if (yes) "allow" else "ignore"}")
+
+    private fun connect(seconds: Int = 20) {
+        tap("Bağlan")
+        see("Bağlı", seconds)
+        assertEquals(TUNNEL_IP, seenAs())
+    }
+
+    private fun eventuallyTunnelled(seconds: Int = 20) = eventually("trafiğin tünelden geçmesi (görünen adres: ${seenAs()})", seconds) { seenAs() == TUNNEL_IP }
+
+    /** İlk kullanım: Android'in izin pencereleri dahil, kullanıcının göreceği her adım. */
+    @Test
+    fun a_firstUse() {
+        allowVpn(false)
+        if (api >= 33) {
+            shell("pm revoke $APP android.permission.POST_NOTIFICATIONS")
+            shell("pm clear-permission-flags $APP android.permission.POST_NOTIFICATIONS user-set user-fixed")
+            openApp()
+        }
+        see("Bağlı değil")
+        screenshot("1-ilk-acilis")
+        tap("Bağlan")
+        val cancel = find(By.res("android:id/button2"))
+        assertNotNull("VPN izni penceresi çıkmadı", cancel)
+        screenshot("2-vpn-izni")
+        cancel!!.click()
+        see("VPN izni gerekiyor")
+        screenshot("3-izin-verilmedi")
+
+        tap("Tekrar dene")
+        find(By.res("android:id/button1"))!!.click()
+        if (api >= 33) {
+            val allow = find(By.res("com.android.permissioncontroller:id/permission_allow_button"))
+            assertNotNull("bildirim izni penceresi çıkmadı", allow)
+            screenshot("4-bildirim-izni")
+            allow!!.click()
+        }
+        see("Bağlı")
+        screenshot("5-bagli")
+        assertEquals(TUNNEL_IP, seenAs())
+        assertTrue(vpnIsUp())
+    }
+
+    @Test
+    fun b_trafficGoesThroughTheTunnel() {
+        assertNotEquals("bağlanmadan tünelden geçiyor görünüyor", TUNNEL_IP, seenAs())
+        assertNull("tünelin DNS'i dışarıdan görülüyor", lookup("yalniz-tunel.test"))
+        connect()
+        assertEquals("DNS tünelden geçmiyor", "198.51.100.7", lookup("yalniz-tunel.test"))
+
+        val file = get("$SITE/dosya", 30_000)
+        assertEquals(6 shl 20, file.size)
+        val hash = sha256(file)
+        val up = Random(1).nextBytes(3 shl 20)
+        assertEquals("yükleme bozuldu", sha256(up), post("$SITE/yukle", up))
+
+        val pool = Executors.newFixedThreadPool(6)
+        val begin = System.nanoTime()
+        val same = pool.invokeAll(List(12) { Callable { sha256(get("$SITE/dosya", 60_000)) } }, 90, TimeUnit.SECONDS).map { it.get() }
+        val seconds = (System.nanoTime() - begin) / 1e9
+        pool.shutdown()
+        assertEquals("indirme bozuldu", setOf(hash), same.toSet())
+        Log.i("TunelDeneme", "hız: %.0f Mbit/sn".format(12 * 6 * 8.39 / seconds))
+
+        get("https://www.google.com/generate_204") // gerçek internet de açılıyor
+        val memory = Regex("TOTAL(?: PSS:)?\\s+(\\d+)").find(shell("dumpsys meminfo $APP"))!!.groupValues[1].toInt() / 1024
+        Log.i("TunelDeneme", "bellek: $memory MB")
+        assertTrue("bellek çok: $memory MB", memory < 300)
+    }
+
+    @Test
+    fun c_disconnectAndReconnect() {
+        connect()
+        tap("Bağlantıyı kes")
+        see("Bağlı değil")
+        eventually("VPN'in kapanması") { !vpnIsUp() && seenAs() != TUNNEL_IP }
+        eventually("servisin durması") { "TunnelService" !in shell("dumpsys activity services $APP") }
+        assertFalse("bildirim kaldı", "pkg=$APP" in shell("dumpsys notification --noredact"))
+        connect()
+    }
+
+    @Test
+    fun d_notificationShowsStatusAndDisconnects() {
+        connect()
+        device.pressHome()
+        device.openNotification()
+        assertNotNull("bildirim yok", find(By.text("Bağlı")))
+        fun action() = find(By.text(java.util.regex.Pattern.compile("Bağlantıyı kes", java.util.regex.Pattern.CASE_INSENSITIVE or java.util.regex.Pattern.UNICODE_CASE)), 3)
+        if (action() == null) {
+            find(By.text("Bağlı"))!!.let { device.swipe(it.visibleCenter.x, it.visibleCenter.y, it.visibleCenter.x, it.visibleCenter.y + device.displayHeight / 4, 20) }
+        }
+        screenshot("6-bildirim")
+        val button = action()
+        assertNotNull("bildirimde düğme yok: ${Phone.onScreen()}", button)
+        button!!.click()
+        eventually("VPN'in kapanması") { !vpnIsUp() }
+        device.pressHome()
+        openApp()
+        see("Bağlı değil")
+    }
+
+    /** Sunucu bağlantıyı keserse süren indirme bile bozulmamalı. */
+    @Test
+    fun e_serverDropsTheConnection() {
+        connect()
+        val download = Executors.newSingleThreadExecutor().submit(Callable { get("$SITE/yavas", 30_000).size })
+        Thread.sleep(700)
+        fake("/kopar")
+        assertEquals(30_000, download.get(40, TimeUnit.SECONDS))
+        see("Bağlı")
+        eventuallyTunnelled()
+    }
+
+    /** Bağlantı açık görünüp ölmüşse (paketler yutuluyor) kendiliğinden başka yola geçmeli. */
+    @Test
+    fun f_deadConnectionIsReplaced() {
+        connect()
+        fake("/engelle?ne=h3")
+        eventuallyTunnelled(40)
+        see("Bağlı")
+        assertTrue(appLog(), "Bağlandı: HTTPS" in appLog())
+    }
+
+    @Test
+    fun g_wifiToMobileAndBack() {
+        connect()
+        assumeTrue("bu emülatörde Wi-Fi yok", network() == "wifi")
+        internet(wifi = false, mobile = true)
+        eventually("mobile geçiş", 30) { network() == "mobil" }
+        eventuallyTunnelled(30)
+        see("Bağlı")
+        internet(wifi = true, mobile = true)
+        eventually("Wi-Fi'a dönüş", 40) { network() == "wifi" }
+        eventuallyTunnelled(30)
+        see("Bağlı")
+    }
+
+    /** İnternet kopunca tünel açık kalır (dışarı sızıntı olmaz), gelince kendiliğinden bağlanır. */
+    @Test
+    fun h_internetGoesAndComesBack() {
+        connect()
+        internet(wifi = false, mobile = false)
+        see("Yeniden bağlanıyor…", 30)
+        screenshot("7-yeniden-baglaniyor")
+        assertTrue("tünel kapandı", vpnIsUp())
+        internet(wifi = true, mobile = true)
+        see("Bağlı", 60)
+        eventuallyTunnelled()
+    }
+
+    @Test
+    fun i_noInternetAtStart() {
+        internet(wifi = false, mobile = false)
+        eventually("internetin kapanması", 30) { network() == "yok" }
+        tap("Bağlan")
+        see("İnternet yok")
+        screenshot("8-internet-yok")
+        internet(wifi = true, mobile = true)
+        eventually("internetin gelmesi", 60) { network() != "yok" }
+        tap("Tekrar dene")
+        see("Bağlı", 30)
+        eventuallyTunnelled()
+    }
+
+    /** UDP engelli ağ (şirket, okul): HTTPS görünümlü yol. */
+    @Test
+    fun j_udpBlocked() {
+        fake("/engelle?ne=h3,wg")
+        connect(30)
+        assertEquals(6 shl 20, get("$SITE/dosya", 30_000).size)
+        assertTrue(appLog(), "Bağlandı: HTTPS" in appLog())
+    }
+
+    @Test
+    fun k_onlyWireGuardLeft() {
+        fake("/engelle?ne=h3,h2")
+        connect(30)
+        assertEquals(6 shl 20, get("$SITE/dosya", 30_000).size)
+        assertTrue(appLog(), "Bağlandı: WireGuard" in appLog())
+    }
+
+    /** Operatörün DNS'i cevap vermiyor: kayıt şifreli DNS'ten bulunan adresle yapılmalı. */
+    @Test
+    fun l_dnsBlocked() {
+        fake("/engelle?ne=dns")
+        connect(40)
+        assertTrue(appLog(), "engel aşma yolu" in appLog())
+    }
+
+    /** Hiçbir yol açık değilse: nedeni söylenir, denerken de telefonun interneti kesilmez. */
+    @Test
+    fun m_everythingBlocked() {
+        fake("/engelle?ne=h3,h2,wg")
+        tap("Bağlan")
+        see("Bağlanıyor…")
+        see("Biraz uzun sürüyor, başka yollar deneniyor. Yarım dakikayı bulabilir.", 15)
+        assertFalse(vpnIsUp())
+        assertTrue("denerken internet kesildi: ${seenAs()}", seenAs().startsWith("1"))
+        see("Bağlanılamadı", 60)
+        screenshot("9-hepsi-engelli")
+        assertFalse(vpnIsUp())
+        fake("/sifirla")
+        tap("Tekrar dene")
+        see("Bağlı", 30)
+    }
+
+    @Test
+    fun n_registrationProblems() {
+        fake("/kayit?cevap=429")
+        tap("Bağlan")
+        see("Biraz bekle", 30)
+        fake("/kayit?cevap=0")
+        fake("/engelle?ne=api")
+        tap("Tekrar dene")
+        see("Cloudflare'e ulaşılamadı", 45)
+        fake("/sifirla")
+        tap("Tekrar dene")
+        see("Bağlı", 30)
+    }
+
+    /** Cloudflare kimliği silmişse uygulama sessizce yeniden kaydolur. */
+    @Test
+    fun o_identityForgotten() {
+        connect()
+        tap("Bağlantıyı kes")
+        see("Bağlı değil")
+        val before = fake("/unut").getInt("Enrolls")
+        shell("am force-stop $APP")
+        openApp()
+        connect(40)
+        assertTrue(fake("/durum").getInt("Enrolls") > before)
+    }
+
+    @Test
+    fun p_helpPage() {
+        connect()
+        tap("Sorun mu var?")
+        see("Siteler açılmıyor ya da yavaş")
+        screenshot("10-yardim")
+        tap("Başka yoldan bağlan")
+        eventually("yol değişimi", 30) { "başka yol istendi" in appLog() }
+        eventuallyTunnelled()
+        device.pressBack()
+        see("Bağlı")
+        assertTrue("geri tuşu bağlantıyı kesmemeli", vpnIsUp())
+    }
+
+    /** Android uygulamayı arkada öldürürse servis kendiliğinden geri gelir. */
+    @Test
+    fun q_processKilled() {
+        connect()
+        device.pressHome()
+        val old = pid()
+        shell("kill -9 $old")
+        eventually("sürecin yeniden doğması", 60) { pid().let { it.isNotEmpty() && it != old } }
+        eventuallyTunnelled(40)
+        openApp()
+        see("Bağlı")
+    }
+
+    @Test
+    fun r_anotherVpnTakesOver() {
+        connect()
+        shell("appops set ${Phone.context.packageName} ACTIVATE_VPN allow")
+        assertNull("deneme uygulaması VPN iznini alamadı", VpnService.prepare(Phone.context))
+        see("Bağlantı kesildi")
+        assertFalse(vpnIsUp())
+        shell("appops set ${Phone.context.packageName} ACTIVATE_VPN ignore")
+        tap("Tekrar dene")
+        see("Bağlı")
+    }
+
+    /** Ekran kapalı ve telefon derin uykudayken bağlantı ayakta kalmalı, işlemciyi yormamalı. */
+    @Test
+    fun s_deepSleep() {
+        connect()
+        val pid = pid()
+        fun cpuTicks() = shell("cat /proc/$pid/stat").substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() }
+        device.sleep()
+        shell("dumpsys battery unplug")
+        shell("dumpsys deviceidle force-idle")
+        val before = cpuTicks()
+        Thread.sleep(20_000)
+        val used = (cpuTicks() - before) * 10 // ms
+        Log.i("TunelDeneme", "uykuda 20 sn'de işlemci: $used ms")
+        shell("dumpsys deviceidle unforce")
+        shell("dumpsys battery reset")
+        device.wakeUp()
+        shell("wm dismiss-keyguard")
+        eventuallyTunnelled(30)
+        see("Bağlı")
+        assertEquals("süreç yeniden başlamış", pid, pid())
+        assertTrue("uykuda çok çalışıyor: $used ms", used < 1_000)
+    }
+
+    @Test
+    fun t_rotation() {
+        connect()
+        device.setOrientationLeft()
+        see("Bağlı")
+        screenshot("11-yatay")
+        device.setOrientationNatural()
+        see("Bağlı")
+        assertEquals(TUNNEL_IP, seenAs())
+    }
+
+    /** Düğmeye üst üste, rastgele anlarda basmak: çökme ya da takılı kalma olmamalı. */
+    @Test
+    fun u_impatientUser() {
+        val process = pid()
+        val random = Random(7)
+        repeat(25) {
+            val button = find(By.pkg(APP).clickable(true).hasDescendant(By.text(ANY_BUTTON)), 5) ?: find(By.pkg(APP).text(ANY_BUTTON), 5)
+            assertNotNull("düğme yok: ${Phone.onScreen()}", button)
+            runCatching { button!!.click() } // tam o anda ekran değişmiş olabilir
+            Thread.sleep(random.nextLong(20, 900))
+        }
+        eventually("ekranın oturması", 20) { find(By.pkg(APP).text("Bağlı"), 1) != null || find(By.pkg(APP).text("Bağlı değil"), 1) != null }
+        if (find(By.pkg(APP).text("Bağlı değil"), 1) != null) tap("Bağlan")
+        see("Bağlı", 30)
+        eventuallyTunnelled()
+        assertEquals("süreç yeniden başlamış (çökme)", process, pid())
+    }
+
+    private companion object {
+        val ANY_BUTTON: java.util.regex.Pattern = java.util.regex.Pattern.compile("Bağlan|Vazgeç|Bağlantıyı kes|Tekrar dene")
+    }
+}

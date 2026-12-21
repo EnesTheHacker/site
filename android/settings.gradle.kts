@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "TunelVPN"
 include(":app")
+include(":e2e")

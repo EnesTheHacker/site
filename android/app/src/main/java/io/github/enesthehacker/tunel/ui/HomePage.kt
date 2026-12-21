@@ -84,7 +84,11 @@ fun HomePage(state: TunnelState, onButton: () -> Unit, onHelp: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    if (state is TunnelState.On) elapsed(state.since) else words.detail,
+                    when (state) {
+                        is TunnelState.On -> elapsed(state.since)
+                        TunnelState.Connecting -> if (isSlow()) SLOW else words.detail
+                        else -> words.detail
+                    },
                     Modifier.widthIn(max = 320.dp),
                     color = Palette.Muted,
                     fontSize = 16.sp,
@@ -141,6 +145,16 @@ private fun Ring(turning: Boolean, color: Color) {
             )
         }
     }
+}
+
+/** Bağlanmak beklenenden uzun sürüyor mu? */
+@Composable
+private fun isSlow(): Boolean {
+    val slow by produceState(false) {
+        delay(6_000)
+        value = true
+    }
+    return slow
 }
 
 @Composable

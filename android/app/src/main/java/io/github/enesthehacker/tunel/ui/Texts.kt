@@ -14,6 +14,9 @@ fun words(state: TunnelState): Words = when (state) {
     is TunnelState.Failed -> failure(state.why)
 }
 
+/** İlk yollar cevap vermezse sıradakiler denenir; hepsi yarım dakikayı bulabilir. */
+const val SLOW = "Biraz uzun sürüyor, başka yollar deneniyor. Yarım dakikayı bulabilir."
+
 private fun failure(why: Why): Words {
     val (title, detail) = when (why) {
         Why.NoInternet -> "İnternet yok" to

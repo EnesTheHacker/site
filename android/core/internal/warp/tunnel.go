@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/netip"
+	"net/url"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -333,7 +334,9 @@ func (t *Tunnel) identifyAndRace(ctx context.Context, netName string) (*candidat
 			return nil, ctx.Err()
 		}
 		regErr = &registerError{err}
-		if errors.Is(err, ErrRateLimited) {
+		var unreachable *url.Error
+		if errors.Is(err, ErrRateLimited) || errors.As(err, &unreachable) && !t.cfg.Store.HasWireGuard() {
+			// WireGuard için de aynı sunucuya kaydolmak gerekir: şimdi denemek boşuna bekletir.
 			return nil, regErr
 		}
 		paths = slices.DeleteFunc(slices.Clone(paths), func(p Path) bool { return p.NeedsMasque })
@@ -399,7 +402,7 @@ func (t *Tunnel) race(ctx context.Context, paths []Path) (*candidate, error) {
 			}
 		}
 	}
-	return nil, errors.Join(append(errs, errNoPath)...)
+	return nil, joined(append(errs, errNoPath))
 }
 
 // try, tek bir yolu dener: bağlanır ve tünelin içinden cevap gelip gelmediğine bakar.

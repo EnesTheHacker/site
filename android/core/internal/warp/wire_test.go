@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/binary"
 	"errors"
 	"io"
@@ -12,6 +13,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -198,6 +200,32 @@ func TestRegisterThroughBlockedDNS(t *testing.T) {
 	if n := f.Stats().Registrations; n != 1 {
 		t.Errorf("%d kayıt yapıldı; tek istek gitmeliydi", n)
 	}
+	if !slices.Contains(lines, "Kayıt sunucusuna ulaşıldı (%s)") {
+		t.Errorf("hangi yoldan ulaşıldığı günlükte yok: %q", lines)
+	}
+}
+
+// Normal yol cevap vermiyorsa kaydın ikinci isteği onu yeniden beklememeli.
+func TestRegisterRemembersTheWorkingRoute(t *testing.T) {
+	f, err := fakecf.Start(fakecf.Config{API: "127.0.0.2:0", APINames: []string{"localhost"}})
+	check(t, err)
+	t.Cleanup(f.Close)
+	// "localhost" 127.0.0.1'dir: aynı kapıda bağlantıyı kabul edip susan bir engelleyici.
+	port := strconv.Itoa(int(f.APIAddr.Port()))
+	mute, err := net.Listen("tcp4", "127.0.0.1:"+port)
+	check(t, err)
+	t.Cleanup(func() { mute.Close() })
+	r := newDoHResolver()
+	r.servers = []string{dohServer(t, answering("127.0.0.2"))}
+	const patience = 500 * time.Millisecond
+	api := newAPI("https://localhost:"+port, &apiDialer{resolver: r, roots: f.Roots, patience: patience, logf: t.Logf})
+	begin := time.Now()
+	if _, err := NewStore(t.TempDir(), api, t.Logf).Masque(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if took := time.Since(begin); took < patience || took > 2*patience {
+		t.Errorf("kayıt %v sürdü; %v'yi bir kez beklemeliydi", took, patience)
+	}
 }
 
 // Engelleyici, bağlantıyı kabul edip site adını görünce kesiyorsa.
@@ -292,5 +320,20 @@ func TestAPIErrors(t *testing.T) {
 		if _, err := s.api.Register(t.Context(), "x"); err == nil || errors.As(err, &apiErr) {
 			t.Errorf("%q: %v", body, err)
 		}
+	}
+}
+
+// Eski Android'lerin tanımadığı kökler motorun kendi listesinde olmalı.
+func TestBundledRoots(t *testing.T) {
+	pool := x509.NewCertPool()
+	addBundledRoots(pool)
+	all := bytes.Join(pool.Subjects(), nil)
+	for _, name := range []string{"GTS Root R1", "GTS Root R4", "ISRG Root X1", "DigiCert Global Root G2", "SSL.com TLS ECC Root CA 2022"} {
+		if !bytes.Contains(all, []byte(name)) {
+			t.Errorf("%s yok", name)
+		}
+	}
+	if !trustedRoots().Equal(trustedRoots()) {
+		t.Error("liste her seferinde değişiyor")
 	}
 }

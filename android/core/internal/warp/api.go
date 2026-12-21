@@ -14,7 +14,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -63,15 +65,18 @@ func newAPI(base string, d *apiDialer) *API {
 	}}
 }
 
+const bypassRoute = "engel aşma yolu"
+
 // apiDialer, kayıt sunucusuna iki yoldan bağlanmayı dener: normal yol ve engel aşma
 // yolu (adres şifreli DNS'ten, site adı bölünmüş). TLS'i ilk tamamlayan kazanır:
 // sertifika denetimi geçtiği için karşıdaki gerçekten Cloudflare'dir, engel sayfası
 // değil. İstek yalnızca kazanan bağlantıdan, bir kez gider.
 type apiDialer struct {
 	resolver *dohResolver
-	roots    *x509.CertPool // boşsa telefonun kendi listesi
-	patience time.Duration  // normal yol cevap vermezse öbürü ne zaman başlasın
+	roots    *x509.CertPool // boşsa trustedRoots
+	patience time.Duration  // bir yol cevap vermezse öbürü ne zaman başlasın
 	logf     Logf
+	bypass   atomic.Bool // son bağlantı engel aşma yolundan kuruldu; sıradaki de oradan başlasın
 }
 
 func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) {
@@ -89,7 +94,7 @@ func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) 
 		{"normal yol", func() (net.Conn, error) {
 			return d.handshake(ctx, host, addr, false)
 		}},
-		{"engel aşma yolu", func() (net.Conn, error) {
+		{bypassRoute, func() (net.Conn, error) {
 			ips, err := d.resolver.Lookup(ctx, host)
 			if err != nil {
 				return nil, err
@@ -102,8 +107,11 @@ func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) 
 				}
 				errs = append(errs, err)
 			}
-			return nil, errors.Join(errs...)
+			return nil, joined(errs)
 		}},
+	}
+	if d.bypass.Load() {
+		slices.Reverse(routes)
 	}
 	type result struct {
 		route string
@@ -118,7 +126,7 @@ func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) 
 	for running > 0 || next < len(routes) {
 		select {
 		case <-ctx.Done():
-			return nil, errors.Join(append(errs, ctx.Err())...)
+			return nil, joined(append(errs, ctx.Err()))
 		case <-timer.C:
 			if next == len(routes) {
 				continue
@@ -140,7 +148,7 @@ func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) 
 		case r := <-results:
 			running--
 			if r.err == nil {
-				if next > 1 {
+				if bypass := r.route == bypassRoute; d.bypass.Swap(bypass) != bypass {
 					d.logf("Kayıt sunucusuna ulaşıldı (%s)", r.route)
 				}
 				return r.conn, nil
@@ -150,7 +158,7 @@ func (d *apiDialer) dial(ctx context.Context, _, addr string) (net.Conn, error) 
 			timer.Reset(0)
 		}
 	}
-	return nil, errors.Join(errs...)
+	return nil, joined(errs)
 }
 
 // handshake, addr'a bağlanıp host adına TLS kurar. split ise site adı bölünür.
@@ -165,8 +173,12 @@ func (d *apiDialer) handshake(ctx context.Context, host, addr string, split bool
 	if split {
 		wire = newSplitConn(raw)
 	}
+	roots := d.roots
+	if roots == nil {
+		roots = trustedRoots()
+	}
 	conn := tls.Client(wire, &tls.Config{
-		RootCAs:    d.roots,
+		RootCAs:    roots,
 		ServerName: host,
 		NextProtos: []string{"h2", "http/1.1"},
 	})

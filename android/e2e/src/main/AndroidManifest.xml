@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <queries>
+        <package android:name="io.github.enesthehacker.tunel" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="Tünel denemesi"
+        android:usesCleartextTraffic="true"
+        tools:ignore="MissingApplicationIcon">
+
+        <!-- "Başka VPN devraldı" denemesi: açılmasına gerek yok, izni alması yetiyor. -->
+        <service
+            android:name=".OtherVpn"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+    </application>
+
+    <!-- Hedef, denemenin kendisi: Tünel kendi sürecinde, gerçekteki gibi çalışır. -->
+    <instrumentation
+        android:name="androidx.test.runner.AndroidJUnitRunner"
+        android:targetPackage="io.github.enesthehacker.tunel.e2e" />
+</manifest>

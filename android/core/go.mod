@@ -6,6 +6,7 @@ require (
 	github.com/Diniboy1123/connect-ip-go v0.0.0-20261213152932-780f1c005fe0
 	github.com/quic-go/quic-go v0.66.0
 	github.com/yosida95/uritemplate/v3 v3.0.2
+	golang.org/x/crypto/x509roots/fallback v0.0.0-20261221203639-643afe54e61a
 	golang.org/x/net v0.65.0
 	golang.org/x/sys v0.51.0
 	golang.zx2c4.com/wireguard v0.0.0-20261024220952-b3bc704ef0ee

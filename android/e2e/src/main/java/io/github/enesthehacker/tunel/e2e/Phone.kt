@@ -1,0 +1,127 @@
+package io.github.enesthehacker.tunel.e2e
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.VpnService
+import android.os.Build
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.URL
+import java.security.MessageDigest
+
+const val APP = "io.github.enesthehacker.tunel"
+
+/** Bağlıyken karşı sitenin göreceği adres: tünelin içindeki telefon. */
+const val TUNNEL_IP = "172.16.0.2"
+
+/** Tünelin ucundaki deneme sitesi; tünelsiz de açılır ama o zaman başka bir adres görür. */
+const val SITE = "http://198.51.100.7"
+
+class OtherVpn : VpnService()
+
+/** Emülatördeki telefon ve yanındaki sahte Cloudflare (android/core/cmd/fakewarp). */
+object Phone {
+    val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    val device: UiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+    val api = Build.VERSION.SDK_INT
+    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
+
+    init {
+        System.setProperty("http.keepAlive", "false")
+        // Bağlıyken süre her saniye değişir; ekranın durulmasını beklemek boşuna olur.
+        Configurator.getInstance().waitForIdleTimeout = 0
+    }
+
+    fun shell(command: String): String = device.executeShellCommand(command).trim()
+
+    fun fake(path: String) = JSONObject(String(get("http://10.0.2.2:8089$path")))
+
+    fun get(url: String, timeoutMs: Int = 10_000): ByteArray = open(url, timeoutMs).run {
+        check(responseCode in 200..299) { "$url: $responseCode" }
+        inputStream.use { it.readBytes() }
+    }
+
+    fun post(url: String, body: ByteArray): String = open(url, 30_000).run {
+        doOutput = true
+        setFixedLengthStreamingMode(body.size)
+        outputStream.use { it.write(body) }
+        String(inputStream.use { it.readBytes() })
+    }
+
+    private fun open(url: String, timeoutMs: Int) = (URL(url).openConnection() as HttpURLConnection).apply {
+        connectTimeout = timeoutMs
+        readTimeout = timeoutMs
+        useCaches = false
+    }
+
+    /** Sitenin gördüğü adres; siteye ulaşılamıyorsa neden ulaşılamadığı. */
+    fun seenAs(): String = runCatching { String(get("$SITE/ip", 3_000)) }.getOrElse { it.toString() }
+
+    fun lookup(name: String): String? = runCatching { InetAddress.getByName(name).hostAddress }.getOrNull()
+
+    fun vpnIsUp(): Boolean = @Suppress("DEPRECATION") connectivity.allNetworks.any {
+        connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
+    }
+
+    /** O anki internet: "wifi", "mobil" ya da "yok". */
+    fun network(): String {
+        val caps = @Suppress("DEPRECATION") connectivity.allNetworks.mapNotNull(connectivity::getNetworkCapabilities)
+            .filter { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN) && it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+        return when {
+            caps.any { it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) } -> "wifi"
+            caps.isNotEmpty() -> "mobil"
+            else -> "yok"
+        }
+    }
+
+    fun internet(wifi: Boolean, mobile: Boolean) {
+        shell("svc wifi ${if (wifi) "enable" else "disable"}")
+        shell("svc data ${if (mobile) "enable" else "disable"}")
+    }
+
+    fun pid(): String = shell("pidof $APP")
+
+    fun openApp() {
+        shell("am start -W -n $APP/.activities.MainActivity")
+    }
+
+    fun sha256(data: ByteArray) = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+
+    val folder = File(context.getExternalFilesDir(null), "ekran").apply { mkdirs() }
+
+    fun screenshot(name: String) {
+        device.takeScreenshot(File(folder, "$name.png"), 0.5f, 90)
+    }
+
+    fun find(selector: BySelector, seconds: Int = 15): UiObject2? = device.wait(Until.findObject(selector), seconds * 1000L)
+
+    /** Uygulamanın ekranında bu yazı çıkana kadar bekler. */
+    fun see(text: String, seconds: Int = 15): UiObject2 =
+        find(By.pkg(APP).text(text), seconds) ?: throw AssertionError("$seconds saniyede ekranda çıkmadı: \"$text\"; ekranda: ${onScreen()}")
+
+    fun tap(text: String, seconds: Int = 15) = see(text, seconds).click()
+
+    fun onScreen(): String = device.findObjects(By.textContains("")).mapNotNull { runCatching { it.text }.getOrNull() }
+        .filter { it.isNotBlank() }.distinct().joinToString(" / ") { it.take(80) }
+
+    fun eventually(what: String, seconds: Int = 15, condition: () -> Boolean) {
+        val end = System.nanoTime() + seconds * 1_000_000_000L
+        while (!condition()) {
+            if (System.nanoTime() > end) throw AssertionError("$seconds saniyede olmadı: $what; ekranda: ${onScreen()}")
+            Thread.sleep(200)
+        }
+    }
+
+    /** Uygulamanın kendi günlüğü (emülatörde adb root olduğu için okunabilir). */
+    fun appLog() = shell("cat /data/data/$APP/files/gunluk.txt")
+}
