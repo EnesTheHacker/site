@@ -59,9 +59,9 @@ class TunnelTest {
     fun freshInstall() {
         // Önceki deneme yarıda kalmış olabilir: interneti kapalı, bildirim perdesi açık bırakmıştır.
         internet(wifi = true, mobile = true)
-        val usual = if (api > 24) "wifi" else "mobil" // Android 7.0 emülatöründe Wi-Fi yok
+        val ready = { if (api > 24) network() == "wifi" else network() != "yok" } // Android 7.0 emülatöründe Wi-Fi dakikalar sonra geliyor
         val problem = { "ağ ${network()}, sahte sunucu ${runCatching { fake("/durum") }}, görünen ${seenAs()}\n${Phone.networks()}" }
-        eventually("internetin gelmesi", 60, problem) { network() == usual && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
+        eventually("internetin gelmesi", 60, problem) { ready() && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
         shell("cmd statusbar collapse")
         device.setOrientationNatural()
         shell("pm clear $APP")
