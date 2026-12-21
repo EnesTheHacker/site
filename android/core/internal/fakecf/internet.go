@@ -199,7 +199,8 @@ func DNSAnswer(question []byte, ip netip.Addr) ([]byte, error) {
 	b.Question(q)
 	b.StartAnswers()
 	if q.Type == dnsmessage.TypeA {
-		rh := dnsmessage.ResourceHeader{Name: q.Name, Class: q.Class, TTL: 60}
+		// Telefon cevabı saklamasın: DNS engellenince bunu hemen fark etmeli.
+		rh := dnsmessage.ResourceHeader{Name: q.Name, Class: q.Class, TTL: 1}
 		// Gerçek cevaplarda adresten önce takma ad (CNAME) olabilir.
 		b.CNAMEResource(rh, dnsmessage.CNAMEResource{CNAME: q.Name})
 		b.AResource(rh, dnsmessage.AResource{A: ip.As4()})

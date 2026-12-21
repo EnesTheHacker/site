@@ -37,8 +37,32 @@ jobs:
       - name: Yarış denetimi
         run: go test -race -skip 'TestNoLeaks|TestSwitchPath|TestPatient' ./...
 
+  ekran:
+    name: Ekran ve servis testleri
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: android/core/go.mod
+          cache-dependency-path: android/core/go.sum
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;30.0.14904198' > /dev/null
+      - name: Motor (Go → Android kütüphanesi, telefonlar için)
+        run: ANDROID_NDK_HOME= android/scripts/build-core.sh
+      - run: ./gradlew --console=plain :app:testDebugUnitTest :app:lintDebug
+        working-directory: android
+
   derle:
-    name: Derle
+    name: Emülatör için derleme
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -57,11 +81,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;30.0.14904198' > /dev/null
       - name: Motor (Go → Android kütüphanesi)
-        run: ANDROID_NDK_HOME= android/scripts/build-core.sh android/arm64,android/arm,android/amd64
-      - name: Ekran ve servis testleri, denetim
-        run: ./gradlew --console=plain :app:testDebugUnitTest :app:lintDebug
-        working-directory: android
-      - name: Emülatör için sürüm APK'sı ve deneme uygulaması
+        run: ANDROID_NDK_HOME= android/scripts/build-core.sh android/amd64
+      - name: Sürüm APK'sı ve deneme uygulaması
         run: ./gradlew --console=plain -Ptunel.abis=x86_64 :app:assembleRelease :e2e:assembleDebug
         working-directory: android
       - name: Sahte Cloudflare

@@ -73,7 +73,7 @@ instrument() { # sınıf
 instrument TunnelTest
 
 # "Her zaman açık VPN": telefon yeniden açılınca kimse dokunmadan bağlanmalı.
-"$adb" shell "appops set $app ACTIVATE_VPN allow; settings put secure always_on_vpn_app $app; settings put secure always_on_vpn_lockdown 0"
+"$adb" shell "svc wifi enable; svc data enable; appops set $app ACTIVATE_VPN allow; settings put secure always_on_vpn_app $app; settings put secure always_on_vpn_lockdown 0"
 "$adb" shell cat /data/data/$app/files/gunluk.txt > "$out/uygulama-gunlugu.txt" || true
 "$adb" reboot
 sleep 5
@@ -82,6 +82,10 @@ boot
 instrument AfterBootTest
 
 "$adb" pull "/sdcard/Android/data/$e2e/files/ekran" "$out/" > /dev/null || true
+# Görüntüler günlüğe de yazılır: çıktı dosyaları indirilemeyen yerden de bakılabilsin.
+echo "::group::Ekran görüntüleri (base64)"
+for f in "$out"/ekran/*.jpg; do base64 -w 2000 "$f" | sed "s/^/EKRAN $(basename "$f") /"; done
+echo "::endgroup::"
 echo "Ölçümler:"; grep -hoE "(hız|bellek|uykuda).*" "$out/logcat.txt" | sort -u || true
 
 # Uygulama hiçbir anda çökmemiş ve donmamış olmalı (deneme kendi öldürdüyse sayılmaz).

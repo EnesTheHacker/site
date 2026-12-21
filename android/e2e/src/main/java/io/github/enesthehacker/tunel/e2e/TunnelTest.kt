@@ -4,6 +4,7 @@ import android.net.VpnService
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import io.github.enesthehacker.tunel.e2e.Phone.api
 import io.github.enesthehacker.tunel.e2e.Phone.appLog
 import io.github.enesthehacker.tunel.e2e.Phone.device
@@ -42,6 +43,7 @@ import org.junit.runners.MethodSorters
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.regex.Pattern
 import kotlin.random.Random
 
 /** Gerçek Android'de, uygulamanın sürüm APK'sıyla. Adlardaki harf çalışma sırasıdır. */
@@ -62,9 +64,10 @@ class TunnelTest {
 
     @Before
     fun freshInstall() {
-        fake("/sifirla")
+        // Önceki deneme yarıda kalmış olabilir: interneti kapalı, bildirim perdesi açık bırakmıştır.
         internet(wifi = true, mobile = true)
-        eventually("internetin gelmesi", 30) { network() != "yok" && seenAs().startsWith("1") }
+        eventually("internetin gelmesi", 60) { network() != "yok" && runCatching { fake("/sifirla") }.isSuccess && seenAs().startsWith("1") }
+        shell("cmd statusbar collapse")
         device.setOrientationNatural()
         shell("pm clear $APP")
         eventually("VPN'in kapanması") { !vpnIsUp() }
@@ -80,6 +83,9 @@ class TunnelTest {
         see("Bağlı", seconds)
         assertEquals(TUNNEL_IP, seenAs())
     }
+
+    private fun notificationShown() =
+        Regex("NotificationRecord\\(0x[0-9a-f]+: pkg=${Regex.escape(APP)} ").containsMatchIn(shell("dumpsys notification --noredact"))
 
     private fun eventuallyTunnelled(seconds: Int = 20) = eventually("trafiğin tünelden geçmesi (görünen adres: ${seenAs()})", seconds) { seenAs() == TUNNEL_IP }
 
@@ -146,11 +152,12 @@ class TunnelTest {
     @Test
     fun c_disconnectAndReconnect() {
         connect()
+        assertTrue("bildirim yok", notificationShown())
         tap("Bağlantıyı kes")
         see("Bağlı değil")
         eventually("VPN'in kapanması") { !vpnIsUp() && seenAs() != TUNNEL_IP }
         eventually("servisin durması") { "TunnelService" !in shell("dumpsys activity services $APP") }
-        assertFalse("bildirim kaldı", "pkg=$APP" in shell("dumpsys notification --noredact"))
+        eventually("bildirimin kalkması") { !notificationShown() }
         connect()
     }
 
@@ -159,17 +166,19 @@ class TunnelTest {
         connect()
         device.pressHome()
         device.openNotification()
-        assertNotNull("bildirim yok", find(By.text("Bağlı")))
-        fun action() = find(By.text(java.util.regex.Pattern.compile("Bağlantıyı kes", java.util.regex.Pattern.CASE_INSENSITIVE or java.util.regex.Pattern.UNICODE_CASE)), 3)
-        if (action() == null) {
-            find(By.text("Bağlı"))!!.let { device.swipe(it.visibleCenter.x, it.visibleCenter.y, it.visibleCenter.x, it.visibleCenter.y + device.displayHeight / 4, 20) }
+        val row = By.res("com.android.systemui:id/expandableNotificationRow").hasDescendant(By.text("Bağlı"))
+        val action = By.text(Pattern.compile("Bağlantıyı kes|BAĞLANTIYI KES"))
+        assertNotNull("bildirim yok: ${Phone.onScreen()}", find(row))
+        if (find(action, 3) == null) { // kapalı duran bildirim açılınca düğmesi görünür
+            val shown = find(row)!!
+            shown.findObject(By.res("android:id/expand_button"))?.click() ?: shown.swipe(Direction.DOWN, 1f)
         }
+        val button = find(action)
         screenshot("6-bildirim")
-        val button = action()
         assertNotNull("bildirimde düğme yok: ${Phone.onScreen()}", button)
         button!!.click()
         eventually("VPN'in kapanması") { !vpnIsUp() }
-        device.pressHome()
+        shell("cmd statusbar collapse")
         openApp()
         see("Bağlı değil")
     }
@@ -398,6 +407,6 @@ class TunnelTest {
     }
 
     private companion object {
-        val ANY_BUTTON: java.util.regex.Pattern = java.util.regex.Pattern.compile("Bağlan|Vazgeç|Bağlantıyı kes|Tekrar dene")
+        val ANY_BUTTON: Pattern = Pattern.compile("Bağlan|Vazgeç|Bağlantıyı kes|Tekrar dene")
     }
 }

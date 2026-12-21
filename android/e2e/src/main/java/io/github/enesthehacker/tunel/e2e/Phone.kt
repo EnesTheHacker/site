@@ -1,6 +1,7 @@
 package io.github.enesthehacker.tunel.e2e
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.VpnService
@@ -99,8 +100,12 @@ object Phone {
 
     val folder = File(context.getExternalFilesDir(null), "ekran").apply { mkdirs() }
 
+    /** Küçük JPEG: emulator-test.sh görüntüleri iş günlüğüne de yazar. */
     fun screenshot(name: String) {
-        device.takeScreenshot(File(folder, "$name.png"), 0.5f, 90)
+        val full = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()!!.copy(Bitmap.Config.ARGB_8888, false)
+        val scale = 900f / maxOf(full.width, full.height)
+        val small = Bitmap.createScaledBitmap(full, (full.width * scale).toInt(), (full.height * scale).toInt(), true)
+        File(folder, "$name.jpg").outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 80, it) }
     }
 
     fun find(selector: BySelector, seconds: Int = 15): UiObject2? = device.wait(Until.findObject(selector), seconds * 1000L)
