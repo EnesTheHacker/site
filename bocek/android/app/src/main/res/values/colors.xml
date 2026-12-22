@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- oyunun renkleri: kâğıt, mürekkep, pembe arka plan -->
+    <color name="kagit">#FFFFF6EA</color>
+    <color name="murekkep">#FF3D2214</color>
+    <color name="pembe">#FFFFC9DE</color>
+</resources>

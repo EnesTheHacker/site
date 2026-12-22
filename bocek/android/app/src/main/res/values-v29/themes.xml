@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema" parent="Tema.Taban">
+        <!-- telefonun karanlık modu oyunun renklerini bozmasın -->
+        <item name="android:forceDarkAllowed">false</item>
+        <!-- alt çubuğun arkası zaten koyu; üstüne ayrıca gölge çekilmesin -->
+        <item name="android:enforceNavigationBarContrast">false</item>
+    </style>
+</resources>

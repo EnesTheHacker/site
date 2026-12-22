@@ -1,12 +1,17 @@
-/* Diva ile Çirkin — mini oyunlar: Terlik Yağmuru ve Çay Doldur.
+/* Diva ile Çirkin — mini oyunlar: Terlik Yağmuru, Çay Doldur ve Eşini Bul.
    Her oyun verilen kutuya kurulur, bitince done({ coins, score }) çağırır ve { stop } döndürür.
-   o: { el, kind, wear, snd, done, terlikLines, cayLines } */
+   o: { el, kind, wear, snd, vib, done, terlikLines, cayLines, esleLines } */
 (function () {
   'use strict';
   const C = window.CIZ;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const pick = (a) => a && a.length ? a[Math.floor(Math.random() * a.length)] : '';
+  const buzz = (o, p) => { if (o.vib) o.vib(p); };
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
   const motion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   function svgImage(markup, vb) {
@@ -112,6 +117,7 @@
               inv = 1.2;
               shake = 0.35;
               o.snd.hit();
+              buzz(o, 120);
               msg = pick(o.terlikLines);
               msgT = 1.8;
               if (lives <= 0) end();
@@ -425,6 +431,7 @@
       res.setAttribute('fill', c >= 6 ? '#2f9467' : c > 0 ? '#b97d06' : '#c43a2a');
       say(pick(o.cayLines[key]));
       if (c > 0) o.snd.coin(); else o.snd.fail();
+      if (key === 'mukemmel') buzz(o, 30);
       roundEl.textContent = 'Tur ' + round + '/' + ROUNDS + ' · ' + total + ' altın';
       setTimeout(() => {
         if (stopped) return;
@@ -464,8 +471,10 @@
     svg.addEventListener('pointercancel', up);
     const kd = (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startPour(); } };
     const ku = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stopPour(); } };
+    const vis = () => { if (document.hidden) stopPour(); };
     window.addEventListener('keydown', kd);
     window.addEventListener('keyup', ku);
+    document.addEventListener('visibilitychange', vis);
     newRound();
     raf = requestAnimationFrame(frame);
     return {
@@ -475,10 +484,134 @@
         o.snd.pourOff();
         window.removeEventListener('keydown', kd);
         window.removeEventListener('keyup', ku);
+        document.removeEventListener('visibilitychange', vis);
         root.remove();
       }
     };
   }
 
-  window.OYUNLAR = { terlik, cay };
+  // ================================================================ EŞİNİ BUL
+  // 12 kart, 6 çift. Aynı iki kartı aç. Ne kadar az hamle, o kadar çok altın.
+  const FOOD_NAME = {
+    makaron: 'Makaron', kebap: 'Kebap', cilek: 'Çilek', latte: 'Latte', baklava: 'Baklava', cay: 'Çay', smoothie: 'Smoothie',
+    kirinti: 'Kırıntı', simit: 'Bayat simit', pizza: 'Çöp pizza', lahmacun: 'Lahmacun', kokorec: 'Kokoreç', muz: 'Muz kabuğu', ayran: 'Ayran'
+  };
+  const ESLE = {
+    diva: { food: ['makaron', 'kebap', 'cilek', 'latte', 'baklava', 'cay', 'smoothie'], acc: ['tac', 'inci', 'fiyonk', 'kalp', 'cicek', 'fular'] },
+    cirkin: { food: ['kirinti', 'simit', 'pizza', 'lahmacun', 'kokorec', 'muz', 'ayran'], acc: ['kasket', 'zincir', 'inek', 'parti', 'papyon', 'gunes'] }
+  };
+  const PAIRS = 6;
+  function esle(o) {
+    const kind = o.kind, L = o.esleLines || {};
+    const root = document.createElement('div');
+    root.className = 'mg';
+    root.dataset.kind = kind;
+    root.innerHTML = '<div class="cg-say"><svg class="cg-face" viewBox="-112 -440 224 200" aria-hidden="true">' + C.head(kind, { wear: o.wear, mouth: 'idle' }) + '</svg><p class="cg-text" aria-live="polite"></p></div>'
+      + '<div class="mg-board" role="group" aria-label="Kartlar"></div>'
+      + '<div class="cg-bar"><span class="cg-round mg-info" aria-live="polite"></span></div>';
+    o.el.appendChild(root);
+    const board = root.querySelector('.mg-board'), info = root.querySelector('.mg-info'), sayText = root.querySelector('.cg-text');
+
+    // bu böceğe uygun 6 resim: 3 yiyecek, 3 aksesuar
+    const P = ESLE[kind] || ESLE.diva;
+    const chosen = shuffle(P.food.slice()).slice(0, 3).map((id) => ({ key: 'f-' + id, name: FOOD_NAME[id] || id, svg: C.foodIcon(id) }))
+      .concat(shuffle(P.acc.slice()).slice(0, 3).map((id) => ({ key: 'a-' + id, name: (C.ACC[id] && C.ACC[id].name) || id, svg: C.accIcon(id) })));
+    const deck = shuffle(chosen.concat(chosen).map((c) => ({ key: c.key, name: c.name, svg: c.svg, open: false, done: false, el: null })));
+    const back = '<svg viewBox="0 0 64 64" aria-hidden="true">' + C.heart(32, 34, 14, '#fff', 'rgba(61,34,20,.25)') + '</svg>';
+
+    let first = -1, lock = false, moves = 0, pairs = 0, stopped = false;
+    const timers = [];
+    const later = (fn, ms) => { timers.push(setTimeout(() => { if (!stopped) fn(); }, ms)); };
+    const say = (t) => { if (t) sayText.textContent = t; };
+    const label = (i) => { const c = deck[i]; return 'Kart ' + (i + 1) + (c.open || c.done ? ': ' + c.name + (c.done ? ', eşleşti' : '') : ', kapalı'); };
+    function setOpen(i, on) {
+      const c = deck[i];
+      c.open = on;
+      c.el.classList.toggle('open', on);
+      c.el.setAttribute('aria-label', label(i));
+    }
+    function showInfo() { info.textContent = 'Hamle ' + moves + ' · Bulunan ' + pairs + '/' + PAIRS; }
+    function flip(i) {
+      const c = deck[i];
+      if (stopped || lock || c.open || c.done) return;
+      o.snd.pop();
+      setOpen(i, true);
+      if (first < 0) { first = i; return; }
+      const ai = first, a = deck[ai];
+      first = -1;
+      moves++;
+      if (a.key === c.key) {
+        a.done = c.done = true;
+        a.el.classList.add('done');
+        c.el.classList.add('done');
+        a.el.setAttribute('aria-label', label(ai));
+        c.el.setAttribute('aria-label', label(i));
+        pairs++;
+        o.snd.coin();
+        buzz(o, 25);
+        if (pairs === PAIRS) finish();
+        else if (Math.random() < 0.5) say(pick(L.eslesti));
+      } else {
+        lock = true;
+        a.el.classList.add('miss');
+        c.el.classList.add('miss');
+        if (Math.random() < 0.35) say(pick(L.yanlis));
+        later(() => {
+          a.el.classList.remove('miss');
+          c.el.classList.remove('miss');
+          setOpen(ai, false);
+          setOpen(i, false);
+          lock = false;
+        }, 850);
+      }
+      showInfo();
+    }
+    function finish() {
+      lock = true;
+      const coins = clamp(36 - (moves - PAIRS) * 2, 6, 36);
+      const score = clamp(100 - (moves - PAIRS) * 6, 10, 100);
+      say(pick(L.bitti));
+      later(() => o.done({ coins, score }), 1300);
+    }
+    deck.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mcard';
+      b.innerHTML = '<span class="mc-in"><span class="mc-f mc-back">' + back + '</span><span class="mc-f mc-face">' + c.svg + '</span></span>';
+      b.addEventListener('click', () => flip(i));
+      c.el = b;
+      b.setAttribute('aria-label', label(i));
+      board.appendChild(b);
+    });
+    // kartları kutuya sığdır: 3, 4 ya da 6 sütundan en büyük kartı vereni seç
+    function fit() {
+      const r = board.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const gap = 8, ratio = 1.18;
+      let best = null;
+      for (const cols of [3, 4, 6]) {
+        const rows = (PAIRS * 2) / cols;
+        const w = Math.min((r.width - gap * (cols - 1)) / cols, (r.height - gap * (rows - 1)) / rows / ratio);
+        if (!best || w > best.w) best = { cols, w };
+      }
+      const w = Math.max(28, Math.floor(best.w));
+      board.style.gridTemplateColumns = 'repeat(' + best.cols + ', ' + w + 'px)';
+      board.style.setProperty('--cw', w + 'px');
+    }
+    const ro = new ResizeObserver(fit);
+    ro.observe(board);
+    fit();
+    say(pick(L.basla));
+    showInfo();
+    return {
+      stop() {
+        stopped = true;
+        timers.forEach(clearTimeout);
+        ro.disconnect();
+        root.remove();
+      }
+    };
+  }
+
+  window.OYUNLAR = { terlik, cay, esle };
 })();

@@ -48,9 +48,11 @@
     { id: 'cay', name: 'Çay', price: 3, tok: 8, keyif: 6, diva: true },
     { id: 'makaron', name: 'Makaron', price: 8, tok: 14, keyif: 5, diva: true },
     { id: 'kebap', name: 'Kebap', price: 12, tok: 24, keyif: 5, diva: true },
+    { id: 'baklava', name: 'Baklava', price: 10, tok: 16, keyif: 8, diva: true },
     { id: 'cilek', name: 'Çilek', price: 5, tok: 10, keyif: 3, diva: true },
     { id: 'smoothie', name: 'Smoothie', price: 9, tok: 14, keyif: 4, diva: true, cirkin: false },
     { id: 'latte', name: 'Latte', price: 7, tok: 8, keyif: 8, diva: true },
+    { id: 'ayran', name: 'Ayran', price: 4, tok: 10, keyif: 4 },
     { id: 'kirinti', name: 'Kırıntı', price: 1, tok: 6, keyif: 2, junk: true },
     { id: 'simit', name: 'Bayat simit', price: 2, tok: 14, keyif: 2, junk: true },
     { id: 'pizza', name: 'Çöp pizza', price: 3, tok: 22, keyif: 4, junk: true, kir: 4 },
@@ -70,17 +72,23 @@
     { id: 'goz', name: 'Göz kırp', price: 0, gain: -2, pose: 'rest' }
   ];
   const MILESTONES = [10, 25, 50, 75, 100];
+  const GAME_NAME = { terlik: 'Terlik Yağmuru', cay: 'Çay Doldur', esle: 'Eşini Bul' };
+  // seviye için gereken puan; her seviyede biraz artar
+  const needXp = (lv) => 30 + (lv - 1) * 15;
+  const lvReward = (lv) => 10 + lv * 5;
+  // günlük hediye: art arda gelinen güne göre (7. gün en büyüğü)
+  const GIFTS = [10, 15, 20, 25, 30, 40, 60];
   // saniyede düşüş
   const RATE = { tok: 0.016, temiz: 0.01, enerji: 0.012, keyif: 0.014 };
 
   // ------------------------------------------------------------------ durum
   function fresh() {
     return {
-      v: 1, coins: 60, active: 'diva', room: 'mutfak', love: 0, ms: [], owned: ['fiyonk'], sound: true,
-      best: { terlik: 0, cay: 0 }, hints: [], t: Date.now(),
+      v: 1, coins: 60, active: 'diva', room: 'mutfak', love: 0, ms: [], owned: ['fiyonk'], sound: true, vib: true,
+      best: { terlik: 0, cay: 0, esle: 0 }, hints: [], daily: { last: '', streak: 0 }, t: Date.now(),
       bugs: {
-        diva: { tok: 56, temiz: 74, enerji: 82, keyif: 62, asleep: false, wear: { bas: 'fiyonk', goz: null, boyun: null } },
-        cirkin: { tok: 40, temiz: 22, enerji: 66, keyif: 86, asleep: false, wear: { bas: null, goz: null, boyun: null } }
+        diva: { tok: 56, temiz: 74, enerji: 82, keyif: 62, asleep: false, lv: 1, xp: 0, wear: { bas: 'fiyonk', goz: null, boyun: null } },
+        cirkin: { tok: 40, temiz: 22, enerji: 66, keyif: 86, asleep: false, lv: 1, xp: 0, wear: { bas: null, goz: null, boyun: null } }
       }
     };
   }
@@ -97,8 +105,11 @@
     if (Array.isArray(d.owned)) s.owned = d.owned.filter((id) => typeof id === 'string' && C.ACC[id]);
     if (!s.owned.includes('fiyonk')) s.owned.push('fiyonk');
     s.sound = d.sound !== false;
-    if (d.best) s.best = { terlik: num(d.best.terlik) ? d.best.terlik : 0, cay: num(d.best.cay) ? d.best.cay : 0 };
+    s.vib = d.vib !== false;
+    if (d.best) for (const g of ['terlik', 'cay', 'esle']) if (num(d.best[g])) s.best[g] = Math.max(0, d.best[g]);
     if (Array.isArray(d.hints)) s.hints = d.hints.filter((x) => typeof x === 'string');
+    if (d.daily && typeof d.daily.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.daily.last)) s.daily.last = d.daily.last;
+    if (d.daily && num(d.daily.streak)) s.daily.streak = clamp(Math.floor(d.daily.streak), 0, 7);
     if (num(d.t)) s.t = d.t;
     for (const k of KINDS) {
       const src = d.bugs && d.bugs[k];
@@ -106,6 +117,8 @@
       const dst = s.bugs[k];
       for (const st of STATS) if (num(src[st.id])) dst[st.id] = clamp(src[st.id]);
       dst.asleep = !!src.asleep;
+      if (num(src.lv)) dst.lv = clamp(Math.floor(src.lv), 1, 999);
+      if (num(src.xp)) dst.xp = clamp(src.xp, 0, needXp(dst.lv) - 1);
       if (src.wear) {
         for (const slot of ['bas', 'goz', 'boyun']) {
           const id = src.wear[slot];
@@ -136,7 +149,24 @@
   function saveNow() {
     clearTimeout(saveTimer);
     S.t = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* tarayıcı izin vermiyor */ }
+    const str = JSON.stringify(S);
+    try { localStorage.setItem(KEY, str); } catch (e) { /* tarayıcı izin vermiyor */ }
+    // Android uygulamasında kayıt ayrıca telefona yazılır (uygulama aniden kapansa da kaybolmasın)
+    try { if (window.DivaApp && window.DivaApp.yaz) window.DivaApp.yaz(str); } catch (e) { /* uygulama yok */ }
+  }
+  // iki kayıttan yenisini seçer: tarayıcıdaki ve (varsa) Android uygulamasındaki
+  function loadSaved() {
+    const ok = (x) => x && typeof x === 'object' && x.v === 1;
+    let a = null, b = null;
+    try { a = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { a = null; }
+    try { if (window.DivaApp && window.DivaApp.oku) b = JSON.parse(window.DivaApp.oku() || 'null'); } catch (e) { b = null; }
+    if (ok(a) && ok(b)) return (num(b.t) ? b.t : 0) > (num(a.t) ? a.t : 0) ? b : a;
+    return ok(a) ? a : ok(b) ? b : null;
+  }
+  // titreşim (telefonda; ayarlardan kapatılabilir)
+  function vib(p) {
+    if (!S.vib || !navigator.vibrate) return;
+    try { navigator.vibrate(p); } catch (e) { /* desteklemiyor */ }
   }
 
   // ------------------------------------------------------------------ sesler (Web Audio ile üretilir)
@@ -204,6 +234,9 @@
     snore() { this.noise(0.9, 0.06, 240, 'bandpass', 0, 3); },
     love() { this.tone(784, 0.14, 'sine', 0.09); this.tone(988, 0.14, 'sine', 0.09, null, 0.12); this.tone(1175, 0.32, 'sine', 0.09, null, 0.24); },
     fail() { this.tone(240, 0.28, 'square', 0.04, 150); },
+    levelUp() { [523, 659, 784, 1047].forEach((fq, i) => this.tone(fq, i === 3 ? 0.36 : 0.14, 'triangle', 0.08, null, i * 0.1)); },
+    suspend() { this.pourOff(); if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {}); },
+    resume() { if (this.on && this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); },
     pourOn() {
       if (!this.ok() || this.pour) return;
       const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
@@ -228,7 +261,7 @@
     Object.assign(el, {
       app: $('#app'), stage: $('#stage'), room: $('#room'), shadow: $('#shadow'), bugs: $('#bugs'), peek: $('#peek'), peekIn: $('#peekIn'),
       fx: $('#fx'), night: $('#night'), fx2: $('#fx2'), wrap: $('#wrap'), tray: $('#tray'), nav: $('#rooms'), coins: $('#coins'),
-      stats: $('#stats'), toast: $('#toast'), sound: $('#btnSound'), modal: $('#modal'), mTitle: $('#mTitle'), mBody: $('#mBody'), mClose: $('#mClose'),
+      stats: $('#stats'), toast: $('#toast'), menu: $('#btnMenu'), modal: $('#modal'), sheet: $('#modal .sheet'), mTitle: $('#mTitle'), mBody: $('#mBody'), mClose: $('#mClose'),
       bub: { diva: $('#bubDiva'), cirkin: $('#bubCirkin') }, who: { diva: $('#whoDiva'), cirkin: $('#whoCirkin') }
     });
     $('#gdefs').innerHTML = C.defs();
@@ -238,7 +271,7 @@
       statEls[s.id] = { root, bar: root.querySelector('i') };
     }
     el.nav.innerHTML = ROOMS.map((r, i) => '<button type="button" data-room="' + r.id + '" title="' + r.name + ' (' + (i + 1) + ')">' + C.icon(r.id) + '<span>' + r.name + '</span></button>').join('');
-    el.sound.innerHTML = C.icon('ses');
+    el.menu.innerHTML = C.icon('menu');
     $('#coinIcon').innerHTML = C.coin(22);
     el.mClose.innerHTML = C.icon('kapat');
   }
@@ -404,7 +437,7 @@
   }
 
   // ------------------------------------------------------------------ konuşma balonları
-  let lastTalk = 0;
+  let lastTalk = 0, talkEnd = 0;
   const talkTimer = { diva: 0, cirkin: 0 };
   function speakerEl(k) {
     if (peek.on && peek.kind === k) return el.peek;
@@ -448,6 +481,7 @@
       bub.classList.add('show');
       position(k);
       const dur = clamp(1000 + text.length * 52, 1900, 5600);
+      talkEnd = Math.max(talkEnd, now() + dur);
       const sp = speakerEl(k);
       if (sp) {
         sp.classList.add('talk');
@@ -471,6 +505,40 @@
     toastT = setTimeout(() => el.toast.classList.remove('show'), ms || 2600);
   }
 
+  // ------------------------------------------------------------------ seviye
+  // altın hemen verilir; kutlama, böcek o an konuşmuyorsa gösterilir
+  let lvQueue = [];
+  function gainXp(k, n) {
+    const b = S.bugs[k];
+    b.xp += n;
+    while (b.xp >= needXp(b.lv)) {
+      b.xp -= needXp(b.lv);
+      b.lv++;
+      const reward = lvReward(b.lv);
+      S.coins += reward;
+      lvQueue.push({ k, lv: b.lv, reward });
+    }
+    updateWho();
+  }
+  function announceLevel() {
+    const e = lvQueue.shift();
+    if (!e) return;
+    toast(NAME[e.k] + ' ' + e.lv + '. seviyeye çıktı! +' + e.reward + ' altın', 3800);
+    SND.levelUp();
+    vib([40, 60, 80]);
+    const btn = el.who[e.k];
+    btn.classList.remove('lvup');
+    void btn.offsetWidth;
+    btn.classList.add('lvup');
+    if (bugEls[e.k] && !S.bugs[e.k].asleep) {
+      sparkle(e.k, 12);
+      hearts(e.k, 4);
+      anim(e.k, 'hop');
+      say(e.k, pick(SOZ[e.k].seviye), { face: FACE.happy(e.k) });
+    }
+    updateStats();
+  }
+
   // ------------------------------------------------------------------ oda, ışık, menüler
   function renderRoom() {
     el.room.innerHTML = C.room(S.room, { close: S.ms.includes(75) });
@@ -491,13 +559,21 @@
       el.who[k].querySelector('.av').innerHTML = '<svg viewBox="-104 -432 208 196" aria-hidden="true">' + C.head(k, { wear: { bas: w.bas, goz: w.goz }, eyes: k === 'diva' ? { gx: 2 } : { gy: 0 }, mouth: 'idle' }) + '</svg>';
     }
   }
+  const whoCache = { diva: '', cirkin: '' };
   function updateWho() {
     for (const k of KINDS) {
       const b = S.bugs[k], btn = el.who[k];
       btn.setAttribute('aria-pressed', S.active === k ? 'true' : 'false');
-      const need = Math.min(b.tok, b.temiz, b.enerji, b.keyif) < 25;
-      btn.classList.toggle('need', need && !b.asleep);
+      const need = Math.min(b.tok, b.temiz, b.enerji, b.keyif) < 25 && !b.asleep;
+      btn.classList.toggle('need', need);
       btn.classList.toggle('sleeping', b.asleep);
+      const pct = Math.round(b.xp / needXp(b.lv) * 100);
+      const key = b.lv + '|' + pct + '|' + need + '|' + b.asleep;
+      if (whoCache[k] === key) continue;
+      whoCache[k] = key;
+      btn.querySelector('.lv').textContent = b.lv;
+      btn.querySelector('.xpb i').style.width = pct + '%';
+      btn.setAttribute('aria-label', NAME[k] + ', ' + b.lv + '. seviye' + (b.asleep ? ', uyuyor' : need ? ', bakım istiyor' : ''));
     }
   }
   function updateStats() {
@@ -530,9 +606,12 @@
     } else if (S.room === 'yatak') {
       h = '<div class="bed"><button type="button" class="big lampbtn" data-act="lamba">' + C.icon('lamba') + '<span>' + (b.asleep ? 'Işığı aç' : 'Işığı kapat') + '</span></button><p class="note">' + (b.asleep ? NAME[k] + ' uyuyor. Enerjisi doluyor.' : 'Uyurken enerjisi dolar.') + '</p></div>';
     } else if (S.room === 'oyun') {
+      const gcard = (id, pic, sub) => '<button type="button" class="gcard" data-game="' + id + '" aria-label="' + GAME_NAME[id] + ', ' + sub + ', en iyi puan ' + S.best[id] + '"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true">' + pic + '</svg></span><span class="gt"><b>' + GAME_NAME[id] + '</b><small>En iyi ' + S.best[id] + '</small></span></button>';
       h = '<div class="games">'
-        + '<button type="button" class="gcard" data-game="terlik"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32,32) rotate(-30)"><path d="M0,-26 C17,-26 16,0 12,12 C10,25 -10,25 -12,12 C-16,0 -17,-26 0,-26Z" fill="#e8434f" stroke="#a3202c" stroke-width="3"/><path d="M-15,-13 Q0,-26 15,-13 L15,-4 Q0,-15 -15,-4Z" fill="#a3202c"/></g></svg></span><span class="gt"><b>Terlik Yağmuru</b><small>Terlikten kaç · En iyi ' + S.best.terlik + '</small></span></button>'
-        + '<button type="button" class="gcard" data-game="cay"><span class="pic"><svg viewBox="0 0 64 64" aria-hidden="true">' + C.teaGlass(32, 58, 1.08) + '</svg></span><span class="gt"><b>Çay Doldur</b><small>Çizgiye kadar · En iyi ' + S.best.cay + '</small></span></button></div>';
+        + gcard('terlik', '<g transform="translate(32,32) rotate(-30)"><path d="M0,-26 C17,-26 16,0 12,12 C10,25 -10,25 -12,12 C-16,0 -17,-26 0,-26Z" fill="#e8434f" stroke="#a3202c" stroke-width="3"/><path d="M-15,-13 Q0,-26 15,-13 L15,-4 Q0,-15 -15,-4Z" fill="#a3202c"/></g>', 'terlikten kaç')
+        + gcard('cay', C.teaGlass(32, 58, 1.08), 'çizgiye kadar doldur')
+        + gcard('esle', '<g transform="rotate(-14 22 34)"><rect x="8" y="14" width="28" height="38" rx="6" fill="#ff5d9e" stroke="#3d2214" stroke-width="3"/>' + C.heart(22, 34, 7, '#fff', 'none') + '</g><g transform="rotate(12 42 32)"><rect x="28" y="12" width="28" height="38" rx="6" fill="#fff" stroke="#3d2214" stroke-width="3"/><g transform="translate(29,18) scale(.42)">' + C.foodIcon('cilek').replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</g></g>', 'aynı iki kartı bul')
+        + '</div>';
     } else if (S.room === 'dolap') {
       h = '<div class="scroller" id="items">' + ITEMS.map((id) => {
         const A = C.ACC[id], owned = S.owned.includes(id), on = b.wear[A.slot] === id;
@@ -606,7 +685,7 @@
     const k = S.active, b = S.bugs[k], F = FOODS.find((f) => f.id === id);
     if (!F) return 'no';
     if (b.asleep) { toast(NAME[k] + ' uyuyor.'); return 'no'; }
-    if (S.coins < F.price) { say(k, pick(SOZ[k].paraYok), { face: FACE.angry(k) }); SND.fail(); return 'no'; }
+    if (S.coins < F.price) { say(k, pick(SOZ[k].paraYok), { face: FACE.angry(k) }); SND.fail(); vib(30); return 'no'; }
     if (b.tok >= 96) { say(k, pick(SOZ[k].doydum), { face: k === 'diva' ? FACE.roll(k) : FACE.happy(k) }); return 'no'; }
     const likes = k === 'diva' ? !!F.diva : F.cirkin !== false;
     let secret = false;
@@ -614,6 +693,7 @@
       if (k === 'diva' && b.tok < 15 && Math.random() < 0.6) secret = true;
       else {
         SND.yuck();
+        vib(50);
         anim(k, 'shake');
         say(k, SOZ[k].yemez[id] || pick(SOZ[k].yemezGenel), { face: FACE.roll(k) });
         return 'refuse';
@@ -630,6 +710,7 @@
       SND.chomp();
       crumbs(k, F.junk ? '#c98a4b' : '#f2a3c0');
       say(k, secret ? pick(SOZ.diva.gizliYe) : SOZ[k].ye[id], { face, faceMs: 1400 });
+      gainXp(k, 3);
       updateStats();
       save();
     }, 260);
@@ -790,6 +871,7 @@
     b.temiz = clamp(b.temiz + 10 + foamN * 1.6);
     foamN = 0;
     showering = false;
+    gainXp(k, 5);
     updateStats();
     drawBug(k);
     sparkle(k, 9);
@@ -810,6 +892,7 @@
     sparkle(k, 8, '#ffd3e6');
     b.keyif = clamp(b.keyif + (k === 'diva' ? 8 : 4));
     b.temiz = clamp(b.temiz + 3);
+    gainXp(k, 1);
     say(k, pick(SOZ[k].parfum), { face: FACE.happy(k) });
     updateStats();
     save();
@@ -839,6 +922,7 @@
     if (!b.asleep) return;
     b.asleep = false;
     if (grumpy) b.keyif = clamp(b.keyif - 6);
+    if (natural) gainXp(k, 6);
     renderLights();
     if (S.room === 'bulusma') renderAll();
     else { drawBug(k); if (S.room === 'yatak' && S.active === k) renderTray(); }
@@ -856,16 +940,18 @@
     if (b.asleep) { toast(NAME[k] + ' uyuyor.'); return; }
     if (k === 'diva' && DIVA_NO.includes(id)) {
       SND.yuck();
+      vib(50);
       anim(k, 'shake');
       say(k, SOZ.diva.giymez[id], { face: FACE.roll(k) });
       return;
     }
     if (!S.owned.includes(id)) {
-      if (S.coins < A.price) { say(k, pick(SOZ[k].paraYok), { face: FACE.angry(k) }); SND.fail(); return; }
+      if (S.coins < A.price) { say(k, pick(SOZ[k].paraYok), { face: FACE.angry(k) }); SND.fail(); vib(30); return; }
       S.coins -= A.price;
       S.owned.push(id);
       SND.coin();
       toast(A.name + ' alındı.');
+      gainXp(k, 2);
     }
     if (b.wear[A.slot] === id) {
       b.wear[A.slot] = null;
@@ -884,25 +970,69 @@
     save();
   }
 
-  // ------------------------------------------------------------------ oyun odası
-  let modalOpen = false, game = null, gameId = null;
-  function openGame(id) {
-    const k = S.active, b = S.bugs[k];
-    if (b.asleep) return;
-    if (b.enerji < 15) { say(k, pick(SOZ[k].yorgunOyun), { face: FACE.angry(k) }); return; }
-    SND.click();
+  // ------------------------------------------------------------------ pencere: oyunlar, günlük hediye, menü
+  let modalOpen = false, modalKind = null, game = null, gameId = null;
+  function openSheet(kind, title, fit) {
     hideBubbles();
     modalOpen = true;
-    gameId = id;
+    modalKind = kind;
     el.modal.hidden = false;
-    el.mTitle.textContent = id === 'terlik' ? 'Terlik Yağmuru' : 'Çay Doldur';
+    el.app.inert = true; // arkadaki oyun odak ve dokunma almasın
+    el.sheet.classList.toggle('fit', !!fit);
+    el.mTitle.textContent = title;
     el.mBody.textContent = '';
-    game = GAMES[id]({ el: el.mBody, kind: k, wear: b.wear, snd: SND, terlikLines: SOZ.terlik[k], cayLines: SOZ.cayOyunu[k], done: (r) => gameDone(id, r) });
+  }
+  // klavye: Tab pencerenin içinde dolaşsın
+  function focusables() {
+    return [...el.sheet.querySelectorAll('button:not([disabled]), summary, [tabindex="0"]')].filter((x) => x.offsetParent !== null);
+  }
+  function trapTab(e) {
+    const f = focusables();
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (i < 0) { e.preventDefault(); f[0].focus(); }
+    else if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+  function closeModal() {
+    if (!modalOpen) return;
+    const kind = modalKind;
+    if (game) { game.stop(); game = null; }
+    SND.pourOff();
+    el.modal.hidden = true;
+    el.app.inert = false;
+    el.mBody.textContent = '';
+    el.sheet.classList.remove('fit');
+    modalOpen = false;
+    modalKind = null;
+    if (kind === 'daily') { finishDaily(); return; }
+    if (kind === 'menu') { el.menu.focus({ preventScroll: true }); return; }
+    renderTray();
+    const back = el.tray.querySelector('[data-game="' + gameId + '"]');
+    if (back) back.focus({ preventScroll: true });
+  }
+
+  // ------------------------------------------------------------------ oyun odası
+  function openGame(id) {
+    const k = S.active, b = S.bugs[k];
+    if (b.asleep || !GAMES[id]) return;
+    if (b.enerji < 15) { say(k, pick(SOZ[k].yorgunOyun), { face: FACE.angry(k) }); return; }
+    SND.click();
+    gameId = id;
+    openSheet('game', GAME_NAME[id]);
+    game = GAMES[id]({
+      el: el.mBody, kind: k, wear: b.wear, snd: SND, vib,
+      terlikLines: SOZ.terlik[k], cayLines: SOZ.cayOyunu[k], esleLines: SOZ.esle[k],
+      done: (r) => gameDone(id, r)
+    });
+    // odak pencereye geçsin: oyun alanı, doldur düğmesi ya da ilk kart
+    const first = el.mBody.querySelector('.tg, .hold, .mcard');
+    if (first) first.focus({ preventScroll: true });
   }
   function gameDone(id, r) {
     if (game) { game.stop(); game = null; }
     const k = S.active, b = S.bugs[k];
-    const good = id === 'terlik' ? r.score >= 30 : r.coins >= 30;
+    const good = id === 'terlik' ? r.score >= 30 : id === 'cay' ? r.coins >= 30 : r.coins >= 24;
     const best = r.score > (S.best[id] || 0);
     S.coins += r.coins;
     S.best[id] = Math.max(S.best[id] || 0, r.score);
@@ -910,6 +1040,7 @@
     b.tok = clamp(b.tok - 5);
     b.temiz = clamp(b.temiz - (id === 'terlik' ? 6 : 2));
     b.keyif = clamp(b.keyif + 14 + (good ? 6 : 0));
+    gainXp(k, good ? 12 : 8);
     el.mBody.innerHTML = '<div class="result"><svg class="rface" viewBox="-112 -440 224 200" aria-hidden="true">' + C.head(k, { wear: b.wear, eyes: good ? { mode: 'happy' } : (k === 'diva' ? { L: 0.16, gx: 2, gy: -10, brow: 'up' } : { L: 0.5, brow: 'sad' }), mouth: good ? 'smile' : (k === 'diva' ? 'pout' : 'sad') }) + '</svg>'
       + '<h3>' + (good ? 'Harika!' : 'Oyun bitti') + '</h3><p class="won">' + C.coin(28) + '<b>+' + r.coins + '</b> altın</p>'
       + '<p class="sc">Puan ' + r.score + (best ? ' · yeni rekor!' : ' · en iyi ' + S.best[id]) + '</p>'
@@ -923,15 +1054,148 @@
     updateWho();
     save();
   }
-  function closeModal() {
-    if (game) { game.stop(); game = null; }
-    SND.pourOff();
-    el.modal.hidden = true;
-    el.mBody.textContent = '';
-    modalOpen = false;
-    renderTray();
-    const back = el.tray.querySelector('[data-game="' + gameId + '"]');
-    if (back) back.focus({ preventScroll: true });
+
+  // ------------------------------------------------------------------ günlük hediye
+  let dailyDay = 0, afterDaily = null;
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  const dayNum = (str) => { const p = str.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); };
+  // bugün kaçıncı gün hediyesi alınır; 0: bugünkü alındı
+  function giftDue() {
+    const t = todayStr();
+    if (S.daily.last === t) return 0;
+    if (!S.daily.last) return 1;
+    const diff = dayNum(t) - dayNum(S.daily.last);
+    if (diff < 1) return 0; // saat geri alınmış: o gün gelene kadar hediye yok
+    return diff === 1 ? (S.daily.streak % 7) + 1 : 1;
+  }
+  function openDaily(day, after) {
+    stopDate();
+    stopTool();
+    if (S.room === 'bulusma' || S.room === 'banyo') renderTray();
+    dailyDay = day;
+    afterDaily = after || null;
+    openSheet('daily', 'Günlük hediye', true);
+    let h = '<div class="daily"><p class="dsub">' + (day === 1 ? 'Her gün gel, hediyen büyüsün. 7. gün en büyüğü!' : day + '. gün üst üste geldin! Hediyen büyüyor.') + '</p><ol class="days">';
+    GIFTS.forEach((g, i) => {
+      const n = i + 1, st = n < day ? 'got' : n === day ? 'today' : 'next';
+      h += '<li class="dday ' + st + (n === 7 ? ' d7' : '') + '"><span class="dn">' + (n === day ? 'Bugün' : n + '. gün') + '</span>'
+        + (n === 7 ? '<span class="gi">' + C.icon('hediye') + '</span>' : C.coin(n === day ? 30 : 24))
+        + '<b>' + g + '</b>' + (n < day ? '<span class="ok">' + C.icon('tik') + '</span>' : '') + '</li>';
+    });
+    h += '</ol><button type="button" class="big" id="dClaim">' + C.icon('hediye') + '<span>' + GIFTS[day - 1] + ' altını al</span></button></div>';
+    el.mBody.innerHTML = h;
+    $('#dClaim').addEventListener('click', closeModal);
+    $('#dClaim').focus({ preventScroll: true });
+    SND.love();
+  }
+  // pencere nasıl kapanırsa kapansın hediye verilir
+  function finishDaily() {
+    const day = dailyDay, after = afterDaily;
+    dailyDay = 0;
+    afterDaily = null;
+    if (day) {
+      const g = GIFTS[day - 1];
+      S.coins += g;
+      S.daily = { last: todayStr(), streak: day };
+      SND.coin();
+      vib([30, 50, 30]);
+      toast(day + '. gün hediyesi: +' + g + ' altın', 3000);
+      updateStats();
+      saveNow();
+      const k = S.room === 'bulusma' ? 'cirkin' : S.active;
+      if (bugEls[k] && !S.bugs[k].asleep) {
+        sparkle(k, 10);
+        say(k, pick(SOZ[k].hediye), { face: k === 'cirkin' && S.room === 'bulusma' ? FACE.love() : FACE.happy(k) });
+      }
+    }
+    if (after) after();
+  }
+
+  // ------------------------------------------------------------------ menü: ses, titreşim, yardım, sıfırlama
+  const canVib = !!navigator.vibrate && !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  const HELP = [
+    ['Mutfak', 'Yiyeceği basılı tutup ağzına sürükle ya da üstüne dokun. Diva her şeyi yemez.'],
+    ['Banyo', 'Sabunu seç, parmağınla köpürt, sonra duş aldır.'],
+    ['Yatak', 'Işığı kapat, uyusun. Uyurken enerjisi dolar.'],
+    ['Oyun', 'Üç mini oyunla altın kazan. Oynamak enerji harcar.'],
+    ['Dolap', 'Altınla aksesuar al ve tak.'],
+    ['Buluşma', 'Çirkin\'e yardım et. Diva\'nın ilgisi arttıkça sürprizler var.'],
+    ['Seviye', 'Baktıkça böcekler seviye atlar. Her seviyede altın kazanırsın.'],
+    ['Hediye', 'Her gün gel, hediyeni al. 7 gün üst üste gelirsen en büyüğü senin.'],
+    ['İpucu', 'Böceğe dokun, bir şey söylesin. Üstteki düğmelerle böcek değiştirirsin.']
+  ];
+  function openMenu() {
+    if (modalOpen) return;
+    SND.click();
+    openSheet('menu', 'Menü', true);
+    renderMenu(false);
+    const f = $('#swSound');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function switchRow(id, label, ic, on) {
+    return '<div class="mrow"><span class="mi">' + C.icon(ic) + '</span><span class="ml" id="' + id + 'L">' + label + '</span>'
+      + '<button type="button" class="sw" id="' + id + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-labelledby="' + id + 'L"><i></i></button></div>';
+  }
+  function renderMenu(confirm) {
+    const d = S.bugs.diva, c = S.bugs.cirkin;
+    el.mBody.innerHTML = '<div class="menu">'
+      + switchRow('swSound', 'Ses', 'ses', S.sound)
+      + (canVib ? switchRow('swVib', 'Titreşim', 'titresim', S.vib) : '')
+      + '<p class="mstat">' + C.icon('yildiz') + '<span>Diva ' + d.lv + '. seviye · Çirkin ' + c.lv + '. seviye · Diva\'nın ilgisi %' + Math.round(S.love) + '</span></p>'
+      + '<details class="help"><summary>' + C.icon('yardim') + '<span>Nasıl oynanır?</span></summary><ul>'
+      + HELP.map((x) => '<li><b>' + x[0] + ':</b> ' + x[1] + '</li>').join('') + '</ul></details>'
+      + '<div class="mreset">' + (confirm
+        ? '<p>Altınlar, seviyeler, aksesuarlar ve buluşma silinir. Emin misin?</p><div class="row"><button type="button" class="big danger" id="mResetYes">Evet, sıfırla</button><button type="button" class="big ghostbtn" id="mResetNo">Vazgeç</button></div>'
+        : '<button type="button" class="big ghostbtn" id="mReset">' + C.icon('sifirla') + '<span>Oyunu sıfırla</span></button>')
+      + '</div></div>';
+  }
+  function onMenuClick(e) {
+    if (modalKind !== 'menu') return;
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.id === 'swSound') {
+      setSound(!S.sound);
+      t.setAttribute('aria-checked', S.sound ? 'true' : 'false');
+      SND.init();
+      SND.click();
+    } else if (t.id === 'swVib') {
+      S.vib = !S.vib;
+      t.setAttribute('aria-checked', S.vib ? 'true' : 'false');
+      vib(40);
+      save();
+    } else if (t.id === 'mReset') {
+      renderMenu(true);
+      $('#mResetNo').focus({ preventScroll: true });
+    } else if (t.id === 'mResetNo') {
+      renderMenu(false);
+      $('#mReset').focus({ preventScroll: true });
+    } else if (t.id === 'mResetYes') resetGame();
+  }
+  function setSound(on) {
+    S.sound = !!on;
+    SND.on = S.sound;
+    if (!S.sound) SND.pourOff();
+    save();
+  }
+  // ayarlar ve günlük hediye sırası kalır, gerisi baştan
+  function resetGame() {
+    const keep = { sound: S.sound, vib: S.vib, daily: S.daily };
+    stopDate();
+    stopTool();
+    lvQueue = [];
+    for (const k of KINDS) { if (tf[k]) clearTimeout(tf[k].timer); tf[k] = null; whoCache[k] = ''; }
+    S = fresh();
+    Object.assign(S, keep);
+    saveNow();
+    closeModal();
+    renderAvatars();
+    renderAll();
+    toast('Oyun sıfırlandı. Baştan başlıyoruz!', 2600);
+    setTimeout(() => { if (!modalOpen && !S.bugs[S.active].asleep) say(S.active, pick(SOZ[S.active].merhaba)); }, 700);
+    if (!S.hints.includes(S.room)) { S.hints.push(S.room); setTimeout(() => { if (!modalOpen) toast(HINT[S.room], 4200); }, 3200); }
   }
 
   // ------------------------------------------------------------------ kenardan bakma
@@ -1044,6 +1308,8 @@
     else if (id === 'cicek') d.keyif = clamp(d.keyif + 8);
     else d.keyif = clamp(d.keyif - 3);
     c.keyif = clamp(c.keyif + 5);
+    gainXp('cirkin', 2);
+    gainXp('diva', 1);
     const before = S.love;
     S.love = clamp(S.love + delta);
     const reached = MILESTONES.filter((m) => before < m && S.love >= m && !S.ms.includes(m));
@@ -1080,6 +1346,7 @@
       else {
         hearts('cirkin', 8);
         SND.love();
+        vib([30, 40, 30]);
         if (m === 50) anim('cirkin', 'faint');
         await say('cirkin', text, { face: FACE.love() });
       }
@@ -1162,6 +1429,7 @@
       setTimeout(() => b.wrap.classList.remove('blink'), 140);
     }
     const quiet = !dateBusy && !peekBusy && !modalOpen && !drag && !scrub && !showering;
+    if (quiet && lvQueue.length && t > talkEnd + 300) announceLevel();
     if (quiet && t > nextIdle && t - lastTalk > 5000) { nextIdle = t + rand(11000, 17000); idleTalk(); }
     if (quiet && t > nextPeek && t - lastTalk > 3500 && S.room !== 'bulusma') { nextPeek = t + rand(45000, 75000); doPeek(); }
     saveAcc += dt;
@@ -1173,8 +1441,11 @@
   function bind() {
     for (const k of KINDS) el.who[k].addEventListener('click', () => setActive(k));
     el.nav.addEventListener('click', (e) => { const b = e.target.closest('[data-room]'); if (b) goRoom(b.dataset.room); });
-    el.sound.addEventListener('click', toggleSound);
+    el.menu.addEventListener('click', openMenu);
     el.mClose.addEventListener('click', closeModal);
+    el.mBody.addEventListener('click', onMenuClick);
+    // oyun dışındaki pencereler boşluğa dokununca kapanır
+    el.modal.addEventListener('click', (e) => { if (e.target === el.modal && modalKind !== 'game') closeModal(); });
     // farenin tekerleği yatay listeyi kaydırsın
     el.tray.addEventListener('wheel', (e) => {
       const sc = e.target.closest('.scroller');
@@ -1227,18 +1498,23 @@
     document.addEventListener('pointerdown', () => SND.init(), { capture: true });
     document.addEventListener('keydown', (e) => {
       SND.init();
-      if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
+      if (modalOpen) {
+        if (e.key === 'Escape') closeModal();
+        else if (e.key === 'Tab') trapTab(e);
+        return;
+      }
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       const n = '123456'.indexOf(e.key);
       if (n >= 0) goRoom(ROOMS[n].id);
-      else if (e.key === 'm' || e.key === 'M') toggleSound();
+      else if (e.key === 'm' || e.key === 'M') { setSound(!S.sound); toast(S.sound ? 'Ses açık' : 'Ses kapalı', 1500); }
     });
     const ro = new ResizeObserver(() => { position('diva'); position('cirkin'); });
     ro.observe(el.wrap);
     window.addEventListener('pagehide', saveNow);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { saveNow(); return; }
+      if (document.hidden) { saveNow(); SND.suspend(); return; }
       lastTick = now();
+      SND.resume();
       if (Date.now() - S.t > 60000 && !modalOpen) {
         const asleep = KINDS.map((k) => S.bugs[k].asleep).join();
         offline(S);
@@ -1247,28 +1523,28 @@
         updateStats();
         updateWho();
       }
+      // gece yarısını geçtiyse yeni günün hediyesi
+      if (!modalOpen) { const day = giftDue(); if (day) openDaily(day, null); }
     });
-  }
-  function toggleSound() {
-    S.sound = !S.sound;
-    SND.on = S.sound;
-    if (!S.sound) SND.pourOff();
-    el.sound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    el.sound.classList.toggle('muted', !S.sound);
-    save();
   }
 
   // ------------------------------------------------------------------ başlat
+  function intro(greet) {
+    const k = S.active;
+    if (greet) {
+      if (S.room === 'bulusma') idleTalk();
+      else if (!S.bugs[k].asleep) say(k, pick(SOZ[k].merhaba));
+    }
+    if (!S.hints.includes(S.room)) { S.hints.push(S.room); setTimeout(() => { if (!modalOpen) toast(HINT[S.room], 4200); }, greet ? 2600 : 3400); }
+  }
   function start(data) {
     let d = data && data.v === 1 ? data : null;
-    if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
+    if (!d) d = loadSaved();
     S = merge(d);
     offline(S);
     SND.on = S.sound;
     buildStatic();
     bind();
-    el.sound.setAttribute('aria-pressed', S.sound ? 'true' : 'false');
-    el.sound.classList.toggle('muted', !S.sound);
     renderAvatars();
     renderAll();
     lastTick = now();
@@ -1276,11 +1552,17 @@
     nextPeek = now() + rand(22000, 34000);
     setInterval(tick, 250);
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => S);
+    // Android uygulaması geri tuşunda bunu sorar: pencere açıksa kapatır, değilse kaydedip çıkar
+    window.androidGeri = function () {
+      if (modalOpen) { closeModal(); return 'handled'; }
+      saveNow();
+      return 'exit';
+    };
+    window.androidKaydet = function () { saveNow(); return 'ok'; };
     setTimeout(() => {
-      const k = S.active;
-      if (S.room === 'bulusma') idleTalk();
-      else if (!S.bugs[k].asleep) say(k, pick(SOZ[k].merhaba));
-      if (!S.hints.includes(S.room)) { S.hints.push(S.room); setTimeout(() => toast(HINT[S.room], 4200), 2600); }
+      const day = giftDue();
+      if (day && !modalOpen) openDaily(day, () => intro(false));
+      else intro(true);
     }, 600);
     saveNow();
   }

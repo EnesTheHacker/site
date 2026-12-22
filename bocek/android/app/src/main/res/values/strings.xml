@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Diva ile Çirkin</string>
+    <string name="webview_yok">Oyun açılamadı. Telefonunda Android System WebView yüklü değil ya da şu an güncelleniyor. Play Store\'dan \"Android System WebView\"i güncelleyip uygulamayı tekrar aç.</string>
+    <string name="cokus">Oyun beklenmedik şekilde kapandı. Uygulamayı tamamen kapatıp yeniden aç. Kaydın duruyor.</string>
+</resources>

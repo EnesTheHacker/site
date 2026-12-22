@@ -1,0 +1,103 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Oyunun web dosyalarını (bocek/ klasörü) uygulamanın içine kopyalar.
+// Böylece site ile uygulama hep aynı oyunu çalıştırır; uygulama internetsiz açılır.
+abstract class OyunVarliklari extends DefaultTask {
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getDosyalar()
+
+    @Input
+    abstract Property<String> getKok()
+
+    @OutputDirectory
+    abstract DirectoryProperty getHedef()
+
+    @Inject
+    abstract FileSystemOperations getFs()
+
+    @TaskAction
+    void kopyala() {
+        def kaynak = kok.get()
+        def www = hedef.get().dir('www').asFile
+        fs.sync { spec ->
+            spec.from(kaynak) { c -> c.include(OYUN_DOSYALARI) }
+            spec.into(www)
+        }
+    }
+
+    static final List<String> OYUN_DOSYALARI = ['index.html', 'style.css', '*.js', 'fonts/*.woff2', 'fonts/*.txt', 'img/icon.png']
+}
+
+def oyunKlasoru = rootProject.projectDir.parentFile
+def oyunVarliklari = tasks.register('oyunVarliklari', OyunVarliklari) {
+    kok = oyunKlasoru.absolutePath
+    dosyalar.from(fileTree(oyunKlasoru) { include OyunVarliklari.OYUN_DOSYALARI })
+}
+
+// İmza bilgileri keystore.properties dosyasından okunur. Bu dosya ve anahtar git'e girmez.
+def imzaDosyasi = rootProject.file('keystore.properties')
+def imza = new Properties()
+if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+
+android {
+    namespace = 'io.github.enesthehacker.divacirkin'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.enesthehacker.divacirkin'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (imzaDosyasi.exists()) {
+                storeFile = rootProject.file(imza['storeFile'])
+                storePassword = imza['storePassword']
+                keyAlias = imza['keyAlias']
+                keyPassword = imza['keyPassword']
+            }
+            // v2: Android 7+, v3: Android 9+ (ileride anahtar değiştirmeye izin verir)
+            enableV2Signing = true
+            enableV3Signing = true
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            if (imzaDosyasi.exists()) signingConfig = signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+    }
+
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(oyunVarliklari, { it.hedef })
+    }
+}
+
+dependencies {
+    // sadece testler için (uygulamaya girmez): Android'i bilgisayarda taklit eden Robolectric
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}

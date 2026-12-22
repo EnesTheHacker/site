@@ -644,6 +644,37 @@
         + meat(-21) + tomato(-10.5) + meat(0) + pepper(10) + meat(20.5)
         + '</g>';
     },
+    baklava: () => {
+      // iki dilim baklava: üstü fıstıklı, yanları kat kat yufka
+      const slice = (dx, dy, s) => {
+        const L = [10, 30], T = [31, 20], R = [52, 30], B = [31, 40], h = 9;
+        const P = (p, y) => f(p[0]) + ',' + f(p[1] + (y || 0));
+        let g = '<g transform="translate(' + dx + ',' + dy + ') scale(' + s + ')">'
+          + '<path d="M' + P(L) + ' L' + P(B) + ' L' + P(B, h) + ' L' + P(L, h) + 'Z" fill="#e7a647" stroke="#9c5f17" stroke-width="1.6" stroke-linejoin="round"/>'
+          + '<path d="M' + P(B) + ' L' + P(R) + ' L' + P(R, h) + ' L' + P(B, h) + 'Z" fill="#d48d2f" stroke="#9c5f17" stroke-width="1.6" stroke-linejoin="round"/>';
+        for (let i = 1; i < 4; i++) {
+          const o = i * h / 4;
+          g += '<path d="M' + P(L, o) + ' L' + P(B, o) + ' L' + P(R, o) + '" stroke="#fbe2a8" stroke-width="1.1" fill="none" opacity=".9"/>';
+        }
+        g += '<path d="M' + P(L) + ' L' + P(T) + ' L' + P(R) + ' L' + P(B) + 'Z" fill="#f2b955" stroke="#9c5f17" stroke-width="1.6" stroke-linejoin="round"/>'
+          + '<path d="M16,30 L31,23 M20,32 L35,25" stroke="#fff3c4" stroke-width="1.6" opacity=".75" stroke-linecap="round"/>'
+          + '<g fill="#6fb33c" stroke="#3f7d1d" stroke-width=".6"><ellipse cx="31" cy="30" rx="6.5" ry="3.4"/></g>'
+          + '<g fill="#a6dc6a"><circle cx="28.6" cy="29.4" r="1.3"/><circle cx="32.4" cy="28.8" r="1.1"/><circle cx="33.6" cy="31" r="1.2"/><circle cx="30" cy="31.4" r=".9"/></g>'
+          + '</g>';
+        return g;
+      };
+      return '<ellipse cx="32" cy="51" rx="28" ry="8.5" fill="#fffaf2" stroke="#b9a48f" stroke-width="2"/>'
+        + '<ellipse cx="32" cy="50.2" rx="20" ry="5" fill="none" stroke="#e8dccb" stroke-width="1.6"/>'
+        + slice(-4, -2, 0.86) + slice(15, 9, 0.86);
+    },
+    ayran: () => '<ellipse cx="32" cy="58" rx="17" ry="4" fill="#000" opacity=".1"/>'
+      + '<path d="M17,12 L47,12 L43.5,57 C43.3,58.6 42,59.5 40.4,59.5 L23.6,59.5 C22,59.5 20.7,58.6 20.5,57Z" fill="#eef8fb" stroke="#7fa9b8" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M18.4,21 L45.6,21 L43,56.6 C42.9,57.6 42.1,58.2 41.1,58.2 L22.9,58.2 C21.9,58.2 21.1,57.6 21,56.6Z" fill="#fbf8ee"/>'
+      + '<path d="M38,22 L42.6,22 L40.4,56.8 L36.6,56.8Z" fill="#e9e4d4" opacity=".8"/>'
+      + '<g fill="#fff" stroke="#c9c4b4" stroke-width="1.4"><circle cx="21" cy="19" r="4"/><circle cx="27" cy="16.6" r="4.6"/><circle cx="33.6" cy="17.8" r="4.4"/><circle cx="40" cy="16" r="4.2"/><circle cx="44" cy="20" r="3.2"/></g>'
+      + '<path d="M19,22 C26,24.4 38,24.4 45.4,22" stroke="#fff" stroke-width="3" fill="none"/>'
+      + '<g fill="#fff" stroke="#d8d3c4" stroke-width=".8"><circle cx="25" cy="13.4" r="1.6"/><circle cx="36.6" cy="12.4" r="1.4"/></g>'
+      + '<path d="M22.4,26 L25,53" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>',
     cilek: () => '<path d="M32,58 C14,48 10,30 16,22 C22,16 42,16 48,22 C54,30 50,48 32,58Z" fill="#ff4058" stroke="#b81d33" stroke-width="2"/><path d="M18,20 L24,12 L28,18 L32,8 L36,18 L40,12 L46,20 C38,24 26,24 18,20Z" fill="#4fb04a" stroke="#2c7a2a" stroke-width="1.8" stroke-linejoin="round"/><g fill="#ffe08a"><ellipse cx="24" cy="30" rx="1.3" ry="2"/><ellipse cx="34" cy="28" rx="1.3" ry="2"/><ellipse cx="42" cy="32" rx="1.3" ry="2"/><ellipse cx="28" cy="40" rx="1.3" ry="2"/><ellipse cx="38" cy="42" rx="1.3" ry="2"/><ellipse cx="32" cy="50" rx="1.3" ry="2"/><ellipse cx="22" cy="38" rx="1.3" ry="2"/></g><path d="M21,28 C22,34 24,38 26,40" stroke="#fff" stroke-width="2.4" opacity=".5" fill="none"/>',
     smoothie: () => '<path d="M38,4 L32,24" stroke="#ff5d9e" stroke-width="4"/><path d="M16,22 L48,22 L44,58 L20,58Z" fill="#7ed957" stroke="#3a8a2a" stroke-width="2" stroke-linejoin="round"/><path d="M14,18 C14,12 50,12 50,18 L50,22 L14,22Z" fill="#e8fbff" stroke="#8fb9c4" stroke-width="2"/><path d="M20,30 L23,54" stroke="#fff" stroke-width="3" opacity=".45"/><circle cx="34" cy="36" r="2" fill="#b6f09a"/><circle cx="28" cy="46" r="1.6" fill="#b6f09a"/><circle cx="38" cy="50" r="1.8" fill="#b6f09a"/>',
     latte: () => '<ellipse cx="30" cy="54" rx="24" ry="6" fill="#fff" stroke="#c9b9a6" stroke-width="2"/><path d="M12,28 L48,28 C48,44 42,54 30,54 C18,54 12,44 12,28Z" fill="#fff" stroke="#c9b9a6" stroke-width="2"/><path d="M48,32 C58,32 58,44 46,44" stroke="#c9b9a6" stroke-width="3.5" fill="none"/><ellipse cx="30" cy="28" rx="18" ry="5" fill="#a86a3c"/>' + heart(30, 28.5, 3.6, '#fff3e2') + '<path d="M26,16 q-3,-4 0,-8 M33,18 q-3,-4 0,-8" stroke="#c9b9a6" stroke-width="2" fill="none"/>',
@@ -674,7 +705,14 @@
     sabun: '<rect x="4" y="9" width="16" height="10" rx="4"/><circle cx="8" cy="5" r="1.6"/><circle cx="13" cy="4" r="1.2"/><circle cx="17" cy="6" r="1.4"/>',
     dus: '<path d="M5 4h6a4 4 0 0 1 4 4M11 8h8l-1.5 3h-5zM12.5 14l-1 3M15.5 14l-.5 3M18.5 14l.5 3M14 19.5l-.4 1.5M17 19.5l.4 1.5"/>',
     parfum: '<rect x="6" y="10" width="12" height="11" rx="3"/><path d="M10 10V7h4v3M12 7V4h3M18 4.5h2M18 2.5l1.5-1M18 6.5l1.5 1"/>',
-    geri: '<path d="M15 5l-7 7 7 7"/>'
+    geri: '<path d="M15 5l-7 7 7 7"/>',
+    menu: '<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
+    hediye: '<rect x="3.5" y="10" width="17" height="10.5" rx="2"/><path d="M2.5 7.5h19v2.5h-19zM12 7.5v13M12 7.5c-1.6-3.6-6.2-4.6-6.2-2 0 2 3.4 2 6.2 2zM12 7.5c1.6-3.6 6.2-4.6 6.2-2 0 2-3.4 2-6.2 2z"/>',
+    titresim: '<rect x="8" y="3.5" width="8" height="17" rx="2"/><path d="M11 17.5h2M4.5 8.5v7M19.5 8.5v7M2 10.5v3M22 10.5v3"/>',
+    yardim: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.8 2.5c-.7.3-1.2 1-1.2 1.8v.5M12 17.2h.01"/>',
+    sifirla: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.2v4.6h4.6"/>',
+    tik: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    yildiz: '<path class="fill" d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.6l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>'
   };
   const icon = (n, cls) => '<svg viewBox="0 0 24 24" class="ico' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
   const coin = (size) => '<svg viewBox="0 0 24 24" class="coin" width="' + (size || 20) + '" height="' + (size || 20) + '" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffc93c" stroke="#b97d06" stroke-width="2"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#e0a31a" stroke-width="1.6"/><path d="M8.5 9.5a4.5 4.5 0 0 1 3-2.3" stroke="#fff6c9" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';

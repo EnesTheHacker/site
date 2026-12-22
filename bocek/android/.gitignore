@@ -1,0 +1,13 @@
+# derleme çıktıları
+.gradle/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+.kotlin/
+# imza anahtarı ve şifreleri: ASLA paylaşma, git'e koyma
+keystore.properties
+*.jks
+*.keystore

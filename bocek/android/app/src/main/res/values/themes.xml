@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ortak tema. Açılırken beyaz ekran yanıp sönmesin diye arka plan oyunun kâğıt rengi. -->
+    <style name="Tema.Taban" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/kagit</item>
+        <item name="android:colorPrimary">@color/pembe</item>
+        <item name="android:colorPrimaryDark">@color/kagit</item>
+        <item name="android:colorAccent">@color/murekkep</item>
+        <!-- üst çubuk oyunun üstüyle, alt çubuk oyunun koyu oda menüsüyle aynı renk -->
+        <item name="android:statusBarColor">@color/kagit</item>
+        <item name="android:navigationBarColor">@color/murekkep</item>
+        <!-- açık renkli üst çubukta saat ve pil koyu görünsün -->
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Tema" parent="Tema.Taban" />
+</resources>

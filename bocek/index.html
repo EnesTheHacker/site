@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Diva ile Çirkin</title>
-<meta name="claude:search" content="Diva ile Çirkin: iki hamamböceğine bakma oyunu. Diva'yı ve Çirkin'i besle, yıka, uyut, giydir; Terlik Yağmuru ve Çay Doldur oyunlarıyla altın kazan; buluşmada Çirkin, Diva'nın gönlünü çalmaya çalışsın.">
+<meta name="claude:search" content="Diva ile Çirkin: iki hamamböceğine bakma oyunu. Diva'yı ve Çirkin'i besle, yıka, uyut, giydir; Terlik Yağmuru, Çay Doldur ve Eşini Bul oyunlarıyla altın kazan, seviye atla; buluşmada Çirkin, Diva'nın gönlünü çalmaya çalışsın.">
 <meta name="description" content="İki hamamböceğine bak: Diva her şeyi beğenmez, Çirkin herkesin kendisinden hoşlandığını sanır. Besle, yıka, uyut, giydir, mini oyunlarla altın kazan ve buluşmada Çirkin'e yardım et.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ff5d9e">
@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preload" href="fonts/grandstander-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <aside class="side">
@@ -31,12 +31,12 @@
 <div id="app" data-who="diva">
   <header class="hud">
     <div class="who" role="group" aria-label="Böcek seç">
-      <button type="button" id="whoDiva" class="whob" aria-pressed="true" title="Diva"><span class="av"></span><span class="wn">Diva</span><i class="dot" aria-hidden="true"></i></button>
-      <button type="button" id="whoCirkin" class="whob" aria-pressed="false" title="Çirkin"><span class="av"></span><span class="wn">Çirkin</span><i class="dot" aria-hidden="true"></i></button>
+      <button type="button" id="whoDiva" class="whob" aria-pressed="true" title="Diva"><span class="av"></span><b class="lv" aria-hidden="true">1</b><span class="wt" aria-hidden="true"><span class="wn">Diva</span><span class="xpb"><i></i></span></span><i class="dot" aria-hidden="true"></i></button>
+      <button type="button" id="whoCirkin" class="whob" aria-pressed="false" title="Çirkin"><span class="av"></span><b class="lv" aria-hidden="true">1</b><span class="wt" aria-hidden="true"><span class="wn">Çirkin</span><span class="xpb"><i></i></span></span><i class="dot" aria-hidden="true"></i></button>
     </div>
     <div class="right">
       <div class="coins" title="Altın"><span id="coinIcon"></span><b id="coins">0</b></div>
-      <button type="button" id="btnSound" class="iconbtn" aria-pressed="true" aria-label="Ses" title="Ses (M)"></button>
+      <button type="button" id="btnMenu" class="iconbtn" aria-label="Menü" title="Menü"></button>
     </div>
   </header>
 
@@ -72,10 +72,12 @@
 <svg id="gdefs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"></svg>
 
 <noscript><p class="nojs">Bu oyun JavaScript ile çalışıyor. Tarayıcında JavaScript'i açıp sayfayı yenile.</p></noscript>
+<p class="nojs eski" hidden>Tarayıcın bu oyun için çok eski. Chrome'u (telefonda Android System WebView'i de) güncelleyip tekrar aç.</p>
+<script src="eski.js?v=3"></script>
 
-<script src="cizim.js?v=2"></script>
-<script src="sozler.js?v=2"></script>
-<script src="oyunlar.js?v=2"></script>
-<script src="oyun.js?v=2"></script>
+<script src="cizim.js?v=3"></script>
+<script src="sozler.js?v=3"></script>
+<script src="oyunlar.js?v=3"></script>
+<script src="oyun.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Tema" parent="Tema.Taban">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <!-- açılış ekranı: simgenin pembe zemini -->
+        <item name="android:windowSplashScreenBackground">@color/pembe</item>
+    </style>
+</resources>

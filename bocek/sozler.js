@@ -60,6 +60,7 @@ window.SOZ = {
       cay: 'Ohh, ince belli bardakta demli çay. Buna layığım.',
       makaron: 'Pembe makaron! Tam benim rengim.',
       kebap: 'Ben divayım ama kebaba hayır demem. Acısız olsun, rujum bozulmasın.',
+      baklava: 'Baklava! Divalar tatlıya hayır demez. Sadece bir dilim... Peki, iki.',
       cilek: 'Çilek. Kalorisi düşük, divalığı yüksek.',
       smoothie: 'Detoks smoothie! Cildim ışıl ışıl olacak.',
       latte: 'Yulaf sütlü latte. Divaların resmî içeceği.'
@@ -71,7 +72,8 @@ window.SOZ = {
       pizza: 'Çöpten mi çıktı bu? Iyy! Divalar bunu yemez!',
       lahmacun: 'Soğanlı mı? Nefesim kokar. Divalar bunu yemez!',
       kokorec: 'Kokoreç mi? Midem bulandı. Ben divayım!',
-      muz: 'Muz kabuğu mu? Ben maymun muyum? Divayım ben!'
+      muz: 'Muz kabuğu mu? Ben maymun muyum? Divayım ben!',
+      ayran: 'Ayran mı? Köpüğü bıyık yapıyor! Divaların bıyığı olmaz.'
     },
     yemezGenel: [
       'Divalar bunu yemez!',
@@ -132,11 +134,26 @@ window.SOZ = {
     ],
     oyunIyi: [
       'Gördün mü? Divalar kazanır.',
-      'Doğal yetenek. Hem güzel hem başarılı.'
+      'Doğal yetenek. Hem güzel hem başarılı.',
+      'Kazandım. Alkışlarınızı alayım.'
     ],
     oyunKotu: [
       'Bu oyun hileli. Divalar kaybetmez, mola verir.',
-      'Tırnaklarım yeni, o yüzden. Yoksa kazanırdım.'
+      'Tırnaklarım yeni, o yüzden. Yoksa kazanırdım.',
+      'Telefonum titredi, dikkatim dağıldı.'
+    ],
+    // seviye atlayınca
+    seviye: [
+      'Seviye atladım. Doğal olarak.',
+      'Bir seviye daha! Hayranlarım bunu duymalı.',
+      'Yükseldim. Divalar hep yükselir.',
+      'Yeni seviye, yeni ben. Aslında hep aynı mükemmel ben.'
+    ],
+    // günlük hediyeyi alınca
+    hediye: [
+      'Hediye mi? Divalar hediyeye bayılır.',
+      'Teşekkürler tatlım. Yarın da bekliyorum.',
+      'Altınlarımı say, eksik olmasın.'
     ],
     paraYok: [
       'Altın yok mu? Divalar fakir olmaz, sadece geçici olarak nakitsiz olur.',
@@ -226,6 +243,8 @@ window.SOZ = {
       cay: 'Çay! Yanında bir simit olsa tam olurdu.',
       makaron: 'Renkli köfte mi bu? Tek lokmada bitti.',
       kebap: 'Kebap! Bol soğanlı. Nefesimi Diva\'ya üflerim, aşktan bayılır.',
+      baklava: 'Baklava! Kırk kat yufka, kırk kat aşk. Hepsi Diva\'ya.',
+      ayran: 'Ayran! Köpüğü bıyık yaptı. Diva görse bayılır.',
       cilek: 'Çilek! Diva\'nın ruju gibi. Hihi.',
       latte: 'Köpüklü çay mı bu? Bıyığım oldu.'
     },
@@ -279,11 +298,24 @@ window.SOZ = {
     ],
     oyunIyi: [
       'Gördün mü? Diva da izliyordu, kesin.',
-      'Terlikler bana dokunamaz. Sadece Diva dokunabilir.'
+      'Terlikler bana dokunamaz. Sadece Diva dokunabilir.',
+      'Şampiyon benim! Diva\'ya söyleyin.'
     ],
     oyunKotu: [
       'Terlik bana âşık, peşimi bırakmıyor.',
-      'Kaybetmedim, terliğe şans verdim.'
+      'Kaybetmedim, terliğe şans verdim.',
+      'Aklım Diva\'daydı, oyuna bakamadım.'
+    ],
+    seviye: [
+      'Seviye atladım! Diva bunu duyunca kesin bayılır.',
+      'Bir üst seviye! Artık Diva\'ya daha yakınım.',
+      'Güçlendim! Kaslarım yok ama olsun.',
+      'Yeni seviye! Diva\'nın gözünde de yükseldim, kesin.'
+    ],
+    hediye: [
+      'Hediye! Kesin Diva gönderdi!',
+      'Bu altınla Diva\'ya çiçek alırım!',
+      'Hediye mi? Benim doğum günüm değil ama kabul.'
     ],
     paraYok: [
       'Cebimde sadece toz var.',
@@ -392,6 +424,21 @@ window.SOZ = {
       iyi: ['İçilir! Ben her şeyi içerim zaten.'],
       kotu: ['Az olmuş ama samimi.'],
       tasti: ['Taşırdım ama Diva görmedi, değil mi?', 'Tabaktan da içerim, sorun yok.']
+    }
+  },
+  // Eşini Bul oyununda
+  esle: {
+    diva: {
+      basla: ['Aynı iki kartı bul. Kolay, tıpkı benim gibi.', 'Eşleri bul. Ben zaten eşsizim.'],
+      eslesti: ['Tabii ki buldum.', 'Göz zevkim kusursuz.', 'Bu da tamam. Sıradaki.'],
+      yanlis: ['Kartlar karıştı, ben değil.', 'Hmm, o değildi.', 'Dikkatimi telefonum dağıttı.'],
+      bitti: ['Hepsini buldum. Beklenen oldu.', 'Bitti. Divalar hiçbir şeyi unutmaz.']
+    },
+    cirkin: {
+      basla: ['Eşini bul! Benim eşim belli: Diva.', 'Her kartın bir eşi var. Benimki Diva.'],
+      eslesti: ['Eşini buldu! Ben de Diva\'yı bulacağım.', 'Bir çift daha! Biz de çift olacağız.', 'Buldum! Hafızam fil gibi.'],
+      yanlis: ['Eşi değilmiş. Diva\'nın eşi de ben değilmişim... Şaka şaka, benim.', 'Iskaladım.', 'Bu kart beni sevmiyor. Diva seviyor ama.'],
+      bitti: ['Hepsi eşini buldu! Sıra bende.', 'Bitti! Bu hafızayla Diva\'nın doğum gününü hiç unutmam.']
     }
   },
   // Terlik Yağmuru'nda terlik ya da ilaç çarpınca
