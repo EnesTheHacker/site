@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import io.github.enesthehacker.tunel.e2e.Phone.answer
 import io.github.enesthehacker.tunel.e2e.Phone.api
 import io.github.enesthehacker.tunel.e2e.Phone.appLog
 import io.github.enesthehacker.tunel.e2e.Phone.device
@@ -29,7 +30,6 @@ import io.github.enesthehacker.tunel.e2e.Phone.vpnIsUp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -84,7 +84,12 @@ class TunnelTest {
         assertStayedConnected()
     }
 
-    private fun assertStayedConnected() = assertFalse("boşuna koptu:\n${appLog()}", "koptu" in appLog())
+    private fun assertStayedConnected() {
+        // Android 7.0 emülatöründe Wi-Fi dakikalar sonra, denemenin ortasında gelebiliyor:
+        // ağ gerçekten değişince yeniden bağlanmak doğrudur.
+        val broken = appLog().lines().filter { "koptu" in it && !(api == 24 && it.endsWith("koptu: internet değişti")) }
+        assertTrue("boşuna koptu:\n${appLog()}", broken.isEmpty())
+    }
 
     /** Android'in elindeki bildirimimizin başlığı (perdede çizilmesinden bağımsız); yoksa null. */
     private fun notificationTitle(): String? =
@@ -107,21 +112,13 @@ class TunnelTest {
         see("Bağlı değil")
         screenshot("1-ilk-acilis")
         tap("Bağlan")
-        val cancel = find(By.res("android:id/button2"))
-        assertNotNull("VPN izni penceresi çıkmadı", cancel)
-        screenshot("2-vpn-izni")
-        cancel!!.click()
+        answer("VPN izni penceresi", "android:id/button2", "2-vpn-izni")
         see("VPN izni gerekiyor")
         screenshot("3-izin-verilmedi")
 
         tap("Tekrar dene")
-        find(By.res("android:id/button1"))!!.click()
-        if (api >= 33) {
-            val allow = find(By.res("com.android.permissioncontroller:id/permission_allow_button"))
-            assertNotNull("bildirim izni penceresi çıkmadı", allow)
-            screenshot("4-bildirim-izni")
-            allow!!.click()
-        }
+        answer("VPN izni penceresi", "android:id/button1")
+        if (api >= 33) answer("bildirim izni penceresi", "com.android.permissioncontroller:id/permission_allow_button", "4-bildirim-izni")
         see("Bağlı")
         screenshot("5-bagli")
         eventuallyTunnelled(5)
@@ -363,29 +360,6 @@ class TunnelTest {
         shell("appops set ${Phone.context.packageName} ACTIVATE_VPN ignore")
         tap("Tekrar dene")
         see("Bağlı")
-    }
-
-    /** Ekran kapalı ve telefon derin uykudayken bağlantı ayakta kalmalı, işlemciyi yormamalı. */
-    @Test
-    fun s_deepSleep() {
-        connect()
-        val pid = pid()
-        fun cpuTicks() = shell("cat /proc/$pid/stat").substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() }
-        device.sleep()
-        shell("dumpsys battery unplug")
-        shell("dumpsys deviceidle force-idle")
-        val before = cpuTicks()
-        Thread.sleep(20_000)
-        val used = (cpuTicks() - before) * 10 // ms
-        Log.i(TAG, "uykuda 20 sn'de işlemci: $used ms")
-        shell("dumpsys deviceidle unforce")
-        shell("dumpsys battery reset")
-        device.wakeUp()
-        shell("wm dismiss-keyguard")
-        eventuallyTunnelled(30)
-        see("Bağlı")
-        assertEquals("süreç yeniden başlamış", pid, pid())
-        assertTrue("uykuda çok çalışıyor: $used ms", used < 1_000)
     }
 
     @Test

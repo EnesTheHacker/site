@@ -160,6 +160,19 @@ object Phone {
         see(text, seconds).click()
     }
 
+    /**
+     * Android'in izin penceresindeki düğmeye basar. Pencere daha açılırken gelen dokunuşu Android
+     * yutabiliyor: kapanmadıysa, kullanıcının yapacağı gibi yeniden basılır.
+     */
+    fun answer(dialog: String, button: String, picture: String? = null) {
+        need(dialog, By.res(button))
+        picture?.let(::screenshot)
+        eventually("kapanması: $dialog", 30) {
+            runCatching { find(By.res(button), 1)?.click() } // tam o anda kapanmış olabilir
+            device.wait(Until.gone(By.res(button)), 3_000) == true
+        }
+    }
+
     fun onScreen(): String = device.findObjects(By.textContains("")).mapNotNull { runCatching { it.text }.getOrNull() }
         .filter { it.isNotBlank() }.distinct().joinToString(" / ") { it.take(80) }
 

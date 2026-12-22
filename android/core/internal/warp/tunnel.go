@@ -509,9 +509,13 @@ func (t *Tunnel) watch(ctx context.Context, c *candidate) error {
 				c.unproven.Store(0)
 			}
 			// Kanıt ancak telefon bir şey yollarken aranır: tek bir bildirim için radyo
-			// ikinci kez uyandırılmasın.
-			using := c.sent.Load() != sent
+			// ikinci kez uyandırılmasın. Verilemeden bekleyen paket de sayılır: ağ ölünce
+			// sıra dolar ve yenisi hiç yollanamaz.
+			using := c.sent.Load() != sent || c.waiting()
 			sent = c.sent.Load()
+			if c.waiting() {
+				c.mark()
+			}
 			suspicious = c.silentFor() > t.cfg.SilentAfter || slept > 5*time.Second ||
 				using && c.unprovenFor() > t.cfg.ProveAfter
 		}

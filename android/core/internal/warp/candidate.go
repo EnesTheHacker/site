@@ -36,8 +36,8 @@ type candidate struct {
 	// Ulaştığı bilinmeyen ilk paketin gönderildiği an; hepsi ulaştıysa 0. Karşıdan paket
 	// gelmesi bunu sıfırlamaz: operatör yalnızca bizden gideni kesiyor olabilir.
 	unproven atomic.Int64
-	// Telefondan giden ve telefona gelen paketlerin sayısı.
-	sent, received atomic.Uint64
+	// Telefondan alınan, bağlantıya verilebilen ve telefona gelen paketlerin sayısı.
+	sent, passed, received atomic.Uint64
 }
 
 func newCandidate(p Path) *candidate {
@@ -87,14 +87,24 @@ func (c *candidate) deliver(pkt []byte) {
 // send, telefondan gelen paketi yollar (buf[off:]).
 func (c *candidate) send(buf []byte, off int) error {
 	c.sent.Add(1)
+	c.mark()
+	err := c.link.Send(buf, off)
+	c.passed.Add(1)
+	return err
+}
+
+// mark, yolda bir paketimiz olduğunu yazar.
+func (c *candidate) mark() {
 	if c.unanswered.Load() == 0 {
 		c.unanswered.Store(clock())
 	}
 	if c.unproven.Load() == 0 {
 		c.unproven.Store(clock())
 	}
-	return c.link.Send(buf, off)
 }
+
+// waiting, elimizdeki paketi bağlantıya henüz veremediğimizi söyler: sıra dolu.
+func (c *candidate) waiting() bool { return c.passed.Load() != c.sent.Load() }
 
 func (c *candidate) sendProbe() {
 	q, err := dnsQuestion(uint16(rand.Uint32()), "cloudflare.com")

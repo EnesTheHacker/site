@@ -74,7 +74,7 @@ echo "::endgroup::"
 
 failed=0
 instrument() { # sınıf
-  "$adb" shell am instrument -w -r -e class "$e2e.$1" $e2e/androidx.test.runner.AndroidJUnitRunner |
+  timeout 1500 "$adb" shell am instrument -w -r -e class "$e2e.$1" $e2e/androidx.test.runner.AndroidJUnitRunner |
     tee "$out/$1.txt" | python3 -I "$here/instrument-report.py" || failed=1
 }
 instrument TunnelTest
@@ -88,8 +88,10 @@ sleep 5
 boot
 "$adb" logcat -v time >> "$out/logcat.txt" 2>&1 &
 instrument AfterBootTest
-
-"$adb" pull "/sdcard/Android/data/$e2e/files/ekran" "$out/" > /dev/null || true
+pull() { timeout 60 "$adb" pull "/sdcard/Android/data/$e2e/files/ekran" "$out/" > /dev/null || true; }
+pull
+instrument DeepSleepTest # bundan sonra Android 7.0'da adb cevap vermeyebilir
+[ $failed = 0 ] || pull
 # Görüntüler günlüğe de yazılır: çıktı dosyaları indirilemeyen yerden de bakılabilsin.
 echo "::group::Ekran görüntüleri (base64)"
 for f in "$out"/ekran/*.jpg; do base64 -w 2000 "$f" | sed "s/^/EKRAN $(basename "$f") /"; done

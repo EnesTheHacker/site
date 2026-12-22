@@ -344,6 +344,25 @@ func (f *fake) udpPaths(t *testing.T, s *Store) map[string]func() (*operator, Pa
 	}
 }
 
+// broadcast, stop çağrılana kadar internetten telefona saniyede on paket yollar.
+func (f *fake) broadcast() (stop func()) {
+	ctx, stop := context.WithCancel(f.t.Context())
+	go func() {
+		for ctx.Err() == nil {
+			f.stray()
+			time.Sleep(100 * time.Millisecond)
+		}
+	}()
+	return stop
+}
+
+// stray, telefona kendiliğinden tek bir paket yollar.
+func (f *fake) stray() {
+	from := netip.AddrPortFrom(fakecf.WebAddr.Addr(), 9000)
+	to := netip.AddrPortFrom(fakecf.PhoneAddr, 9000)
+	f.ToPhone(udpPacket(from, to, []byte("canlı yayın")))
+}
+
 // Operatör yalnızca telefondan gideni kesiyor; internetten gelen paketler ulaşmayı
 // sürdürüyor. Bağlantı sağlam görünür ama hiçbir site açılmaz.
 func TestOneWayDeathIsNoticed(t *testing.T) {
@@ -358,16 +377,8 @@ func TestOneWayDeathIsNoticed(t *testing.T) {
 			r.expect("bağlanıyor", "bağlı")
 			r.resolve()
 
-			ctx, stop := context.WithCancel(t.Context())
+			stop := f.broadcast()
 			defer stop()
-			go func() {
-				from := netip.AddrPortFrom(fakecf.WebAddr.Addr(), 9000)
-				to := netip.AddrPortFrom(fakecf.PhoneAddr, 9000)
-				for ctx.Err() == nil {
-					f.ToPhone(udpPacket(from, to, []byte("canlı yayın")))
-					time.Sleep(100 * time.Millisecond)
-				}
-			}()
 			r.quiet(3 * time.Second) // iki yön de sağlamken bağlantıya dokunulmaz
 
 			op.cut.Store(true)
@@ -380,6 +391,60 @@ func TestOneWayDeathIsNoticed(t *testing.T) {
 				t.Logf("%v sonra anlaşıldı", d)
 			}
 			stop()
+			r.browse()
+		})
+	}
+}
+
+// Aynı şey tam büyük bir yükleme sürerken olursa sıra dolar: motor elindeki paketi
+// veremeden bekler, yenisini hiç yollayamaz. Kopma yine de anlaşılmalı.
+func TestDeathDuringUpload(t *testing.T) {
+	for _, name := range []string{"QUIC", "WireGuard"} {
+		t.Run(name, func(t *testing.T) {
+			f := newFake(t)
+			s := f.store(t.TempDir())
+			op, path := f.udpPaths(t, s)[name]()
+			r := newRig(t, s, []Path{path, f.httpsPath(s)}, func(c *Config) {
+				c.ProveAfter, c.Patience = time.Second, 5*time.Second
+			}).start()
+			r.expect("bağlanıyor", "bağlı")
+			defer f.broadcast()()
+
+			op.rate.Store(1_000_000)
+			go r.phone.client().Post("http://"+fakecf.WebAddr.String()+"/yukle", "application/octet-stream", bytes.NewReader(fakecf.File))
+			r.quiet(2 * time.Second)
+			op.cut.Store(true)
+			begin := time.Now()
+			r.expect("yeniden", "bağlı")
+			// Yavaş hattın sırasındaki paketler kesildikten sonra da birkaç saniye akar.
+			if d := time.Since(begin); d > 12*time.Second {
+				t.Errorf("%v sonra anlaşıldı", d)
+			}
+			r.browse()
+		})
+	}
+}
+
+// Gönderme takılıp kaldıktan sonra karşıdan son bir paket daha geliyor, sonra sessizlik.
+func TestStuckSendIsNoticed(t *testing.T) {
+	for name, path := range map[string]func(*fake, *Store) Path{"QUIC": (*fake).quicPath, "HTTPS": (*fake).httpsPath} {
+		t.Run(name, func(t *testing.T) {
+			f := newFake(t)
+			s := f.store(t.TempDir())
+			stuck, gated := gatedPath(path(f, s))
+			r := newRig(t, s, []Path{gated, f.wgPath(s)}, nil).start()
+			r.expect("bağlanıyor", "bağlı")
+			r.resolve()
+
+			stuck.Store(true)
+			begin := time.Now()
+			go r.phone.get("/dosya")
+			time.Sleep(300 * time.Millisecond)
+			f.stray()
+			r.expect("yeniden", "bağlı")
+			if d := time.Since(begin); d > 6*time.Second {
+				t.Errorf("takılan gönderme %v sonra anlaşıldı", d)
+			}
 			r.browse()
 		})
 	}
@@ -745,20 +810,10 @@ func TestStopAnytime(t *testing.T) {
 func TestStopWhileSendIsStuck(t *testing.T) {
 	f := newFake(t)
 	s := f.store(t.TempDir())
-	gate := &gatedLink{}
-	path := f.quicPath(s)
-	inner := path.dial
-	path.dial = func(ctx context.Context, d func([]byte)) (link, netip.Addr, error) {
-		l, a, err := inner(ctx, d)
-		if err != nil {
-			return nil, a, err
-		}
-		gate.link = l
-		return gate, a, nil
-	}
+	stuck, path := gatedPath(f.quicPath(s))
 	r := newRig(t, s, []Path{path}, nil).start()
 	r.expect("bağlanıyor", "bağlı")
-	gate.stuck.Store(true)
+	stuck.Store(true)
 	go r.phone.get("/dosya")
 	time.Sleep(1200 * time.Millisecond) // denetim başlamış olsun
 	begin := time.Now()
@@ -776,7 +831,19 @@ func TestStopWhileSendIsStuck(t *testing.T) {
 // gatedLink, istenince göndermesi bağlantı kapanana kadar bekleyen bir bağlantı.
 type gatedLink struct {
 	link
-	stuck atomic.Bool
+	stuck *atomic.Bool
+}
+
+func gatedPath(p Path) (stuck *atomic.Bool, gated Path) {
+	stuck, gated = new(atomic.Bool), p
+	gated.dial = func(ctx context.Context, d func([]byte)) (link, netip.Addr, error) {
+		l, a, err := p.dial(ctx, d)
+		if err != nil {
+			return nil, a, err
+		}
+		return &gatedLink{l, stuck}, a, nil
+	}
+	return stuck, gated
 }
 
 func (g *gatedLink) Send(b []byte, off int) error {
