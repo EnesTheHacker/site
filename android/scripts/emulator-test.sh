@@ -37,17 +37,23 @@ echo "::group::Emülatör açılıyor"
 "$ANDROID_HOME/emulator/emulator" -avd tunel -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -memory 3072 -cores "$(nproc)" > "$out/emulator.txt" 2>&1 &
 
+# Telefon kapanırken verilen komut hiç dönmeyebilir: hepsinin bir süresi var. Kapanmakta
+# olan sistem "açıldı" sayılmasın diye kapatmadan önce debug.tunel.eski işareti konur;
+# açılışta silinmiş olur.
 boot() {
   timeout 120 "$adb" wait-for-device
+  local up=
   for _ in $(seq 240); do
-    [ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+    up=$(timeout 10 "$adb" shell 'echo $(getprop sys.boot_completed)$(getprop debug.tunel.eski)' 2> /dev/null | tr -d '\r' || true)
+    [ "$up" = 1 ] && break
     sleep 2
   done
-  for _ in $(seq 10); do "$adb" root > /dev/null 2>&1 && break; sleep 2; done
+  [ "$up" = 1 ] || { echo "::error::Telefon açılmadı"; exit 1; }
+  for _ in $(seq 10); do timeout 20 "$adb" root > /dev/null 2>&1 && break; sleep 2; done
   sleep 2; timeout 60 "$adb" wait-for-device
   # Kullanıcının kilidi açılana kadar uygulamalar kurulamaz ve açılamaz.
-  for _ in $(seq 60); do "$adb" shell pm path android > /dev/null 2>&1 && break; sleep 1; done
-  "$adb" shell "settings put global hide_error_dialogs 1; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard"
+  for _ in $(seq 60); do timeout 10 "$adb" shell pm path android > /dev/null 2>&1 && break; sleep 1; done
+  timeout 60 "$adb" shell "settings put global hide_error_dialogs 1; svc power stayon true; settings put system screen_off_timeout 1800000; wm dismiss-keyguard"
 }
 boot
 "$adb" shell getprop ro.build.fingerprint
@@ -74,9 +80,10 @@ instrument() { # sınıf
 instrument TunnelTest
 
 # "Her zaman açık VPN": telefon yeniden açılınca kimse dokunmadan bağlanmalı.
-"$adb" shell "svc wifi enable; svc data enable; appops set $app ACTIVATE_VPN allow; settings put secure always_on_vpn_app $app; settings put secure always_on_vpn_lockdown 0"
-sleep 4; "$adb" shell sync # Android ayarları dosyaya iki saniye kadar sonra yazıyor
-"$adb" reboot
+echo "Telefon yeniden başlatılıyor"
+timeout 60 "$adb" shell "svc wifi enable; svc data enable; appops set $app ACTIVATE_VPN allow; settings put secure always_on_vpn_app $app; settings put secure always_on_vpn_lockdown 0"
+sleep 4; timeout 60 "$adb" shell "sync; setprop debug.tunel.eski 1" # Android ayarları dosyaya iki saniye kadar sonra yazıyor
+timeout 60 "$adb" reboot || true
 sleep 5
 boot
 "$adb" logcat -v time >> "$out/logcat.txt" 2>&1 &
