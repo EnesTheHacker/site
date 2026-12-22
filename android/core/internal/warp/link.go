@@ -14,6 +14,9 @@ type link interface {
 	// Send, buf[off:] içindeki IP paketini yollar. buf[:off] en az 1 bayttır ve
 	// başlık için kullanılabilir. Send döndükten sonra buf yeniden kullanılabilir.
 	Send(buf []byte, off int) error
+	// Acked, sunucunun son çağrıdan beri bizden yeni bir şey aldığını bildirip
+	// bildirmediğini söyler. known false ise bu tür bağlantıda sunucu bunu bildirmez.
+	Acked() (progress, known bool)
 	// Close bağlantıyı kapatır. Birden çok kez çağrılabilir.
 	Close()
 	// Done, bağlantı kopunca kapanır; nedeni Err döndürür.
@@ -49,8 +52,9 @@ func (l *lifecycle) fail(err error) {
 	})
 }
 
-func (l *lifecycle) Close()                { l.fail(errClosed) }
-func (l *lifecycle) Done() <-chan struct{} { return l.done }
+func (l *lifecycle) Close()                        { l.fail(errClosed) }
+func (l *lifecycle) Done() <-chan struct{}         { return l.done }
+func (l *lifecycle) Acked() (progress, known bool) { return false, false }
 
 func (l *lifecycle) Err() error {
 	select {

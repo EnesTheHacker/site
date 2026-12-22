@@ -33,6 +33,11 @@ type candidate struct {
 
 	// Cevapsız kalan ilk paketin gönderildiği an (clock); hepsi cevaplandıysa 0.
 	unanswered atomic.Int64
+	// Ulaştığı bilinmeyen ilk paketin gönderildiği an; hepsi ulaştıysa 0. Karşıdan paket
+	// gelmesi bunu sıfırlamaz: operatör yalnızca bizden gideni kesiyor olabilir.
+	unproven atomic.Int64
+	// Telefondan giden ve telefona gelen paketlerin sayısı.
+	sent, received atomic.Uint64
 }
 
 func newCandidate(p Path) *candidate {
@@ -50,18 +55,24 @@ var clockStart = time.Now()
 func clock() int64 { return int64(time.Since(clockStart)) }
 
 // silentFor, ne zamandır paket yollayıp hiç cevap alamadığımız.
-func (c *candidate) silentFor() time.Duration {
-	since := c.unanswered.Load()
-	if since == 0 {
-		return 0
+func (c *candidate) silentFor() time.Duration { return since(&c.unanswered) }
+
+// unprovenFor, ne zamandır yolladıklarımızın ulaştığına dair bir kanıt olmadığı.
+func (c *candidate) unprovenFor() time.Duration { return since(&c.unproven) }
+
+func since(at *atomic.Int64) time.Duration {
+	if t := at.Load(); t != 0 {
+		return time.Duration(clock() - t)
 	}
-	return time.Duration(clock() - since)
+	return 0
 }
 
 // deliver, bağlantıdan gelen her paket için çağrılır.
 func (c *candidate) deliver(pkt []byte) {
+	c.received.Add(1)
 	c.unanswered.Store(0)
 	if _, ok := dnsReplyID(pkt, c.probePort); ok {
+		c.unproven.Store(0)
 		select {
 		case c.probeDone <- struct{}{}:
 		default:
@@ -75,8 +86,12 @@ func (c *candidate) deliver(pkt []byte) {
 
 // send, telefondan gelen paketi yollar (buf[off:]).
 func (c *candidate) send(buf []byte, off int) error {
+	c.sent.Add(1)
 	if c.unanswered.Load() == 0 {
 		c.unanswered.Store(clock())
+	}
+	if c.unproven.Load() == 0 {
+		c.unproven.Store(clock())
 	}
 	return c.link.Send(buf, off)
 }

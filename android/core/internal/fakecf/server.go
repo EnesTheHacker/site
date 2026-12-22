@@ -144,6 +144,16 @@ func (s *Server) KillAll() {
 // Mute, MASQUE'ta paketleri yutar: bağlantı açık görünür ama ölüdür.
 func (s *Server) Mute(on bool) { s.mute.Store(on) }
 
+// ToPhone, internetten telefona kendiliğinden bir paket yollar.
+func (s *Server) ToPhone(pkt []byte) {
+	s.inet.mu.Lock()
+	last := s.inet.last
+	s.inet.mu.Unlock()
+	if last != nil && !last.closed.Load() {
+		last.push(slices.Clone(pkt))
+	}
+}
+
 // OnAPI, kayıt isteklerine başka türlü cevap verdirir; false dönerse olağan cevap gider.
 func (s *Server) OnAPI(f func(http.ResponseWriter, *http.Request) bool) {
 	s.mu.Lock()
@@ -470,7 +480,10 @@ func (s *Server) serveWireGuard() error {
 	t := &memoryTun{out: make(chan []byte, 256), events: make(chan tun.Event), closed: make(chan struct{})}
 	ses := newSession(t.push)
 	s.closers = append(s.closers, ses.close)
-	t.deliver = func(pkt []byte) { s.inet.fromPhone(pkt, ses) }
+	t.deliver = func(pkt []byte) {
+		s.inet.attach(ses)
+		s.inet.fromPhone(pkt, ses)
+	}
 	s.wgDev = wgdevice.NewDevice(t, &strictBind{sock: sock, first: s.WGPackets},
 		&wgdevice.Logger{Verbosef: wgdevice.DiscardLogf, Errorf: wgdevice.DiscardLogf})
 	s.closers = append(s.closers, s.wgDev.Close)

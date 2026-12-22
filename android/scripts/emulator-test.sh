@@ -107,5 +107,7 @@ if [ $failed = 1 ]; then
       print "::endgroup::"
     }' "$out/logcat.txt"
   echo "::group::Sahte Cloudflare'in günlüğü"; tail -60 "$out/fakewarp.txt"; echo "::endgroup::"
+  # Tünelden internete giden ve oradan dönen paket sayıları: dönen yoksa sorun bu bilgisayardadır.
+  echo "::group::İnternete çıkış"; sudo iptables -nvxL FORWARD | head -12 || true; sudo iptables -t nat -nvxL POSTROUTING || true; echo "::endgroup::"
 fi
 exit $failed

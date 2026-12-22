@@ -149,7 +149,10 @@ class TunnelTest {
         assertEquals("indirme bozuldu", setOf(hash), same.toSet())
         Log.i(TAG, "hız: %.0f Mbit/sn".format(12 * 6 * 8.39 / seconds))
 
-        get("https://www.google.com/generate_204") // gerçek internet de açılıyor
+        // Gerçek internet de açılmalı. Açılmazsa suçlu bu bilgisayarın internete çıkışı da
+        // olabilir: o anda denemenin kendi sitesine ulaşılıp ulaşılamadığı mesajda görünsün.
+        runCatching { get("https://www.google.com/generate_204", 5_000) }
+            .onFailure { throw AssertionError("gerçek internet açılmıyor ($it); denemenin sitesi: ${seenAs()}") }
         val memory = Regex("TOTAL(?: PSS:)?\\s+(\\d+)").find(shell("dumpsys meminfo $APP"))!!.groupValues[1].toInt() / 1024
         Log.i(TAG, "bellek: $memory MB")
         assertTrue("bellek çok: $memory MB", memory < 300)
@@ -206,7 +209,7 @@ class TunnelTest {
     fun f_deadConnectionIsReplaced() {
         connect()
         fake("/engelle?ne=h3")
-        eventuallyTunnelled(40)
+        eventuallyTunnelled(25) // yalnızca gidiş yönü kesildi: cevaplar gelirken de anlaşılmalı
         see("Bağlı")
         assertTrue(appLog(), "Bağlandı: HTTPS" in appLog())
     }

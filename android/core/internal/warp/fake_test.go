@@ -8,7 +8,9 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
+	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -74,6 +76,76 @@ func (f *fake) httpsPath(s *Store) Path {
 func (f *fake) wgPath(s *Store) Path {
 	return wireGuardPath(s, "WireGuard", func(*WireGuardKeys) netip.AddrPort { return f.WG })
 }
+
+// operator, telefonla sunucu arasındaki UDP yolu: giden paketleri kesebilir ya da
+// yavaş bir hat gibi sıraya sokabilir. Gelen paketlere dokunmaz.
+type operator struct {
+	sock *net.UDPConn
+	to   netip.AddrPort
+	cut  atomic.Bool
+	rate atomic.Int64 // giden yönün hızı, bayt/sn; 0: sınırsız
+}
+
+func newOperator(t *testing.T, to netip.AddrPort) *operator {
+	listen := func() *net.UDPConn {
+		c, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1)})
+		check(t, err)
+		c.SetReadBuffer(4 << 20)
+		c.SetWriteBuffer(4 << 20)
+		t.Cleanup(func() { c.Close() })
+		return c
+	}
+	o := &operator{sock: listen(), to: to}
+	type packet struct {
+		data []byte
+		via  *net.UDPConn
+	}
+	line := make(chan packet, 1<<14) // hattın sırası
+	go func() {
+		for p := range line {
+			if r := o.rate.Load(); r > 0 {
+				time.Sleep(time.Duration(len(p.data)) * time.Second / time.Duration(r))
+			}
+			p.via.WriteToUDPAddrPort(p.data, to)
+		}
+	}()
+	go func() {
+		defer close(line)
+		peers := map[netip.AddrPort]*net.UDPConn{}
+		buf := make([]byte, 2048)
+		for {
+			n, from, err := o.sock.ReadFromUDPAddrPort(buf)
+			if err != nil {
+				return
+			}
+			up := peers[from]
+			if up == nil {
+				up = listen()
+				peers[from] = up
+				go func() {
+					b := make([]byte, 2048)
+					for {
+						n, _, err := up.ReadFromUDPAddrPort(b)
+						if err != nil {
+							return
+						}
+						o.sock.WriteToUDPAddrPort(b[:n], from)
+					}
+				}()
+			}
+			if o.cut.Load() {
+				continue
+			}
+			select {
+			case line <- packet{slices.Clone(buf[:n]), up}:
+			default:
+			}
+		}
+	}()
+	return o
+}
+
+func (o *operator) addr() netip.AddrPort { return o.sock.LocalAddr().(*net.UDPAddr).AddrPort() }
 
 // fakePhone, telefonun tünel ucu: içinde gerçek bir TCP/IP yığını var.
 type fakePhone struct {

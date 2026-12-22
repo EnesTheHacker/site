@@ -328,6 +328,90 @@ func TestSilentLinkIsReplaced(t *testing.T) {
 	r.browse() // artık WireGuard üstünden
 }
 
+// udpPaths, operatörün üstünden geçen UDP yolları.
+func (f *fake) udpPaths(t *testing.T, s *Store) map[string]func() (*operator, Path) {
+	return map[string]func() (*operator, Path){
+		"QUIC": func() (*operator, Path) {
+			o := newOperator(t, f.H3)
+			return o, masquePath(s, "QUIC", func(ctx context.Context, k *MasqueKeys, deliver func([]byte)) (link, error) {
+				return dialMasqueH3(ctx, o.addr(), masqueSNI, k, deliver)
+			})
+		},
+		"WireGuard": func() (*operator, Path) {
+			o := newOperator(t, f.WG)
+			return o, wireGuardPath(s, "WireGuard", func(*WireGuardKeys) netip.AddrPort { return o.addr() })
+		},
+	}
+}
+
+// Operatör yalnızca telefondan gideni kesiyor; internetten gelen paketler ulaşmayı
+// sürdürüyor. Bağlantı sağlam görünür ama hiçbir site açılmaz.
+func TestOneWayDeathIsNoticed(t *testing.T) {
+	for name, within := range map[string]time.Duration{"QUIC": 6 * time.Second, "WireGuard": 9 * time.Second} {
+		t.Run(name, func(t *testing.T) {
+			f := newFake(t)
+			s := f.store(t.TempDir())
+			op, path := f.udpPaths(t, s)[name]()
+			r := newRig(t, s, []Path{path, f.httpsPath(s)}, func(c *Config) {
+				c.ProveAfter, c.Patience = time.Second, 5*time.Second
+			}).start()
+			r.expect("bağlanıyor", "bağlı")
+			r.resolve()
+
+			ctx, stop := context.WithCancel(t.Context())
+			defer stop()
+			go func() {
+				from := netip.AddrPortFrom(fakecf.WebAddr.Addr(), 9000)
+				to := netip.AddrPortFrom(fakecf.PhoneAddr, 9000)
+				for ctx.Err() == nil {
+					f.ToPhone(udpPacket(from, to, []byte("canlı yayın")))
+					time.Sleep(100 * time.Millisecond)
+				}
+			}()
+			r.quiet(3 * time.Second) // iki yön de sağlamken bağlantıya dokunulmaz
+
+			op.cut.Store(true)
+			begin := time.Now()
+			go r.phone.get("/dosya")
+			r.expect("yeniden", "bağlı")
+			if d := time.Since(begin); d > within {
+				t.Errorf("tek yönü ölü bağlantı %v sonra anlaşıldı", d)
+			} else {
+				t.Logf("%v sonra anlaşıldı", d)
+			}
+			stop()
+			r.browse()
+		})
+	}
+}
+
+// Yavaş hatta büyük bir yükleme sırayı doldurur, bizim sorumuz da o sırada bekler.
+// Bağlantı yavaştır ama yaşıyordur: koparılırsa yükleme hiç bitmez.
+func TestSlowUploadIsNotDeath(t *testing.T) {
+	for _, name := range []string{"QUIC", "WireGuard"} {
+		t.Run(name, func(t *testing.T) {
+			f := newFake(t)
+			s := f.store(t.TempDir())
+			op, path := f.udpPaths(t, s)[name]()
+			r := newRig(t, s, []Path{path}, func(c *Config) {
+				c.ProveAfter, c.CheckFor, c.Patience = 300*time.Millisecond, 200*time.Millisecond, 10*time.Second
+			}).start()
+			r.expect("bağlanıyor", "bağlı")
+			op.rate.Store(400_000)
+			body := fakecf.File[:3<<20]
+			rsp, err := r.phone.client().Post("http://"+fakecf.WebAddr.String()+"/yukle", "application/octet-stream", bytes.NewReader(body))
+			check(t, err)
+			defer rsp.Body.Close()
+			sum, err := io.ReadAll(rsp.Body)
+			check(t, err)
+			if want := fmt.Sprintf("%x", sha256.Sum256(body)); string(sum) != want {
+				t.Fatalf("yüklenen dosya bozuk: %s", sum)
+			}
+			r.quiet(100 * time.Millisecond)
+		})
+	}
+}
+
 func TestIdleLinkIsLeftAlone(t *testing.T) {
 	f := newFake(t)
 	s := f.store(t.TempDir())

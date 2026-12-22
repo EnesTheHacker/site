@@ -64,6 +64,8 @@ type Config struct {
 	Rounds      int           // ilk bağlanmada bütün yollar kaç tur denensin
 	SilentAfter time.Duration // paket gidip hiç gelmiyorsa ne zaman şüphelenilsin
 	CheckFor    time.Duration // şüphelenince cevap için ne kadar beklensin
+	ProveAfter  time.Duration // gidenlerin ulaştığı ne zamandır bilinmiyorsa denetlensin
+	Patience    time.Duration // başka paketler gelirken cevapsız soruya ne kadar sabredilsin
 	MaxBackoff  time.Duration
 }
 
@@ -78,6 +80,8 @@ func (c *Config) defaults() {
 	def(&c.PathTimeout, 10*time.Second)
 	def(&c.SilentAfter, 4*time.Second)
 	def(&c.CheckFor, 3*time.Second)
+	def(&c.ProveAfter, 5*time.Second)
+	def(&c.Patience, 30*time.Second)
 	def(&c.MaxBackoff, 30*time.Second)
 	if c.Rounds == 0 {
 		c.Rounds = 2
@@ -480,6 +484,7 @@ func (t *Tunnel) watch(ctx context.Context, c *candidate) error {
 	// Telefon uyuyunca Go'nun saati durur, duvar saati yürür. İkisi arasındaki fark
 	// uyuduğumuzu gösterir: uyanınca bağlantı hâlâ yaşıyor mu diye hemen bakılır.
 	last := time.Now()
+	var sent uint64
 	for {
 		// Haber, biz başka işle uğraşırken gelmiş olabilir; sayaç kaçırmaz.
 		if t.network().gen != c.netGen {
@@ -500,11 +505,20 @@ func (t *Tunnel) watch(ctx context.Context, c *candidate) error {
 			now := time.Now()
 			slept := now.Round(0).Sub(last.Round(0)) - now.Sub(last)
 			last = now
-			suspicious = c.silentFor() > t.cfg.SilentAfter || slept > 5*time.Second
+			if progress, _ := c.link.Acked(); progress {
+				c.unproven.Store(0)
+			}
+			// Kanıt ancak telefon bir şey yollarken aranır: tek bir bildirim için radyo
+			// ikinci kez uyandırılmasın.
+			using := c.sent.Load() != sent
+			sent = c.sent.Load()
+			suspicious = c.silentFor() > t.cfg.SilentAfter || slept > 5*time.Second ||
+				using && c.unprovenFor() > t.cfg.ProveAfter
 		}
 		if !suspicious {
 			continue
 		}
+		received := c.received.Load()
 		cctx, cancel := context.WithTimeout(ctx, t.cfg.CheckFor)
 		err := c.check(cctx, 700*time.Millisecond)
 		cancel()
@@ -512,10 +526,19 @@ func (t *Tunnel) watch(ctx context.Context, c *candidate) error {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			if errors.Is(err, errNoReply) {
-				return errSilent
+			if !errors.Is(err, errNoReply) {
+				return err
 			}
-			return err
+			// Sorumuz cevapsız kaldı ama başka paketler geliyor: gidiş yönü ölmüş de
+			// olabilir, büyük bir yükleme sırayı doldurmuş da. Sunucu bizden bir şey
+			// aldığını bildirdiyse bağlantı yaşıyordur; bildirmeyen türde sabırlı ol.
+			if c.received.Load() != received {
+				progress, known := c.link.Acked()
+				if progress || !known && c.unprovenFor() < t.cfg.Patience {
+					continue
+				}
+			}
+			return errSilent
 		}
 	}
 }

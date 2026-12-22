@@ -36,8 +36,8 @@ android {
         applicationId = "io.github.enesthehacker.tunel"
         minSdk = 24
         targetSdk = 37
-        versionCode = 5
-        versionName = "2.0"
+        versionCode = 6
+        versionName = "2.0.1"
         ndk {
             abiFilters += providers.gradleProperty("tunel.abis").get().split(",")
         }

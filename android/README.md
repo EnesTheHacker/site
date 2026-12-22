@@ -14,7 +14,7 @@ Bağlan'a basınca motor (`core/`, Go) sırayla şunları yapar:
 1. **Kayıt (yalnızca ilk seferde).** Telefon için bir anahtar üretip Cloudflare'e kaydeder; kimlik telefonda kalır. Kayıt sunucusunun adı operatörün DNS'inden bulunamıyorsa ya da bağlantı kesiliyorsa aynı istek engel aşma yolundan yapılır: adres şifreli DNS'ten (1.1.1.1, 8.8.8.8, 9.9.9.9) alınır, bağlantının ilk paketi site adı ortadan bölünecek biçimde gönderilir. Sertifika denetimi her iki yolda da aynıdır.
 2. **Yol yarışı.** Cloudflare'e üç ayrı biçimde bağlanmayı dener: QUIC (UDP 443), HTTPS (TCP 443, site adı bölünmüş) ve gizlenmiş WireGuard. Bir yol 1,5 saniyede cevap vermezse sıradaki de başlar; tünelden ilk gerçek cevabı getiren kazanır. Her birinin başka kapı ya da site adı kullanan bir yedeği vardır. Çalışan yol ağ başına (Wi-Fi, mobil) hatırlanır, sonraki sefer önce o denenir.
 3. **Tünel.** Telefonun tüneli ancak bir yol çalışınca açılır; denerken internet kesilmez. Bütün IPv4 trafiği ve DNS (1.1.1.1) tünelden geçer, IPv6 bağlıyken kapalıdır (sızıntı olmasın). Ev ağı adresleri (yazıcı, televizyon, modem) tünele girmez.
-4. **Ayakta tutmak.** Wi-Fi'dan mobile geçince, internet gidip gelince ya da bağlantı cevap vermez olunca kendiliğinden yeniden bağlanır. Bu sırada tünel açık kalır, trafik dışarı sızmaz.
+4. **Ayakta tutmak.** Wi-Fi'dan mobile geçince, internet gidip gelince ya da bağlantı cevap vermez olunca (yalnızca telefondan giden yön kesilse bile) kendiliğinden yeniden bağlanır. Bu sırada tünel açık kalır, trafik dışarı sızmaz.
 
 ## Bilmen gerekenler
 

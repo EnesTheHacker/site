@@ -90,12 +90,15 @@ type masqueLink struct {
 	lifecycle
 	conn    *connectip.Conn
 	deliver func([]byte)
+	acked   func() bool
 }
 
-func newMasqueLink(conn *connectip.Conn, release func(), deliver func([]byte)) *masqueLink {
+func (l *masqueLink) Acked() (progress, known bool) { return l.acked(), true }
+
+func newMasqueLink(conn *connectip.Conn, acked func() bool, release func(), deliver func([]byte)) *masqueLink {
 	// Cloudflare adres ve yol bildirmez; paketler olduğu gibi geçer.
 	conn.SetAllowAnyRoute(true)
-	l := &masqueLink{conn: conn, deliver: deliver}
+	l := &masqueLink{conn: conn, deliver: deliver, acked: acked}
 	l.init(func() {
 		release()
 		conn.Close()
@@ -216,7 +219,20 @@ func dialMasqueH3(ctx context.Context, to netip.AddrPort, sni string, keys *Masq
 		release()
 		return nil, ctx.Err()
 	}
-	return newMasqueLink(ipConn, release, deliver), nil
+	return newMasqueLink(ipConn, quicAcked(conn), release, deliver), nil
+}
+
+// quicAcked: QUIC gidiş-dönüş süresini yalnızca sunucu yeni bir paketimizi onaylayınca
+// yeniden ölçer. Ölçüm değiştiyse gönderdiklerimiz ulaşıyordur.
+func quicAcked(conn *quic.Conn) func() bool {
+	var last [2]time.Duration
+	return func() bool {
+		s := conn.ConnectionStats()
+		now := [2]time.Duration{s.LatestRTT, s.SmoothedRTT}
+		changed := now != last
+		last = now
+		return changed
+	}
 }
 
 // dialMasqueH2, MASQUE'u TCP üstünden kurar: dışarıdan sıradan bir HTTPS sitesi gibi
@@ -280,5 +296,7 @@ func dialMasqueH2(ctx context.Context, to netip.AddrPort, sni string, keys *Masq
 		release()
 		return nil, ctx.Err()
 	}
-	return newMasqueLink(ipConn, release, deliver), nil
+	// TCP'de sunucu, gönderdiği onaylanmadan yenisini yollayamaz: karşıdan bir şey
+	// geliyorsa bizden giden de ulaşıyordur.
+	return newMasqueLink(ipConn, func() bool { return true }, release, deliver), nil
 }
