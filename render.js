@@ -299,6 +299,7 @@
     var intro = String(c.intro || '').trim();
     var loc = String(c.location || '').trim();
     var contactText = String(c.contactText || '').trim();
+    var credit = String(c.credit || '').trim() || domain;   // alt bilgideki yazı, örneğin "made by arslan"
     var photo = opts.photoSrc || (base + 'foto.jpg?v=' + encodeURIComponent(c.photoVersion || '1'));
     // photoCut: arka planı kaldırılmış portre (foto-kesik.webp). Admin panelinden yeni fotoğraf yüklenince silinir.
     var cut = c.photoCut && typeof c.photoCut === 'object' && c.photoCut.v ? c.photoCut : null;
@@ -411,7 +412,7 @@
       tabsHtml + '\n\n' + panelsHtml + '\n\n' +
       '<footer class="foot"><div class="wrap">' +
       '<span class="fb">' + svg('ea', 'logo sm') + '<span>© <span id="year">' + new Date().getFullYear() + '</span> ' + esc(name) + '</span></span>' +
-      (domain ? '<span>' + esc(domain) + '</span>' : '') +
+      (credit ? '<span>' + esc(credit) + '</span>' : '') +
       '<a href="#top">Başa dön ↑</a></div></footer>\n\n' +
       '<script>\n' + script + '\n</script>\n</body>\n</html>\n';
   }

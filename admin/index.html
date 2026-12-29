@@ -213,7 +213,8 @@ code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in sr
     { title: 'Genel', fields: [
       { k: 'name', label: 'Ad soyad' },
       { k: 'intro', label: 'Tanıtım yazısı', type: 'textarea', hint: 'En üstte, adının altında görünen kısa yazı.' },
-      { k: 'location', label: 'Konum' }
+      { k: 'location', label: 'Konum' },
+      { k: 'credit', label: 'Alt bilgi yazısı', hint: 'Sayfanın en altında görünür. Örnek: made by arslan' }
     ] },
     { title: 'Fotoğraf', photo: true },
     { title: 'Hakkımda', list: 'about', strings: true, itemLabel: 'Paragraf', add: 'Paragraf ekle' },
@@ -441,7 +442,7 @@ code{font-size:14px;padding:1px 5px;border-radius:5px;background:color-mix(in sr
   // ---------- Kaydet ----------
   function prepared() {
     const c = clone(content);
-    for (const k of ['name', 'intro', 'location', 'contactTitle', 'contactText', 'email']) c[k] = String(c[k] == null ? '' : c[k]).trim();
+    for (const k of ['name', 'intro', 'location', 'credit', 'contactTitle', 'contactText', 'email']) c[k] = String(c[k] == null ? '' : c[k]).trim();
     for (const sec of SECTIONS) {
       if (!sec.list) continue;
       let items = Array.isArray(c[sec.list]) ? c[sec.list] : [];

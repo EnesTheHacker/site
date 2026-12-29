@@ -91,6 +91,7 @@
   "contactTitle": "Sorular ve teklifler için bana yaz.",
   "contactText": "E-postayla bana her zaman ulaşabilirsin. Almanca içeriklerim Instagram'da, kod projelerim GitHub'da; TikTok'ta da beni bulabilirsin.",
   "email": "enesarslanofficial@gmail.com",
+  "credit": "made by arslan",
   "social": [
     {
       "platform": "instagram",
@@ -109,6 +110,12 @@
       "handle": "EnesTheHacker",
       "url": "https://github.com/EnesTheHacker",
       "note": "kod projelerim"
+    },
+    {
+      "platform": "linkedin",
+      "handle": "enesarslan81",
+      "url": "https://www.linkedin.com/in/enesarslan81",
+      "note": ""
     }
   ]
 }
