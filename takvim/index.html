@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 İzleme Takvimi — 365 Gün Dizi & Film</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --card-hover: #19233c;
+      --border: #23304f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px; }
+    header {
+      text-align: center;
+      padding: 28px 16px 20px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at top, #17223b 0%, var(--bg) 70%);
+    }
+    header h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); letter-spacing: -0.02em; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
+
+    .progress-wrap {
+      max-width: 560px;
+      margin: 18px auto 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .progress-top { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 8px; }
+    .progress-bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.3s ease; }
+
+    .spotlight {
+      margin-top: 22px;
+      background: linear-gradient(135deg, #1b2540, #12192b);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .spotlight-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .spotlight h2 { font-size: 1.35rem; }
+    .spotlight small { color: var(--muted); display: block; margin-top: 2px; }
+
+    .controls {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr repeat(3, auto);
+      gap: 10px;
+    }
+    @media (max-width: 780px) { .controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .controls { grid-template-columns: 1fr; } }
+
+    input, select, button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { cursor: pointer; font-weight: 600; transition: 0.2s; }
+    button:hover { border-color: var(--accent); background: var(--card-hover); }
+    .btn-accent { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
+    .btn-accent:hover { background: #fbbf24; border-color: #fbbf24; }
+
+    .month-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 4px;
+      scrollbar-width: thin;
+    }
+    .pill {
+      white-space: nowrap;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); color: #0b0f19; border-color: var(--accent); font-weight: 700; }
+
+    .theme-banner {
+      margin: 14px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--card);
+      border-radius: 0 10px 10px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .theme-banner strong { color: var(--text); }
+
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: #3b4f7d; }
+    .card.watched { border-color: var(--green); background: linear-gradient(180deg, var(--card), #0f221d); }
+    .card.today { box-shadow: 0 0 0 1px var(--accent); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .date-tag { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .type-tag {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    .card h3 { font-size: 1.05rem; line-height: 1.35; }
+    .genre { font-size: 0.83rem; color: var(--muted); margin-top: 4px; }
+    .watch-btn {
+      width: 100%;
+      padding: 8px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      background: #1a243d;
+    }
+    .card.watched .watch-btn { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>2027 <span>365 Gün</span> Dizi & Film Takvimi</h1>
+      <p>Yeni yılın her günü için özenle seçilmiş bir yapım</p>
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span>İzleme İlerlemen</span>
+          <strong id="progressText">0 / 365 (%0)</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="spotlight" id="spotlight"></section>
+
+    <section class="controls">
+      <input type="search" id="searchInput" placeholder="Film, dizi veya tür ara..." />
+      <select id="typeFilter">
+        <option value="ALL">Tüm Türler</option>
+        <option value="F">Film</option>
+        <option value="D">Dizi</option>
+        <option value="M">Mini Dizi</option>
+        <option value="B">Belgesel</option>
+      </select>
+      <select id="statusFilter">
+        <option value="ALL">Tümü</option>
+        <option value="UNWATCHED">İzlenmeyenler</option>
+        <option value="WATCHED">İzlenenler</option>
+      </select>
+      <button class="btn-accent" id="randomBtn">🎲 Rastgele Seç</button>
+    </section>
+
+    <div class="month-pills" id="monthPills"></div>
+    <div class="theme-banner" id="themeBanner" style="display:none;"></div>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <script>
+    const MONTHS = [
+      {name:"Ocak", days:31, theme:"Efsaneler, Klasikler ve Yeni Başlangıçlar"},
+      {name:"Şubat", days:28, theme:"Aşk, İlişkiler ve Duygusal Hikayeler"},
+      {name:"Mart", days:31, theme:"Bilim Kurgu, Uzay ve Distopyalar"},
+      {name:"Nisan", days:30, theme:"Türk Sineması ve Yerli Dizi Seçkisi"},
+      {name:"Mayıs", days:31, theme:"Aksiyon, Fantastik ve Epik Dünyalar"},
+      {name:"Haziran", days:30, theme:"Kahkaha, Sitcomlar ve İyi Hissettirenler"},
+      {name:"Temmuz", days:31, theme:"Yaz Ruhu, Yol Filmleri ve Büyüme Hikayeleri"},
+      {name:"Ağustos", days:31, theme:"Uzak Doğu Sineması, K-Drama ve Anime"},
+      {name:"Eylül", days:30, theme:"Suç, Polisiye, Mafya ve Hukuk"},
+      {name:"Ekim", days:31, theme:"Gizem, Psikolojik Gerilim ve Korku"},
+      {name:"Kasım", days:30, theme:"Tarih, Biyografi, Savaş ve Belgeseller"},
+      {name:"Aralık", days:31, theme:"Kış Masalları, Animasyon ve Yılbaşı Kapanışı"}
+    ];
+    const TYPES = {F:"Film", D:"Dizi", M:"Mini Dizi", BF:"Belgesel Film", BD:"Belgesel Dizi"};
+
+    const RAW = `
+The Shawshank Redemption|F|Dram
+The Godfather|F|Suç/Dram
+Breaking Bad|D|Suç/Dram
+Forrest Gump|F|Dram/Komedi
+The Secret Life of Walter Mitty|F|Macera/Dram
+Better Call Saul|D|Suç/Dram
+12 Angry Men|F|Klasik/Dram
+Schindler's List|F|Tarih/Dram
+The Sopranos|D|Suç/Dram
+Fight Club|F|Psikolojik/Dram
+Good Will Hunting|F|Dram
+True Detective (1. Sezon)|D|Polisiye/Gizem
+The Pursuit of Happyness|F|Biyografi/Dram
+Green Book|F|Biyografi/Komedi
+Succession|D|Dram
+Dead Poets Society|F|Dram
+The Truman Show|F|Dram/Bilim Kurgu
+Chernobyl|M|Tarih/Dram
+Whiplash|F|Müzik/Dram
+The Green Mile|F|Fantastik/Dram
+The Wire|D|Suç/Dram
+Citizen Kane|F|Klasik/Dram
+Casablanca|F|Klasik/Romantik
+Mad Men|D|Dönem/Dram
+One Flew Over the Cuckoo's Nest|F|Dram
+The Pianist|F|Biyografi/Dram
+Fargo|D|Suç/Kara Komedi
+Into the Wild|F|Macera/Dram
+Cinema Paradiso|F|Dram
+Band of Brothers|M|Savaş/Tarih
+Everything Everywhere All at Once|F|Aksiyon/Bilim Kurgu
+Before Sunrise|F|Romantik/Dram
+Before Sunset|F|Romantik/Dram
+Normal People|M|Romantik/Dram
+Eternal Sunshine of the Spotless Mind|F|Romantik/Bilim Kurgu
+Pride & Prejudice|F|Dönem/Romantik
+Bridgerton|D|Dönem/Romantik
+La La Land|F|Müzikal/Romantik
+Past Lives|F|Romantik/Dram
+One Day|M|Romantik/Dram
+About Time|F|Romantik/Komedi
+The Notebook|F|Romantik/Dram
+Fleabag|D|Komedi/Dram
+Portrait of a Lady on Fire|F|Dönem/Romantik
+Notting Hill|F|Romantik Komedi
+Modern Love|D|Antoloji/Romantik
+Her|F|Bilim Kurgu/Romantik
+In the Mood for Love|F|Romantik/Dram
+Outlander|D|Tarih/Romantik
+Marriage Story|F|Dram
+Silver Linings Playbook|F|Romantik/Komedi
+This Is Us|D|Aile/Dram
+Call Me by Your Name|F|Romantik/Dram
+500 Days of Summer|F|Romantik/Komedi
+Scenes from a Marriage|M|Dram
+Amélie|F|Romantik/Komedi
+Atonement|F|Savaş/Romantik
+Nobody Wants This|D|Romantik Komedi
+Crazy, Stupid, Love|F|Romantik Komedi
+Interstellar|F|Bilim Kurgu
+Inception|F|Bilim Kurgu/Aksiyon
+Dark|D|Bilim Kurgu/Gizem
+Blade Runner 2049|F|Bilim Kurgu
+The Matrix|F|Bilim Kurgu/Aksiyon
+Severance|D|Bilim Kurgu/Gerilim
+Arrival|F|Bilim Kurgu/Dram
+Dune: Part One|F|Bilim Kurgu
+Black Mirror|D|Antoloji/Bilim Kurgu
+Ex Machina|F|Bilim Kurgu/Gerilim
+Children of Men|F|Distopya/Gerilim
+Silo|D|Distopya/Bilim Kurgu
+2001: A Space Odyssey|F|Bilim Kurgu
+The Martian|F|Bilim Kurgu/Macera
+Mr. Robot|D|Siber/Gerilim
+District 9|F|Bilim Kurgu/Aksiyon
+Gattaca|F|Bilim Kurgu/Dram
+Westworld|D|Bilim Kurgu/Western
+Looper|F|Bilim Kurgu/Aksiyon
+Moon|F|Bilim Kurgu/Gizem
+Fallout|D|Post-Apokaliptik/Macera
+Edge of Tomorrow|F|Bilim Kurgu/Aksiyon
+Gravity|F|Bilim Kurgu/Gerilim
+The Expanse|D|Uzay/Bilim Kurgu
+Donnie Darko|F|Bilim Kurgu/Psikolojik
+Back to the Future|F|Bilim Kurgu/Komedi
+3 Body Problem|D|Bilim Kurgu
+Dune: Part Two|F|Bilim Kurgu
+Wall-E|F|Animasyon/Bilim Kurgu
+Andor|D|Bilim Kurgu/Macera
+Terminator 2: Judgment Day|F|Bilim Kurgu/Aksiyon
+Eşkıya|F|Suç/Dram
+Bir Zamanlar Anadolu'da|F|Dram/Polisiye
+Şahsiyet|D|Polisiye/Dram
+Kış Uykusu|F|Dram
+Babam ve Oğlum|F|Dram
+Leyla ile Mecnun|D|Absürt Komedi
+Masumiyet|F|Dram
+G.O.R.A.|F|Bilim Kurgu/Komedi
+Gibi|D|Absürt Komedi
+Vizontele|F|Komedi/Dram
+Susuz Yaz|F|Klasik/Dram
+Masum|M|Polisiye/Dram
+Hababam Sınıfı|F|Klasik/Komedi
+Ahlat Ağacı|F|Dram
+Behzat Ç.|D|Polisiye/Dram
+Tosun Paşa|F|Klasik/Komedi
+Kader|F|Dram
+Bir Başkadır|M|Dram
+Selvi Boylum Al Yazmalım|F|Klasik/Romantik
+Muhsin Bey|F|Dram/Komedi
+Avrupa Yakası|D|Sitcom
+Pardon|F|Komedi/Dram
+Her Şey Çok Güzel Olacak|F|Komedi/Dram
+Ezel|D|Aksiyon/Dram
+Kelebeğin Rüyası|F|Biyografi/Dram
+Kuru Otlar Üstüne|F|Dram
+Kulüp|D|Dönem/Dram
+Züğürt Ağa|F|Komedi/Dram
+Ayla|F|Savaş/Dram
+Prens|D|Tarih/Komedi
+The Lord of the Rings: The Fellowship of the Ring|F|Fantastik
+The Lord of the Rings: The Two Towers|F|Fantastik
+Game of Thrones|D|Fantastik/Dram
+The Lord of the Rings: The Return of the King|F|Fantastik
+Gladiator|F|Tarih/Aksiyon
+House of the Dragon|D|Fantastik/Dram
+The Dark Knight|F|Aksiyon/Suç
+Mad Max: Fury Road|F|Aksiyon
+Shōgun|D|Tarih/Dram
+Top Gun: Maverick|F|Aksiyon
+John Wick|F|Aksiyon
+Vikings|D|Tarih/Aksiyon
+Spider-Man: Into the Spider-Verse|F|Animasyon/Aksiyon
+Braveheart|F|Tarih/Epik
+The Last of Us|D|Macera/Dram
+Raiders of the Lost Ark|F|Macera
+Pirates of the Caribbean: The Curse of the Black Pearl|F|Macera
+Peaky Blinders|D|Dönem/Suç
+Kill Bill: Vol. 1|F|Aksiyon
+Die Hard|F|Aksiyon
+The Boys|D|Süper Kahraman/Aksiyon
+Star Wars: The Empire Strikes Back|F|Bilim Kurgu/Macera
+Mission: Impossible – Fallout|F|Aksiyon
+Daredevil|D|Aksiyon/Suç
+Jurassic Park|F|Macera/Bilim Kurgu
+Baby Driver|F|Aksiyon/Müzik
+The Witcher|D|Fantastik/Macera
+Logan|F|Aksiyon/Dram
+Casino Royale|F|Aksiyon/Casusluk
+Arcane|D|Animasyon/Fantastik
+Avengers: Endgame|F|Aksiyon/Fantastik
+The Grand Budapest Hotel|F|Komedi/Dram
+Superbad|F|Gençlik/Komedi
+The Office (US)|D|Sitcom
+Intouchables|F|Komedi/Dram
+Groundhog Day|F|Komedi/Fantastik
+Friends|D|Sitcom
+The Big Lebowski|F|Komedi/Suç
+Palm Springs|F|Romantik Komedi
+Ted Lasso|D|Komedi/Spor
+Hot Fuzz|F|Komedi/Aksiyon
+Shaun of the Dead|F|Komedi/Korku
+Brooklyn Nine-Nine|D|Polisiye/Komedi
+The Hangover|F|Komedi
+Borat|F|Komedi
+Parks and Recreation|D|Sitcom
+Knives Out|F|Gizem/Komedi
+Little Miss Sunshine|F|Komedi/Dram
+How I Met Your Mother|D|Sitcom
+Monty Python and the Holy Grail|F|Komedi
+Jojo Rabbit|F|Komedi/Dram
+Schitt's Creek|D|Sitcom
+Mean Girls|F|Gençlik/Komedi
+Chef|F|Komedi/Dram
+Modern Family|D|Sitcom
+The Nice Guys|F|Komedi/Polisiye
+Midnight in Paris|F|Fantastik/Komedi
+The Bear|D|Dram/Komedi
+Tropic Thunder|F|Komedi/Aksiyon
+Paddington 2|F|Aile/Komedi
+Abbott Elementary|D|Sitcom
+Stand by Me|F|Macera/Dram
+The Way Way Back|F|Komedi/Dram
+Stranger Things|D|Bilim Kurgu/Macera
+Mamma Mia!|F|Müzikal/Komedi
+The Talented Mr. Ripley|F|Gerilim/Dram
+The White Lotus|D|Kara Komedi/Dram
+Dazed and Confused|F|Gençlik/Komedi
+Lady Bird|F|Dram/Komedi
+Outer Banks|D|Macera/Gençlik
+Thelma & Louise|F|Yol/Dram
+Moonrise Kingdom|F|Komedi/Romantik
+Sex Education|D|Komedi/Dram
+Boyhood|F|Dram
+Sing Street|F|Müzik/Komedi
+Cobra Kai|D|Aksiyon/Komedi
+Almost Famous|F|Müzik/Dram
+Luca|F|Animasyon/Aile
+Reservation Dogs|D|Komedi/Dram
+Captain Fantastic|F|Dram/Komedi
+The Motorcycle Diaries|F|Biyografi/Yol
+Heartstopper|D|Romantik/Gençlik
+Y Tu Mamá También|F|Yol/Dram
+Before Midnight|F|Romantik/Dram
+Euphoria|D|Gençlik/Dram
+The Perks of Being a Wallflower|F|Gençlik/Dram
+CODA|F|Müzik/Dram
+Derry Girls|D|Komedi
+Ferris Bueller's Day Off|F|Gençlik/Komedi
+Aftersun|F|Dram
+Only Murders in the Building|D|Gizem/Komedi
+The Mitchells vs. the Machines|F|Animasyon/Komedi
+Parasite|F|Gerilim/Kara Komedi
+Oldboy|F|Gerilim/Gizem
+Squid Game|D|Gerilim/Hayatta Kalma
+Spirited Away|F|Anime/Fantastik
+Memories of Murder|F|Suç/Gizem
+Attack on Titan|D|Anime/Aksiyon
+Seven Samurai|F|Klasik/Aksiyon
+Your Name|F|Anime/Romantik
+Death Note|D|Anime/Gerilim
+Train to Busan|F|Aksiyon/Korku
+Princess Mononoke|F|Anime/Fantastik
+My Mister|D|K-Drama/Dram
+Drive My Car|F|Dram
+The Handmaiden|F|Gerilim/Dram
+Fullmetal Alchemist: Brotherhood|D|Anime/Fantastik
+Chungking Express|F|Romantik/Dram
+Akira|F|Anime/Bilim Kurgu
+Crash Landing on You|D|K-Drama/Romantik
+Shoplifters|F|Dram
+Decision to Leave|F|Polisiye/Romantik
+Cowboy Bebop|D|Anime/Bilim Kurgu
+Crouching Tiger, Hidden Dragon|F|Aksiyon/Fantastik
+My Neighbor Totoro|F|Anime/Aile
+Kingdom|D|K-Drama/Tarih-Korku
+Hero|F|Aksiyon/Tarih
+Grave of the Fireflies|F|Anime/Dram
+Vinland Saga|D|Anime/Tarih
+Perfect Days|F|Dram
+I Saw the Devil|F|Suç/Gerilim
+Move to Heaven|D|K-Drama/Dram
+Howl's Moving Castle|F|Anime/Fantastik
+Pulp Fiction|F|Suç/Dram
+Goodfellas|F|Suç/Biyografi
+Mindhunter|D|Suç/Psikolojik
+Se7en|F|Polisiye/Gerilim
+The Departed|F|Suç/Gerilim
+Narcos|D|Suç/Biyografi
+No Country for Old Men|F|Suç/Gerilim
+Heat|F|Suç/Aksiyon
+Sherlock|D|Polisiye/Gizem
+L.A. Confidential|F|Polisiye/Kara Film
+Reservoir Dogs|F|Suç/Gerilim
+Ozark|D|Suç/Dram
+Scarface|F|Suç/Dram
+Sicario|F|Suç/Gerilim
+Mare of Easttown|M|Polisiye/Dram
+The Usual Suspects|F|Suç/Gizem
+Zodiac|F|Suç/Gizem
+Dexter|D|Suç/Gerilim
+City of God|F|Suç/Dram
+The Godfather Part II|F|Suç/Dram
+The Night Of|M|Suç/Hukuk
+Anatomy of a Fall|F|Hukuk/Gerilim
+Catch Me If You Can|F|Suç/Biyografi
+Broadchurch|D|Polisiye/Dram
+Casino|F|Suç/Dram
+The Irishman|F|Suç/Biyografi
+Luther|D|Polisiye/Gerilim
+American Gangster|F|Suç/Biyografi
+Nightcrawler|F|Suç/Gerilim
+Slow Horses|D|Casusluk/Gerilim
+The Silence of the Lambs|F|Gerilim/Suç
+Shutter Island|F|Gizem/Gerilim
+The Haunting of Hill House|M|Korku/Dram
+Psycho|F|Klasik/Gerilim
+The Shining|F|Korku/Psikolojik
+Twin Peaks|D|Gizem/Sürreal
+Get Out|F|Korku/Gerilim
+Hereditary|F|Korku/Dram
+Midnight Mass|M|Korku/Dram
+Memento|F|Gizem/Gerilim
+Gone Girl|F|Gizem/Gerilim
+Hannibal|D|Psikolojik Gerilim
+The Sixth Sense|F|Gizem/Gerilim
+Prisoners|F|Gizem/Gerilim
+From|D|Korku/Gizem
+Vertigo|F|Gizem/Gerilim
+Black Swan|F|Psikolojik/Dram
+Yellowjackets|D|Gizem/Gerilim
+The Prestige|F|Gizem/Dram
+A Quiet Place|F|Korku/Gerilim
+The Fall of the House of Usher|M|Korku/Dram
+Mulholland Drive|F|Gizem/Sürreal
+Midsommar|F|Korku/Dram
+Bates Motel|D|Psikolojik Gerilim
+The Others|F|Korku/Gizem
+Rear Window|F|Klasik/Gerilim
+Marianne|D|Korku
+The Lighthouse|F|Psikolojik/Korku
+Split|F|Gerilim
+Penny Dreadful|D|Gotik/Korku
+Halloween (1978)|F|Klasik/Korku
+Oppenheimer|F|Biyografi/Tarih
+Saving Private Ryan|F|Savaş/Dram
+The Crown|D|Tarih/Biyografi
+Apocalypse Now|F|Savaş/Dram
+1917|F|Savaş/Dram
+Rome|D|Tarih/Dram
+Dunkirk|F|Savaş/Gerilim
+Spotlight|F|Biyografi/Dram
+Planet Earth II|BD|Doğa
+The Social Network|F|Biyografi/Dram
+All Quiet on the Western Front|F|Savaş/Dram
+The Queen's Gambit|M|Dram
+Free Solo|BF|Spor/Macera
+Lincoln|F|Biyografi/Tarih
+Cosmos: A Spacetime Odyssey|BD|Bilim
+The Imitation Game|F|Biyografi/Tarih
+Hacksaw Ridge|F|Savaş/Biyografi
+Black Sails|D|Tarih/Macera
+Searching for Sugar Man|BF|Müzik
+Inglourious Basterds|F|Savaş/Macera
+The Last Dance|BD|Spor
+Amadeus|F|Biyografi/Müzik
+Lawrence of Arabia|F|Klasik/Tarih
+Deadwood|D|Western/Tarih
+Senna|BF|Spor/Biyografi
+Ford v Ferrari|F|Biyografi/Spor
+Making a Murderer|BD|Suç
+The King's Speech|F|Biyografi/Tarih
+Bohemian Rhapsody|F|Biyografi/Müzik
+Our Planet|BD|Doğa
+The Revenant|F|Macera/Dram
+The Holdovers|F|Dram/Komedi
+The Marvelous Mrs. Maisel|D|Komedi/Dram
+Little Women|F|Dönem/Dram
+The Banshees of Inisherin|F|Dram/Kara Komedi
+After Life|D|Komedi/Dram
+Toy Story|F|Animasyon/Macera
+Inside Out|F|Animasyon/Dram
+Gilmore Girls|D|Komedi/Dram
+Coco|F|Animasyon/Müzik
+Ratatouille|F|Animasyon/Komedi
+Shrinking|D|Komedi/Dram
+Soul|F|Animasyon/Dram
+Klaus|F|Animasyon/Aile
+The Good Place|D|Fantastik/Komedi
+Up|F|Animasyon/Macera
+Harry Potter and the Sorcerer's Stone|F|Fantastik
+Downton Abbey|D|Dönem/Dram
+Finding Nemo|F|Animasyon/Macera
+The Chronicles of Narnia: The Lion, the Witch and the Wardrobe|F|Fantastik
+Wednesday|D|Fantastik/Gizem
+Home Alone|F|Aile/Komedi
+Elf|F|Aile/Komedi
+Dash & Lily|M|Romantik/Yılbaşı
+It's a Wonderful Life|F|Klasik/Fantastik
+Love Actually|F|Romantik Komedi
+Hawkeye|M|Aksiyon/Yılbaşı
+The Apartment|F|Klasik/Komedi-Dram
+The Holiday|F|Romantik Komedi
+BoJack Horseman|D|Animasyon/Komedi-Dram
+When Harry Met Sally...|F|Romantik Komedi
+`;
+
+    const items = [];
+    const lines = RAW.trim().split('\n');
+    let idx = 0;
+    MONTHS.forEach((m, mi) => {
+      for (let d = 1; d <= m.days; d++) {
+        const [title, tc, genre] = (lines[idx] || '').split('|');
+        items.push({
+          id: idx + 1,
+          monthIdx: mi,
+          month: m.name,
+          day: d,
+          dateLabel: `${d} ${m.name}`,
+          title,
+          typeCode: tc,
+          type: TYPES[tc] || tc,
+          genre
+        });
+        idx++;
+      }
+    });
+
+    const STORAGE_KEY = 'izle2027_watched';
+    let watched = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let activeMonth = 'ALL';
+
+    const now = new Date();
+    const curM = now.getMonth();
+    const curD = Math.min(now.getDate(), MONTHS[curM].days);
+    const todayItem = items.find(x => x.monthIdx === curM && x.day === curD) || items[0];
+
+    function saveWatched() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...watched]));
+    }
+
+    function toggleWatch(id) {
+      if (watched.has(id)) watched.delete(id);
+      else watched.add(id);
+      saveWatched();
+      renderSpotlight(spotlightPick);
+      render();
+    }
+
+    // Üstte duran rastgele öneri; boşsa günün önerisi gösterilir
+    let spotlightPick = null;
+
+    function renderSpotlight(customItem) {
+      spotlightPick = customItem || null;
+      const item = customItem || todayItem;
+      const isWatched = watched.has(item.id);
+      const label = customItem ? '🎲 Rastgele Öneri' : `📅 Günün Önerisi (${item.dateLabel})`;
+      document.getElementById('spotlight').innerHTML = `
+        <div>
+          <span class="spotlight-badge">${label}</span>
+          <h2>${item.title}</h2>
+          <small>${item.dateLabel} 2027 • ${item.type} • ${item.genre}</small>
+        </div>
+        <button class="${isWatched ? '' : 'btn-accent'}" onclick="toggleWatch(${item.id})">
+          ${isWatched ? '✓ İzlendi' : 'İzlendi Olarak İşaretle'}
+        </button>
+      `;
+    }
+
+    function renderPills() {
+      const wrap = document.getElementById('monthPills');
+      let html = `<button class="pill ${activeMonth === 'ALL' ? 'active' : ''}" onclick="setMonth('ALL')">Tüm Yıl (365)</button>`;
+      MONTHS.forEach((m, i) => {
+        html += `<button class="pill ${activeMonth === i ? 'active' : ''}" onclick="setMonth(${i})">${m.name}</button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function setMonth(m) {
+      activeMonth = m;
+      renderPills();
+      render();
+    }
+
+    // Arama, Türkçe klavyedeki İ / I / ı farkına takılmasın
+    const searchKey = s => s.replace(/[İIı]/g, 'i').toLowerCase();
+
+    function render() {
+      const q = searchKey(document.getElementById('searchInput').value.trim());
+      const tf = document.getElementById('typeFilter').value;
+      const sf = document.getElementById('statusFilter').value;
+
+      const count = watched.size;
+      const pct = Math.round((count / 365) * 100);
+      document.getElementById('progressText').textContent = `${count} / 365 (%${pct})`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const banner = document.getElementById('themeBanner');
+      if (activeMonth !== 'ALL') {
+        const m = MONTHS[activeMonth];
+        banner.style.display = 'block';
+        banner.innerHTML = `<strong>${m.name} Teması:</strong> ${m.theme} (${m.days} gün)`;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const filtered = items.filter(x => {
+        if (activeMonth !== 'ALL' && x.monthIdx !== activeMonth) return false;
+        if (tf === 'B' && !x.typeCode.startsWith('B')) return false;
+        if (tf !== 'ALL' && tf !== 'B' && x.typeCode !== tf) return false;
+        if (sf === 'WATCHED' && !watched.has(x.id)) return false;
+        if (sf === 'UNWATCHED' && watched.has(x.id)) return false;
+        if (q && !searchKey(`${x.title} ${x.genre} ${x.dateLabel} ${x.type}`).includes(q)) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">Arama kriterlerinize uygun yapım bulunamadı.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(x => {
+        const isW = watched.has(x.id);
+        const isT = x.id === todayItem.id;
+        return `
+          <article class="card ${isW ? 'watched' : ''} ${isT ? 'today' : ''}">
+            <div>
+              <div class="card-top">
+                <span class="date-tag">${x.dateLabel}${isT ? ' • Bugün' : ''}</span>
+                <span class="type-tag">${x.type}</span>
+              </div>
+              <h3 style="margin-top:8px;">${x.title}</h3>
+              <div class="genre">${x.genre}</div>
+            </div>
+            <button class="watch-btn" onclick="toggleWatch(${x.id})">
+              ${isW ? '✓ İzlendi' : 'İzlenecek'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('typeFilter').addEventListener('change', render);
+    document.getElementById('statusFilter').addEventListener('change', render);
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const pool = items.filter(x => !watched.has(x.id));
+      const pick = (pool.length ? pool : items)[Math.floor(Math.random() * (pool.length ? pool.length : items.length))];
+      renderSpotlight(pick);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
+    renderSpotlight();
+    renderPills();
+    render();
+  </script>
+</body>
+</html>
