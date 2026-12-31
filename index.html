@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enes Arslan</title>
-<meta name="claude:search" content="Kişisel tanıtım ve özgeçmiş sayfası. Siyah açılış bölümünde dev harflerle yazılmış ismin önünde renkli bir portre duruyor; altında Hakkımda, Özgeçmiş, Yetenekler ve İletişim sekmeleri var. Siyah-beyaz, afiş ve dergi kapağı tarzında kişisel web sitesi, CV ve portfolyo sayfası.">
+<meta name="claude:search" content="Kişisel tanıtım ve özgeçmiş sayfası, kış temalı. Kar yağan gece gökyüzünde dev harflerle yazılmış ismin üstüne kar birikmiş, önünde renkli bir portre duruyor; altında Hakkımda, Özgeçmiş, Yetenekler ve İletişim sekmeleri var. Siyah-beyaz, karlı yılbaşı havasında kişisel web sitesi, CV ve portfolyo sayfası.">
 <!-- Bu sayfa render.js ile content.json dosyasından üretilir. Elle düzenleme; admin panelini kullan. -->
 <meta name="description" content="Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.">
 <meta name="theme-color" content="#0b0b0b">
@@ -19,15 +19,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&display=swap">
 <script>document.documentElement.className += " js";</script>
 <style>
-/* VOICE   everyday: a young professional's own page, confident and tidy
-   IDEA    a black-and-white poster: his name set huge, his colour portrait standing in front of the letters
-   PICTURE the cut-out colour portrait over the giant name in the black opening band
-   COLOUR  black opening band, tab bar and footer, white pages (night: black pages), greys only; the photo is the only colour
+/* VOICE   everyday: a young professional's own page on a winter night
+   IDEA    a black-and-white snow poster: snow settles on his huge name while it falls around his colour portrait
+   PICTURE night sky with moon and pines, the portrait in front of the snow-capped name, drifts that become the page
+   COLOUR  black night opening, snow-white pages (dark theme: black pages), greys only; the photo is the only colour
    TYPE    Anton for the name, Instrument Serif for headings with German subtitles in italics, Instrument Sans for text
-   LAYOUT  laptop: name across the full width, portrait centred over it, intro left and buttons right, sticky tabs, two-column panels; phone: name on two lines, portrait, intro, buttons, tabs, one column */
-:root{color-scheme:light dark;--bg:#fff;--ink:#0b0b0b;--soft:#5e5e5e;--line:#e2e2e2;--night:#0b0b0b;--paper:#f4f4f4;--dim:#a3a3a3;--rule:#2a2a2a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--ink:#f2f2f2;--soft:#a3a3a3;--line:#272727}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0b;--ink:#f2f2f2;--soft:#a3a3a3;--line:#272727}
+   LAYOUT  laptop: name across the full width, portrait centred over it, intro left and buttons right, drifts, sticky tabs, two-column panels; phone: name on two lines, portrait, intro, buttons, drifts, tabs, one column */
+:root{color-scheme:light dark;--bg:#fff;--ink:#0b0b0b;--soft:#5e5e5e;--line:#e2e2e2;--night:#0b0b0b;--paper:#f4f4f4;--dim:#a3a3a3;--rule:#2a2a2a;--s1:#777b82;--s2:#c3c6cc}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0b0b;--ink:#f2f2f2;--soft:#a3a3a3;--line:#272727;--s1:#45484e;--s2:#27292d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0b;--ink:#f2f2f2;--soft:#a3a3a3;--line:#272727;--s1:#45484e;--s2:#27292d}
 :root[data-theme=light]{color-scheme:light}
 *,*::before,*::after{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
@@ -39,20 +39,33 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 .wrap{max-width:1320px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .ic{width:20px;height:20px;flex:none}
 .logo{width:34px;height:34px;flex:none;--lg-bg:var(--paper);--lg-fg:var(--night)}
-.hero{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(ellipse 64% 58% at 50% 66%,#2e2e2e,#141414 60%,var(--night));color:var(--paper)}
+.hero{position:relative;isolation:isolate;overflow:clip;background:linear-gradient(180deg,#050505,#101112 48%,#2b2d31);color:var(--paper)}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background-image:radial-gradient(1.2px 1.2px at 7% 14%,#fff 98%,transparent),radial-gradient(0.8px 0.8px at 14% 31%,#fff 98%,transparent),radial-gradient(1px 1px at 22% 9%,#fff 98%,transparent),radial-gradient(0.7px 0.7px at 29% 44%,#fff 98%,transparent),radial-gradient(0.9px 0.9px at 36% 19%,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 44% 6%,#fff 98%,transparent),radial-gradient(0.7px 0.7px at 52% 27%,#fff 98%,transparent),radial-gradient(1px 1px at 61% 12%,#fff 98%,transparent),radial-gradient(0.8px 0.8px at 68% 38%,#fff 98%,transparent),radial-gradient(0.9px 0.9px at 74% 8%,#fff 98%,transparent),radial-gradient(1.2px 1.2px at 81% 24%,#fff 98%,transparent),radial-gradient(0.7px 0.7px at 88% 45%,#fff 98%,transparent),radial-gradient(1px 1px at 93% 15%,#fff 98%,transparent),radial-gradient(0.8px 0.8px at 11% 57%,#fff 98%,transparent),radial-gradient(0.6px 0.6px at 57% 52%,#fff 98%,transparent),radial-gradient(0.9px 0.9px at 96% 61%,#fff 98%,transparent),radial-gradient(0.7px 0.7px at 4% 73%,#fff 98%,transparent),radial-gradient(0.6px 0.6px at 84% 69%,#fff 98%,transparent);opacity:.7;pointer-events:none}
 .hero::before{content:"";position:absolute;inset:0;z-index:0;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22180%22%20height%3D%22180%22%3E%3Cfilter%20id%3D%22n%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.8%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%220%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%20.55%200%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22180%22%20height%3D%22180%22%20filter%3D%22url(%23n)%22%2F%3E%3C%2Fsvg%3E");opacity:.08;pointer-events:none}
 .topbar{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;min-height:68px;padding:8px 0}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:inherit;text-decoration:none;font-size:18px;letter-spacing:-.01em}
 .brand b{font-weight:700}
+.tools{display:flex;align-items:center;gap:14px;margin-left:auto}
 .where{display:inline-flex;align-items:center;gap:6px;color:var(--dim);font-size:15px}
+.snow-btn{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid #3d3d3d;background:transparent;color:var(--paper);cursor:pointer}
+.snow-btn[aria-pressed=false]{color:#6f6f6f;border-style:dashed}
+html:not(.js) .snow-btn,html:not(.js) .snow{display:none}
+.snow{position:fixed;left:0;top:0;width:100%;height:100%;z-index:25;pointer-events:none}
 .where .ic{width:17px;height:17px}
-.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding-bottom:clamp(36px,6vw,56px)}
-.name{position:relative;z-index:1;width:100%;margin-top:clamp(4px,2vw,16px);font:400 min(23vw,220px)/.86 Anton,"Bebas Neue",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-align:center;white-space:nowrap;color:var(--paper)}
+@media (max-width:359px){.where{display:none}}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding-bottom:4px}
+.name{position:relative;z-index:1;width:100%;margin-top:clamp(18px,3vw,34px);font:400 min(23vw,220px)/.86 Anton,"Bebas Neue",Impact,"Arial Narrow",sans-serif;text-transform:uppercase;text-align:center;white-space:nowrap;color:transparent;background:linear-gradient(180deg,#e2e3e6 15%,#8b8e95);-webkit-background-clip:text;background-clip:text}
+.name .w+.w{margin-top:.07em}
+.caps{position:absolute;left:0;pointer-events:none}
+.bl{display:inline-block;width:0;height:0}
 .name .w{display:block;width:max-content;margin-inline:auto}
-.bust{position:relative;z-index:2;display:block;width:min(84%,420px);height:auto;margin-top:-7vw}
-.bust.rect{width:min(70%,360px);margin-top:20px;-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
-.lede{position:relative;z-index:3;max-width:38ch;margin-top:-30px;text-align:center;color:#d4d4d4}
-.act{position:relative;z-index:3;display:grid;justify-items:center;gap:16px;margin-top:22px}
+.figure{position:relative;z-index:2;width:min(84%,420px);margin-top:-7vw}
+.figure.rect{width:min(70%,360px);margin-top:20px}
+.moon{position:absolute;right:3%;top:22%;width:clamp(38px,11%,62px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 62% 38%,#c9cacd 0 9%,transparent 10%),radial-gradient(circle at 38% 66%,#d2d3d6 0 13%,transparent 14%),radial-gradient(circle at 70% 70%,#cfd0d3 0 6%,transparent 7%),radial-gradient(circle at 36% 34%,#fff,#e4e5e8 70%,#cfd1d5);box-shadow:0 0 34px 8px rgba(255,255,255,.14)}
+.bust{position:relative;z-index:1;display:block;width:100%;height:auto}
+.bust.rect{-webkit-mask-image:linear-gradient(#000 62%,transparent 98%);mask-image:linear-gradient(#000 62%,transparent 98%)}
+.lede{position:relative;z-index:4;max-width:38ch;margin-top:-30px;text-align:center;color:#d4d4d4}
+.act{position:relative;z-index:4;display:grid;justify-items:center;gap:16px;margin-top:22px}
 .cta,.row{display:flex;flex-wrap:wrap;gap:10px}
 .cta{justify-content:center}
 .btn{--b:var(--ink);--f:var(--bg);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 22px;border:1.5px solid var(--b);background:var(--b);color:var(--f);font-family:inherit;font-size:16px;font-weight:600;line-height:1.1;text-decoration:none;cursor:pointer;transition:background-color .15s,color .15s}
@@ -63,14 +76,21 @@ a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 .social{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .social a{display:grid;place-items:center;width:44px;height:44px;border:1px solid #3d3d3d;color:var(--paper);transition:background-color .15s,color .15s}
 .social a:hover{background:var(--paper);color:var(--night)}
-@media (min-width:600px){.name{width:max-content;font-size:9.4vw}.name .w{display:inline}.bust{width:min(56%,400px)}}
-@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;column-gap:clamp(24px,3vw,48px);padding-bottom:0}.name{grid-column:1/-1}.bust{grid-column:2;grid-row:2;width:auto;height:min(62vh,560px)}.bust.rect{width:auto;height:min(54vh,480px);margin-bottom:48px}.lede{grid-column:1;grid-row:2;justify-self:start;margin:0 0 56px;max-width:30ch;text-align:left;font-size:19px}.act{grid-column:3;grid-row:2;justify-self:end;justify-items:end;margin:0 0 56px}.cta,.social{justify-content:flex-end}}
-.tabs{position:sticky;top:0;z-index:20;background:var(--night);color:var(--paper);border-bottom:1px solid var(--rule)}
+.ground{position:relative;z-index:3;height:clamp(64px,9vw,118px);margin-top:14px;pointer-events:none}
+.drift{position:absolute;left:0;bottom:-1px;width:100%;height:100%}
+.pine{position:absolute;bottom:34%;width:auto;aspect-ratio:100/160}
+.p1{left:1%;height:clamp(84px,15vw,220px)}
+.p2{left:clamp(38px,8vw,140px);height:clamp(54px,9vw,130px);opacity:.7}
+.p3{right:2%;height:clamp(76px,13vw,190px)}
+.p4{right:clamp(34px,11vw,180px);height:clamp(44px,7vw,104px);opacity:.7}
+@media (min-width:600px){.name{width:max-content;font-size:9.4vw}.name .w{display:inline}.figure{width:min(56%,400px)}}
+@media (min-width:900px){.stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;column-gap:clamp(24px,3vw,48px);padding-bottom:0}.name{grid-column:1/-1}.figure{grid-column:2;grid-row:2;width:auto;margin-bottom:0}.bust{width:auto;height:min(62vh,560px)}.figure.rect{width:auto}.bust.rect{height:min(54vh,480px)}.lede{grid-column:1;grid-row:2;justify-self:start;margin:0 0 clamp(84px,9vw,130px);max-width:30ch;text-align:left;font-size:19px}.act{grid-column:3;grid-row:2;justify-self:end;justify-items:end;margin:0 0 clamp(84px,9vw,130px)}.ground{margin-top:calc(-1 * clamp(44px,5vw,76px))}.cta,.social{justify-content:flex-end}}
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
 .tablist{display:flex;gap:clamp(22px,3vw,40px);overflow-x:auto;scrollbar-width:none}
 .tablist::-webkit-scrollbar{display:none}
-.tab{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--dim);font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
-.tab:hover,.tab[aria-selected=true]{color:var(--paper)}
-.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--paper)}
+.tab{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;color:var(--soft);font-size:16px;font-weight:600;text-decoration:none;white-space:nowrap}
+.tab:hover,.tab[aria-selected=true]{color:var(--ink)}
+.tab[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ink)}
 .tab:focus-visible{outline-offset:-4px}
 @media (max-width:599px){.tabs .wrap{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}.tablist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0}.tab{padding:0 4px;font-size:15px}.tab[aria-selected=true]::after{left:12px;right:12px}}
 .panels{padding-top:clamp(32px,5vw,64px);padding-bottom:clamp(48px,7vw,96px)}
@@ -84,7 +104,8 @@ html:not(.js) .panel+.panel{margin-top:72px}
 h3{margin-bottom:10px;font-size:20px;font-weight:600;line-height:1.3}
 .about{display:grid;gap:18px;max-width:66ch}
 .about .lead{font:400 clamp(25px,2.8vw,31px)/1.28 "Instrument Serif","Iowan Old Style",Georgia,serif}
-.inv{background:var(--ink);color:var(--bg);padding:clamp(22px,3.4vw,36px)}
+.inv{position:relative;background:var(--ink);color:var(--bg);padding:clamp(36px,4vw,48px) clamp(22px,3.4vw,36px) clamp(22px,3.4vw,36px)}
+.inv::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-10px;height:28px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2228%22%3E%3Cpath%20d%3D%22M0%206Q15%200%2030%205T60%204Q75%201%2090%206T120%204Q140%200%20160%206T200%204Q220%201%20240%206V13C232%2013%20229%2021%20221%2021S212%2011%20200%2011%20188%2014%20176%2014%20170%2025%20161%2025%20152%2012%20140%2012%20124%2017%20110%2017%20100%2010%2088%2010%2082%2023%2073%2023%2066%2012%2052%2012%2040%2016%2028%2016%2020%209%2010%209%204%2013%200%2013Z%22%2F%3E%3C%2Fsvg%3E") repeat-x;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22240%22%20height%3D%2228%22%3E%3Cpath%20d%3D%22M0%206Q15%200%2030%205T60%204Q75%201%2090%206T120%204Q140%200%20160%206T200%204Q220%201%20240%206V13C232%2013%20229%2021%20221%2021S212%2011%20200%2011%20188%2014%20176%2014%20170%2025%20161%2025%20152%2012%20140%2012%20124%2017%20110%2017%20100%2010%2088%2010%2082%2023%2073%2023%2066%2012%2052%2012%2040%2016%2028%2016%2020%209%2010%209%204%2013%200%2013Z%22%2F%3E%3C%2Fsvg%3E") repeat-x;pointer-events:none}
 .facts h3{margin-bottom:12px;font:400 32px/1.1 "Instrument Serif","Iowan Old Style",Georgia,serif}
 .facts dl div{display:grid;gap:2px;padding:14px 0;border-top:1px solid rgba(128,128,128,.45)}
 .facts dt{font-size:14px;opacity:.75}
@@ -129,8 +150,8 @@ h3{margin-bottom:10px;font-size:20px;font-weight:600;line-height:1.3}
 .st span,.st small{color:var(--soft);overflow-wrap:anywhere}
 .st small{font-size:14px}
 .go{color:var(--soft)}
-.foot{background:var(--night);color:var(--dim);border-top:1px solid var(--rule)}
-.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:15px}
+.foot{position:relative;background:var(--night);color:var(--dim);border-top:1px solid var(--rule)}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding-top:32px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));font-size:15px}
 .fb{display:inline-flex;align-items:center;gap:10px;color:var(--paper);font-weight:600}
 .logo.sm{width:28px;height:28px}
 .foot a{display:inline-flex;align-items:center;min-height:44px;color:var(--paper);font-weight:600;text-decoration:none}
@@ -140,9 +161,9 @@ h3{margin-bottom:10px;font-size:20px;font-weight:600;line-height:1.3}
 </head>
 <body>
 
-<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="ea" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" style="fill:var(--lg-bg,#0b0b0b)"/><path style="fill:var(--lg-fg,#f4f4f4)" d="M10 28H38V38H22V45H52V55H22V62H38V72H10Z"/><path style="fill:var(--lg-fg,#f4f4f4)" fill-rule="evenodd" d="M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol><symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol><symbol id="u-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol><symbol id="u-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol><symbol id="u-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="u-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></symbol></defs></svg>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><symbol id="ea" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" style="fill:var(--lg-bg,#0b0b0b)"/><path style="fill:var(--lg-fg,#f4f4f4)" d="M10 28H38V38H22V45H52V55H22V62H38V72H10Z"/><path style="fill:var(--lg-fg,#f4f4f4)" fill-rule="evenodd" d="M50 72V38L60 28H80L90 38V72H78V55H62V72ZM62 38H78V45H62Z"/></symbol><symbol id="pine" viewBox="0 0 100 160"><path fill="#17181a" d="M45 128h10v32H45zM50 4 74 44H62l22 40H68l28 48H4l28-48H16l22-40H26z"/><path fill="#e6e7ea" d="M50 4 63 26q-7-4-10 2-4-7-8-1-3-5-8-1zM62 44l12 0 5 10q-8-2-10 1-4-7-11-5zM38 44H26l-5 10q8-2 10 1 4-7 11-5zM68 84h16l6 10q-9-1-11 3-5-8-15-6zM32 84H16l-6 10q9-1 11 3 5-8 15-6zM82 108l14 24q-9-4-14 0-3-9-14-9zM18 108 4 132q9-4 14 0 3-9 14-9z"/></symbol><symbol id="i-instagram" viewBox="0 0 24 24"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol><symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol><symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol><symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></symbol><symbol id="u-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9.5 3.5 12 5.5l2.5-2M9.5 20.5l2.5-2 2.5 2M3.1 10.2l3-1.2-.4-3.2M20.9 13.8l-3 1.2.4 3.2M3.1 13.8l3 1.2-.4 3.2M20.9 10.2l-3-1.2.4-3.2"/></symbol><symbol id="u-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol><symbol id="u-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol><symbol id="u-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol><symbol id="u-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></symbol></defs></svg>
 
-<header class="hero" id="top"><div class="wrap"><div class="topbar"><a class="brand" href="#top" aria-label="Enes Arslan, başa dön"><svg class="logo" aria-hidden="true"><use href="#ea"/></svg><b>enesarslan</b></a><span class="where"><svg class="ic" aria-hidden="true"><use href="#u-pin"/></svg>Düzce, Türkiye</span></div><div class="stage"><h1 class="name"><span class="w">Enes</span> <span class="w">Arslan</span></h1><img class="bust cut" src="foto-kesik.webp?v=1797799404225" width="720" height="822" alt="Enes Arslan portre fotoğrafı" fetchpriority="high" decoding="async"><p class="lede">Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.</p><div class="act"><div class="cta"><a class="btn" href="#iletisim">Bana yaz</a><a class="btn ghost" href="#ozgecmis">Özgeçmişim</a></div><div class="social"><a href="https://instagram.com/w1rlernendeutsch" target="_blank" rel="noopener" aria-label="Instagram: @w1rlernendeutsch"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg></a><a href="https://www.tiktok.com/@ea8148" target="_blank" rel="noopener" aria-label="TikTok: @ea8148"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg></a><a href="https://github.com/EnesTheHacker" target="_blank" rel="noopener" aria-label="GitHub: EnesTheHacker"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg></a><a href="https://www.linkedin.com/in/enesarslan81" target="_blank" rel="noopener" aria-label="LinkedIn: enesarslan81"><svg class="ic" aria-hidden="true"><use href="#i-linkedin"/></svg></a></div></div></div></div></header>
+<header class="hero" id="top"><div class="wrap"><div class="topbar"><a class="brand" href="#top" aria-label="Enes Arslan, başa dön"><svg class="logo" aria-hidden="true"><use href="#ea"/></svg><b>enesarslan</b></a><span class="tools"><span class="where"><svg class="ic" aria-hidden="true"><use href="#u-pin"/></svg>Düzce, Türkiye</span><button class="snow-btn" type="button" aria-pressed="true" aria-label="Kar yağışını aç veya kapat" title="Kar yağışı"><svg class="ic" aria-hidden="true"><use href="#u-snow"/></svg></button></span></div><div class="stage"><h1 class="name"><span class="w">Enes<i class="bl"></i></span> <span class="w">Arslan<i class="bl"></i></span><canvas class="caps" aria-hidden="true"></canvas></h1><div class="figure cut"><span class="moon" aria-hidden="true"></span><img class="bust cut" src="foto-kesik.webp?v=1797799404225" width="720" height="822" alt="Enes Arslan portre fotoğrafı" fetchpriority="high" decoding="async"></div><p class="lede">Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.</p><div class="act"><div class="cta"><a class="btn" href="#iletisim">Bana yaz</a><a class="btn ghost" href="#ozgecmis">Özgeçmişim</a></div><div class="social"><a href="https://instagram.com/w1rlernendeutsch" target="_blank" rel="noopener" aria-label="Instagram: @w1rlernendeutsch"><svg class="ic" aria-hidden="true"><use href="#i-instagram"/></svg></a><a href="https://www.tiktok.com/@ea8148" target="_blank" rel="noopener" aria-label="TikTok: @ea8148"><svg class="ic" aria-hidden="true"><use href="#i-tiktok"/></svg></a><a href="https://github.com/EnesTheHacker" target="_blank" rel="noopener" aria-label="GitHub: EnesTheHacker"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg></a><a href="https://www.linkedin.com/in/enesarslan81" target="_blank" rel="noopener" aria-label="LinkedIn: enesarslan81"><svg class="ic" aria-hidden="true"><use href="#i-linkedin"/></svg></a></div></div></div></div><div class="ground" aria-hidden="true"><svg class="pine p1" viewBox="0 0 100 160"><use href="#pine"/></svg><svg class="pine p2" viewBox="0 0 100 160"><use href="#pine"/></svg><svg class="pine p3" viewBox="0 0 100 160"><use href="#pine"/></svg><svg class="pine p4" viewBox="0 0 100 160"><use href="#pine"/></svg><svg class="drift" viewBox="0 0 1440 120" preserveAspectRatio="none"><path style="fill:var(--s1)" d="M0 66C180 28 360 40 520 62S860 94 1040 64 1320 30 1440 50V120H0Z"/><path style="fill:var(--s2)" d="M0 86C150 62 300 58 460 80S760 102 940 82 1240 56 1440 80V120H0Z"/><path style="fill:var(--bg)" d="M0 102C200 82 340 90 540 100S900 82 1100 96 1340 110 1440 94V120H0Z"/></svg></div></header>
 
 <nav class="tabs" aria-label="Bölümler"><div class="wrap"><div class="tablist" role="tablist"><a class="tab" role="tab" id="t-hakkimda" href="#hakkimda" aria-controls="hakkimda" aria-selected="true">Hakkımda</a><a class="tab" role="tab" id="t-ozgecmis" href="#ozgecmis" aria-controls="ozgecmis" aria-selected="false">Özgeçmiş</a><a class="tab" role="tab" id="t-yetenekler" href="#yetenekler" aria-controls="yetenekler" aria-selected="false">Yetenekler</a><a class="tab" role="tab" id="t-iletisim" href="#iletisim" aria-controls="iletisim" aria-selected="false">İletişim</a></div></div></nav>
 
@@ -153,13 +174,14 @@ h3{margin-bottom:10px;font-size:20px;font-weight:600;line-height:1.3}
 
 <footer class="foot"><div class="wrap"><span class="fb"><svg class="logo sm" aria-hidden="true"><use href="#ea"/></svg><span>© <span id="year">2026</span> Enes Arslan</span></span><span>made by arslan</span><a href="#top">Başa dön ↑</a></div></footer>
 
+<canvas class="snow" aria-hidden="true"></canvas>
 <script>
 const EMAIL = "enesarslanofficial@gmail.com";
 {
   const d = document, tabs = Array.from(d.querySelectorAll(".tab")), list = d.querySelector(".tablist");
   const ids = tabs.map(t => t.getAttribute("aria-controls")), bar = d.querySelector(".tabs"), main = d.querySelector(".panels");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const nm = d.querySelector(".name"), stage = d.querySelector(".stage"), bust = d.querySelector(".bust.cut");
+  const nm = d.querySelector(".name"), stage = d.querySelector(".stage"), figure = d.querySelector(".figure.cut");
   const one = window.matchMedia("(min-width: 600px)");
   function fit() {
     if (!nm || !stage) return;
@@ -168,7 +190,7 @@ const EMAIL = "enesarslanofficial@gmail.com";
     words.forEach(w => { w.style.fontSize = ""; });
     const room = stage.clientWidth;
     parts.forEach(p => { const w = p.getBoundingClientRect().width; if (w > 0) p.style.fontSize = Math.min(parseFloat(getComputedStyle(p).fontSize) * room / w, 320) + "px"; });
-    if (bust && parts.length) bust.style.marginTop = -Math.round(parts[parts.length - 1].getBoundingClientRect().height * (one.matches ? 0.4 : 0.38)) + "px";
+    if (figure && parts.length) figure.style.marginTop = -Math.round(parts[parts.length - 1].getBoundingClientRect().height * (one.matches ? 0.4 : 0.38)) + "px";
   }
   let queued = 0;
   fit();
@@ -210,6 +232,167 @@ const EMAIL = "enesarslanofficial@gmail.com";
     catch (e) { st.textContent = "Kopyalanamadı. Adresi basılı tutup kopyalayabilirsin."; }
   });
 }
+(function winter() {
+    var d = document, nm = d.querySelector('.name'), caps = d.querySelector('.caps'), sky = d.querySelector('.snow');
+    var hero = d.querySelector('.hero'), btn = d.querySelector('.snow-btn');
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+    // 1) İsmin üstündeki kar: harflerin üst kenarı bulunur, üzerine yumuşak bir tabaka çizilir.
+    function settle() {
+      if (!nm || !caps || !caps.getContext) return;
+      var box = nm.getBoundingClientRect(), pad = 48, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (!box.width) return;
+      caps.width = Math.round(box.width * dpr);
+      caps.height = Math.round((box.height + pad) * dpr);
+      caps.style.width = box.width + 'px';
+      caps.style.height = (box.height + pad) + 'px';
+      caps.style.top = -pad + 'px';
+      var g = caps.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seed = 7;
+      Array.prototype.forEach.call(nm.querySelectorAll('.w'), function (w) {
+        var r = w.getBoundingClientRect(), probe = w.querySelector('.bl');
+        if (!r.width || !probe) return;
+        var cs = getComputedStyle(w), size = parseFloat(cs.fontSize), text = w.textContent.trim().toLocaleUpperCase('tr');
+        var off = d.createElement('canvas');
+        var W = off.width = Math.ceil(r.width), H = off.height = Math.ceil(size * 1.5), base = Math.round(size * 1.2);
+        var o = off.getContext('2d', { willReadFrequently: true });
+        o.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+        o.setTransform(r.width / (o.measureText(text).width || r.width), 0, 0, 1, 0, 0);
+        o.fillText(text, 0, base);
+        var data = o.getImageData(0, 0, W, H).data, top = [], high = H, x, y;
+        for (x = 0; x < W; x++) {
+          top[x] = -1;
+          for (y = 0; y < H; y++) if (data[(y * W + x) * 4 + 3] > 140) { top[x] = y; if (y < high) high = y; break; }
+        }
+        var ox = r.left - box.left, oy = probe.getBoundingClientRect().bottom - box.top + pad - base;
+        var thick = Math.max(4, Math.min(20, size * 0.066));
+        var from = -1;
+        for (x = 0; x <= W; x++) {
+          var ok = x < W && top[x] >= 0 && top[x] - high < size * 0.16;
+          if (ok && from >= 0 && Math.abs(top[x] - top[x - 1]) > 4) { cap(from, x - 1); from = x; }
+          else if (ok && from < 0) from = x;
+          else if (!ok && from >= 0) { cap(from, x - 1); from = -1; }
+        }
+        function cap(a, b) {
+          var n = b - a;
+          if (n < size * 0.035) return;
+          var t = thick * (0.85 + rnd() * 0.4) * Math.min(1, 0.45 + n / (size * 0.3));
+          var phase = rnd() * 6, up = [], down = [], i = a;
+          for (;;) {
+            var s = n ? (i - a) / n : 0.5;
+            var round = Math.pow(Math.max(0, Math.sin(Math.PI * (0.03 + s * 0.94))), 0.45);
+            up.push([ox + i, oy + top[i] - t * round * (0.87 + 0.13 * Math.sin(i * 0.085 + phase))]);
+            down.push([ox + i, oy + top[i] + t * 0.18 + t * 0.34 * Math.pow(Math.max(0, Math.sin(i * 0.13 + phase * 2)), 3)]);
+            if (i === b) break;
+            i = Math.min(b, i + 3);
+          }
+          blob(up, down, Math.max(2, t * 0.24), '#70757e');
+          blob(up, down, 0, '#fff');
+        }
+        function blob(up, down, dy, color) {
+          g.beginPath();
+          g.moveTo(up[0][0] - 1.5, up[0][1] + dy + 3);
+          up.forEach(function (p) { g.lineTo(p[0], p[1] + dy); });
+          g.lineTo(up[up.length - 1][0] + 1.5, up[up.length - 1][1] + dy + 3);
+          for (var j = down.length - 1; j >= 0; j--) g.lineTo(down[j][0], down[j][1] + dy);
+          g.closePath();
+          g.fillStyle = color;
+          g.fill();
+        }
+      });
+    }
+    var redo = 0;
+    function later() { clearTimeout(redo); redo = setTimeout(settle, 60); }
+    window.addEventListener('resize', later);
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(later);
+    later();
+
+    // 2) Yağan kar: siyah zeminde beyaz, beyaz zeminde gri taneler.
+    if (!sky || !sky.getContext) return;
+    var ctx = sky.getContext('2d'), calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var flakes = [], W = 0, H = 0, line = 0, dark = false, on = false, stopped = false, raf = 0, last = 0, t = 0;
+    var white = dot('255,255,255'), grey = dot('150,157,170');
+    function dot(rgb) {
+      var c = d.createElement('canvas'); c.width = c.height = 32;
+      var g = c.getContext('2d'), f = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+      f.addColorStop(0, 'rgba(' + rgb + ',1)'); f.addColorStop(0.55, 'rgba(' + rgb + ',.9)'); f.addColorStop(1, 'rgba(' + rgb + ',0)');
+      g.fillStyle = f; g.fillRect(0, 0, 32, 32);
+      return c;
+    }
+    function flake(y) {
+      var big = Math.random() < 0.07, r = big ? 5 + Math.random() * 3.5 : 1.2 + Math.random() * Math.random() * 2.8;
+      return { x: Math.random() * W, y: y, r: r, v: 22 + r * 12 + Math.random() * 14, a: 8 + Math.random() * 22, f: 0.4 + Math.random() * 0.9, p: Math.random() * 6.3, big: big };
+    }
+    function crystal(f, color) {
+      var k, a, c, s, r = f.r, rot = t * 0.35 + f.p;
+      ctx.strokeStyle = color; ctx.lineWidth = 1.1; ctx.beginPath();
+      for (k = 0; k < 6; k++) {
+        a = rot + k * Math.PI / 3; c = Math.cos(a); s = Math.sin(a);
+        ctx.moveTo(f.x, f.y); ctx.lineTo(f.x + c * r, f.y + s * r);
+        ctx.moveTo(f.x + c * r * 0.55, f.y + s * r * 0.55); ctx.lineTo(f.x + Math.cos(a + 0.5) * r * 0.9, f.y + Math.sin(a + 0.5) * r * 0.9);
+        ctx.moveTo(f.x + c * r * 0.55, f.y + s * r * 0.55); ctx.lineTo(f.x + Math.cos(a - 0.5) * r * 0.9, f.y + Math.sin(a - 0.5) * r * 0.9);
+      }
+      ctx.stroke();
+    }
+    function paint(dt) {
+      t += dt;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v * dt;
+        f.x += (Math.sin(t * f.f + f.p) * f.a + 9) * dt;
+        if (f.y > H + 10) flakes[i] = f = flake(-10);
+        if (f.x > W + 10) f.x -= W + 20; else if (f.x < -10) f.x += W + 20;
+        var below = f.y > line, onPage = below && !dark;
+        if (!on && below) continue;
+        // yazıların üstünde taneler soluk, gece gökyüzünde parlak
+        ctx.globalAlpha = below ? (dark ? 0.35 : 0.55) : Math.min(1, 0.45 + f.r * 0.18);
+        if (f.big) crystal(f, onPage ? '#969daa' : '#fff');
+        else ctx.drawImage(onPage ? grey : white, f.x - f.r * 1.4, f.y - f.r * 1.4, f.r * 2.8, f.r * 2.8);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function skyline() { line = hero ? hero.getBoundingClientRect().bottom - 40 : 0; }
+    function measure() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var bg = getComputedStyle(d.body).backgroundColor.match(/\d+/g);
+      dark = !!bg && Number(bg[0]) < 128;
+      var want = Math.round(Math.min(230, Math.max(80, W * H / 4000)));
+      while (flakes.length < want) flakes.push(flake(Math.random() * H));
+      flakes.length = want;
+      skyline();
+      if (!on && !stopped) paint(0);
+    }
+    function frame(now) {
+      var dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      paint(dt);
+      raf = on ? requestAnimationFrame(frame) : 0;
+    }
+    function set(state) {
+      on = state; stopped = !state;
+      if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+      else { if (raf) cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, W, H); }
+    }
+    try { stopped = localStorage.getItem('kar') === 'kapali'; } catch (e) { /* depolama kapalı */ }
+    measure();
+    // Hareket azaltma açıksa taneler durur; kar düğmesine basılırsa yağmaya başlar.
+    if (stopped) set(false);
+    else if (calm) { if (btn) btn.setAttribute('aria-pressed', 'false'); }
+    else set(true);
+    if (btn) btn.addEventListener('click', function () {
+      set(!on);
+      try { localStorage.setItem('kar', on ? 'acik' : 'kapali'); } catch (e) { /* depolama kapalı */ }
+    });
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', function () { skyline(); if (!on && !stopped) paint(0); }, { passive: true });
+  })();
 </script>
 </body>
 </html>
