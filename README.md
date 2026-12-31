@@ -1,20 +1,18 @@
 # Kişisel site
 
-Enes Arslan'ın kişisel sitesi. Netlify ile yayınlanır: https://enesarslan.netlify.app/
+Enes Arslan'ın kişisel sitesi. Netlify ile yayınlanır: https://enesarslan81.netlify.app/
 
 Aynı dosyalar GitHub Pages'te de açık: https://enesthehacker.github.io/site/
 
-## Netlify'a bağlamak (bir kere yapılır)
+## Netlify
 
-1. https://app.netlify.com adresinde **GitHub ile giriş yap**.
-2. **Add new project** → **Import an existing project** → **GitHub**'ı seç ve `EnesTheHacker/site` deposuna izin ver.
-3. Ayarlar `netlify.toml` dosyasından gelir: derleme komutu yok, yayın klasörü deponun kökü. Proje adına `enesarslan` yazıp **Deploy**'a bas.
+Netlify projesi (`enesarslan81`) GitHub'a bağlı değil: dosyalar Netlify'a elle yüklenir. `index.html`, `foto.jpg` ve `foto-kesik.webp` birlikte yüklenir. Admin panelinden yapılan değişiklikler Netlify'a kendiliğinden gitmez.
 
-Bundan sonra GitHub'a giden her değişiklik, admin panelinden yapılanlar da, Netlify'da kendiliğinden yayınlanır.
+Otomatik olsun istenirse Netlify'da projeye girip **Project configuration** → **Build & deploy** → **Continuous deployment** → **Link repository** ile `EnesTheHacker/site` deposu bağlanır. Ayarlar `netlify.toml` dosyasından gelir. Bundan sonra GitHub'a giden her değişiklik Netlify'da da yayınlanır.
 
 ## Siteyi düzenlemek
 
-https://enesarslan.netlify.app/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. Site 1–2 dakika içinde güncellenir.
+https://enesthehacker.github.io/site/admin/ adresini aç ve GitHub anahtarınla giriş yap. Yazıları, özgeçmişi, fotoğrafı ve sosyal medya hesaplarını orada değiştirip **Kaydet ve yayınla**'ya bas. GitHub'daki site 1–2 dakika içinde güncellenir.
 
 Anahtar (fine-grained personal access token) şöyle alınır:
 
@@ -39,6 +37,10 @@ Anahtarı kimseyle paylaşma. Kaybolursa ya da biri görürse aynı GitHub sayfa
 | `netlify.toml` | Netlify ayarları |
 
 Admin panelinden yeni fotoğraf yüklenince `content.json`'daki `photoCut` silinir ve sitede yeni fotoğraf kendi arka planıyla görünür.
+
+## Kış teması
+
+Kar yağışı, ismin üstündeki kar ve gece manzarası `render.js` içindedir. Üst satırdaki kar tanesi düğmesi yağışı durdurur.
 
 ## Alan adı
 
