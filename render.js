@@ -655,7 +655,7 @@ html{scroll-behavior:smooth}
     return '<!DOCTYPE html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
       '<title>' + esc(name) + '</title>\n' +
-      '<meta name="claude:search" content="Kişisel tanıtım ve özgeçmiş sayfası, Apple tarzı tasarım. Mavi dalgalı duvar kâğıdının önünde dev isim ve portre, üstte yüzen cam menü var. Altında Hakkımda, Özgeçmiş, Yetenekler ve İletişim bölümleri gelir: dil seviyeleri halka grafik, belgeler cüzdan kartı, sosyal medya hesapları liste olarak görünür. Kişisel web sitesi, CV ve portfolyo sayfası.">\n' +
+      '<meta name="claude:search" content="Kişisel tanıtım ve özgeçmiş sayfası, Apple tarzı tasarım, açık ve siyah tema. Mavi dalgalı duvar kâğıdının önünde dev isim ve portre, üstte yüzen cam menü var. Altında Hakkımda, Özgeçmiş, Yetenekler ve İletişim bölümleri gelir: dil seviyeleri halka grafik, belgeler cüzdan kartı, sosyal medya hesapları liste olarak görünür. Kişisel web sitesi, CV ve portfolyo sayfası.">\n' +
       '<!-- Bu sayfa render.js ile content.json dosyasından üretilir. Elle düzenleme; admin panelini kullan. -->\n' +
       (intro ? '<meta name="description" content="' + esc(intro) + '">\n' : '') +
       '<meta name="theme-color" content="#0758d6">\n' +
