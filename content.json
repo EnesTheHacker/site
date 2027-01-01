@@ -4,13 +4,13 @@
   "intro": "Saha tecrübemi, yabancı dil bilgimi ve dijital becerilerimi bir araya getiriyorum. Özgeçmişimi ve bana nasıl ulaşabileceğini bu sayfada bulabilirsin.",
   "photoVersion": "1797799404225",
   "photoCut": {
-    "v": "1797799404225",
+    "v": "1798831797727",
     "w": 720,
     "h": 822
   },
   "location": "Düzce, Türkiye",
   "about": [
-    "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı ve Uluslararası Ticaret ve Lojistik bölümü mezunuyum",
+    "Merhaba, ben Enes Arslan. Selçuk Üniversitesi Alman Dili ve Edebiyatı ve Uluslararası Ticaret ve Lojistik bölümü mezunuyum.",
     "Kariyerimde özel güvenlik, Almanca eğitmenliği ve turizm operasyonları gibi farklı alanlarda edindiğim saha tecrübesini; yabancı dil yetkinliğim (Almanca ve İngilizce) ve dijital becerilerimle birleştiriyorum. Öğrenmeye ve üretmeye odaklı bir yaklaşımla veri analizi, Python tabanlı web projeleri ve eğitici sosyal medya içerikleri üzerinde çalışıyorum."
   ],
   "experience": [
@@ -41,7 +41,7 @@
   ],
   "education": [
     {
-      "when": "Mezun,2026",
+      "when": "Mezun, 2026",
       "title": "Uluslararası Ticaret ve Lojistik",
       "org": "Anadolu Üniversitesi, lisans"
     },

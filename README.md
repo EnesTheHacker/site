@@ -38,9 +38,23 @@ Anahtarı kimseyle paylaşma. Kaybolursa ya da biri görürse aynı GitHub sayfa
 
 Admin panelinden yeni fotoğraf yüklenince `content.json`'daki `photoCut` silinir ve sitede yeni fotoğraf kendi arka planıyla görünür.
 
-## Kış teması
+## Tasarım
 
-Kar yağışı, ismin üstündeki kar ve gece manzarası `render.js` içindedir. Üst satırdaki kar tanesi düğmesi yağışı durdurur.
+Site Apple'ın tasarım diliyle yapıldı ve tamamı `render.js` içindedir. Yazı tipi Apple cihazlarında sistemin kendi yazı tipi (SF Pro), diğerlerinde Inter'dir.
+
+**Açık ve siyah tema:** Site önce cihazın ayarını izler. Üst menüdeki ay/güneş düğmesi temayı değiştirir ve seçim o tarayıcıda hatırlanır. Düğmeye ikinci kez basınca site yeniden cihazın ayarını izler.
+
+Bazı görseller metne göre kendiliğinden seçilir:
+
+| Nerede | Metinde ne geçerse | Ne görünür |
+| --- | --- | --- |
+| Özgeçmiş | güvenlik, eğitmen, turizm, danışma, yazılım… | O işe uyan renkli simge |
+| Yetenekler | Python, Flask, yazılım | Kod penceresi |
+| Yetenekler | sosyal medya, video, içerik | Telefon ve kurgu şeridi |
+| Yetenekler | sertifika, belge, sürücü | Cüzdan kartları. Her belgeyi virgülle ayır |
+| Diller | A1–C2 ya da Ana dil | Halkanın doluluğu |
+
+Hakkımda bölümündeki "merhaba, hallo, hello" yazısı da Diller listesinden gelir.
 
 ## Alan adı
 
