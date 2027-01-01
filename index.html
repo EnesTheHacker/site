@@ -225,8 +225,9 @@ a.wd:hover{text-decoration:none}
 @media (max-width:759px){.links a{grid-template-columns:48px minmax(0,1fr) 20px;gap:14px;padding:12px 16px}.links .app{width:48px;height:48px}.links li+li a::before{left:78px;right:16px}}
 @media (min-width:900px){.contact .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
+/* Alttaki boşluk, Netlify'ın sağ alt köşeye koyduğu etiket "Başa dön" bağlantısını kapatmasın diye var. */
 .foot{background:var(--bg);color:var(--soft);font-size:14px}
-.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:20px calc(20px + env(safe-area-inset-bottom,0px))}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding-block:20px calc(76px + env(safe-area-inset-bottom,0px))}
 .foot .me{display:inline-flex;align-items:center;gap:12px}
 .foot svg{width:28px;height:19px;color:var(--ink)}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
